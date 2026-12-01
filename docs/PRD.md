@@ -16,7 +16,7 @@ Forkcast is a mobile-first web app that plans home cooking from start to finish:
 |---|---|---|
 | Type of app | Web app, designed for phone screens first. Not a native app. | Decided |
 | Sign-in | Google login | Decided |
-| Hosting | Cloudflare (likely Cloudflare Pages) | Decided, details open |
+| Hosting | Cloudflare Workers (see [deployment](deployment.md)) | Decided |
 | Database and accounts | Supabase | **Proposed, not decided** |
 | Recipes | Spoonacular API (recipe search, and pulling a recipe out of a web link) | Decided |
 
@@ -114,11 +114,11 @@ The user's own collection. A recipe gets here in three ways:
 
 **How Forkcast picks meals, in order of priority:**
 1. **Fits the rules:** dietary needs and available equipment.
-2. **Balanced nutrition, in general terms:** a reasonable mix of protein, vegetables and carbs across the plan. Not calorie counting or exact targets.
+2. **Balanced nutrition, in general terms:** each meal has a sensible mix of the main macros (protein, carbs and fat), with vegetables, judged roughly. Not calorie counting or exact targets.
 3. **Shared ingredients:** prefer recipes that use the same ingredients (e.g. two chicken dishes, or one bag of spinach across two meals) to reduce waste and cost.
 4. **Variety:** avoid repeating the same recipe in one plan unless the user chose it.
 
-**Locking the plan:** once the user starts shopping (ticks the first item), the meal list is fixed. After that, meals can still move to other days (see Skipped meals), but swapping in new recipes would mean new shopping, so it isn't offered in phase 1.
+**Locking the plan (decided):** once the user starts shopping (ticks the first item), the meal list is locked. After that, meals can still move to other days or be skipped (see Skipped meals), but no meal can be swapped for a different recipe.
 
 ---
 
@@ -144,6 +144,7 @@ This matches the existing design mock-up.
 - Tap an item to **tick it off** as bought. It moves to **This week's shop**.
 - Or tap **"Actually, I have this at home"**. It moves to **Pantry** and leaves the list.
 - The user can add their own extra items (e.g. "milk") that aren't tied to a recipe.
+- **Works without signal (decided):** the shopping list must keep working offline in the supermarket. Ticks and "I have this at home" taps are saved on the phone and synced when the connection returns.
 
 ---
 
@@ -224,7 +225,7 @@ Skipping is normal and should feel that way.
 
 **Why this and not phone notifications:** sending notifications from a web app is possible but awkward, especially on iPhone, where it only works after the user adds the site to their home screen. A calendar file is simple, works on every phone, and worked well in the earlier Forkcast version.
 
-**Limitation:** the calendar file is a one-off copy. If meals are skipped or moved, the reminders already in the calendar don't update. The user can download a new file, but the old reminders stay unless they delete them. **[Open question: is that acceptable for phase 1?]**
+**Limitation (accepted for phase 1):** the calendar file is a one-off copy. If meals are skipped or moved, the reminders already in the calendar don't update. The user can download a new file, but the old reminders stay unless they delete them. Tonight's menu always shows the up-to-date reminders.
 
 ---
 
@@ -259,7 +260,7 @@ Needed by link import, the shopping list and cook mode.
 | **Recipe needs equipment the user doesn't have** | Left out of plans; marked in search. |
 | **User changes diet or equipment mid-plan** | Current plan stays as it is; new settings apply to the next plan. |
 | **Planned meal is no longer wanted after shopping** | Plan is locked, but the user can move it to another day or skip it. |
-| **No internet in the shop** | **[Open question]** Ideally the shopping list still works and ticks sync later. |
+| **No internet in the shop** | The shopping list keeps working offline; ticks are saved on the phone and sync when back online. |
 
 ---
 
@@ -271,7 +272,7 @@ Needed by link import, the shopping list and cook mode.
 - Recipe search (Spoonacular)
 - My Recipes: save from search, import from link, paste/type, guided add
 - Planner: 3 to 14 days, people, meals, recipe source, per-plan diet filter, swap meals
-- Shopping list: combined, converted quantities, pantry check, tick off, "I have this at home"
+- Shopping list: combined, converted quantities, pantry check, tick off, "I have this at home", works offline
 - This week's shop and Pantry, including "Run out"
 - Cook mode with step-by-step screens and the leftovers check
 - Tonight's menu home screen with nudges
@@ -293,17 +294,23 @@ Needed by link import, the shopping list and cook mode.
 
 ---
 
-## 6. Open questions
+## 6. Decisions made
+
+| Question | Decision |
+|---|---|
+| Spoonacular's free daily limit | Enough for phase 1 |
+| Shopping without signal | The shopping list must work offline in the shop |
+| Calendar reminders going stale after a skip | Acceptable for phase 1 |
+| Plan lock | The plan is locked once shopping starts (meals can move or be skipped, not swapped) |
+| What "balanced" means | General macros (protein, carbs, fat) in the right rough combination, not exact targets |
+
+## 7. Open questions
 
 1. **Backend choice:** is Supabase the right choice for accounts and data? (Proposed, not decided.)
-2. **Spoonacular cost and limits:** the free tier has a daily limit. Is it enough for one user? What happens if this grows?
-3. **Spoonacular recipe quality:** are the recipes good enough, or will plans lean mostly on My Recipes?
-4. **Link import reliability:** which sites does Aisling use most (BBC Good Food, others)? We should test those early.
-5. **Calendar reminders going stale:** when a meal is skipped, the calendar file's reminders don't update. Acceptable for phase 1, or do we need live calendar sync sooner?
-6. **Shopping without signal:** does the shopping list need to work offline in the supermarket?
-7. **How "balanced" is balanced:** what simple rule counts as a balanced plan (e.g. a vegetable in every dinner, protein in every meal)?
-8. **Perishables list:** how many days does each type of fresh food last? A simple built-in list needs agreeing.
-9. **Plan lock:** is "locked once shopping starts" right, or should a meal be swappable after shopping if all its ingredients are already in?
-10. **Pantry amounts:** which items need an amount tracked, and which are just "have it / don't"?
-11. **Earlier work:** where does the old unit conversion code live, and can it be reused as is?
-12. **Cookidoo:** is it worth investigating early, given Aisling uses it a lot?
+2. **Spoonacular recipe quality:** are the recipes good enough, or will plans lean mostly on My Recipes?
+3. **Link import reliability:** which sites does Aisling use most (BBC Good Food, others)? We should test those early.
+4. **Perishables list:** how many days does each type of fresh food last? A simple built-in list needs agreeing.
+5. **Pantry amounts:** which items need an amount tracked, and which are just "have it / don't"?
+6. **Earlier work:** where does the old unit conversion code live, and can it be reused as is?
+7. **Cookidoo:** is it worth investigating early, given Aisling uses it a lot?
+8. **Growth:** if Forkcast grows past one user, will Spoonacular's free limit still be enough?

@@ -7,6 +7,7 @@ It plans your meals, builds one shopping list that matches them, keeps track of 
 
 - [Product brief](docs/brief.md): the problem, who it's for, and how we'll know it works
 - [Product requirements (PRD)](docs/PRD.md): features, user flows, edge cases and scope
+- [Landing page guidelines](docs/landing-page.md): structure and messaging rules for the landing page
 - [Deployment](docs/deployment.md): how pull requests get checked and the app gets published (ready for when the app exists)
 
 ## Planned platform
