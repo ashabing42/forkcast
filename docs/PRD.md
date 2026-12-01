@@ -16,7 +16,7 @@ Forkcast is a mobile-first web app that plans home cooking from start to finish:
 |---|---|---|
 | Type of app | Web app, designed for phone screens first. Not a native app. | Decided |
 | Sign-in | Google login | Decided |
-| Hosting | Cloudflare (likely Cloudflare Pages) | Decided, details open |
+| Hosting | Cloudflare Workers (see [deployment](deployment.md)) | Decided |
 | Database and accounts | Supabase | **Proposed, not decided** |
 | Recipes | Spoonacular API (recipe search, and pulling a recipe out of a web link) | Decided |
 
