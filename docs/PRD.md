@@ -1,0 +1,309 @@
+# Forkcast: product requirements (PRD)
+
+*Status: draft for review, December 2026. Read the [product brief](brief.md) first for the why. Visual design follows Aisling's existing design mock-up; this document describes what the app does, not how it looks.*
+
+---
+
+## 1. Overview
+
+Forkcast is a mobile-first web app that plans home cooking from start to finish: what to cook, what to buy, what's already in the cupboard, and when to start prep. It is built for people who are happy to follow a recipe but find planning and getting started hard.
+
+**Goal for phase 1:** for one month, every food shop Aisling does is planned and shopped through Forkcast.
+
+### Platform (agreed so far)
+
+| Area | Decision | Status |
+|---|---|---|
+| Type of app | Web app, designed for phone screens first. Not a native app. | Decided |
+| Sign-in | Google login | Decided |
+| Hosting | Cloudflare (likely Cloudflare Pages) | Decided, details open |
+| Database and accounts | Supabase | **Proposed, not decided** |
+| Recipes | Spoonacular API (recipe search, and pulling a recipe out of a web link) | Decided |
+
+No other technical choices are made in this document.
+
+---
+
+## 2. Users
+
+**Primary user:** Aisling. Every feature should pass the test "would this help Aisling actually shop and cook through Forkcast this month?"
+
+**Wider audience (later):** people, often with ADHD, who don't mind cooking but struggle to start. They follow recipes exactly, don't improvise, and are put off by lots of decisions.
+
+**Design principles that follow from this:**
+1. **Fewer decisions.** Suggest a sensible default; let the user change it.
+2. **One tap to update.** Anything the user has to keep up to date (pantry, shopping) must be one tap.
+3. **Forgiving.** Skipped meals and changed plans are normal, not errors.
+4. **Exact recipes.** Always show precise quantities and steps; never assume the cook will "work it out".
+
+---
+
+## 3. Features and user flows
+
+### 3.1 Sign-in and onboarding
+
+**What it does:** gets a new user from zero to their first plan, and records what they can eat and what they can cook with, so plans only include recipes they can actually make.
+
+**Flow:**
+1. User opens Forkcast and taps **Continue with Google**.
+2. **Dietary needs:** pick any that apply, e.g. vegetarian, vegan, high-protein, gluten-free, dairy-free, plus allergies or ingredients to avoid. Can skip.
+3. **Kitchen equipment:** pick what's in the kitchen, e.g. oven, hob, microwave, air fryer, slow cooker, Thermomix. Can skip (assume oven and hob).
+4. **Default number of people** (e.g. 1 or 2).
+5. Land on the home screen with a clear next step: "Add a few recipes you like" or "Make your first plan".
+
+All onboarding answers can be changed later in Settings.
+
+**Requirements:**
+- Recipes that need equipment the user doesn't have are left out of plans.
+- Recipes that break a dietary need are left out of plans and marked in search.
+
+---
+
+### 3.2 Recipes
+
+There are two places to find recipes: **Search** and **My Recipes**.
+
+#### 3.2.1 Search
+
+1. User searches by name, ingredient or type (e.g. "chicken traybake").
+2. Results come from Spoonacular, filtered by the user's dietary needs and equipment.
+3. User opens a recipe to see ingredients, quantities, steps, time and rough nutrition.
+4. User can **Save to My Recipes** or **Add to plan**.
+
+#### 3.2.2 My Recipes
+
+The user's own collection. A recipe gets here in three ways:
+
+**a) Saved from search.** One tap.
+
+**b) Imported from a link** (e.g. a BBC Good Food page).
+1. User pastes a link.
+2. Forkcast pulls out the title, ingredients, quantities, servings and steps.
+3. Quantities are stored **per person**, so they scale to any plan size.
+4. User sees a preview and can fix anything before saving.
+5. If something is missing (e.g. no servings found), Forkcast asks just that question.
+
+**c) Added by hand.** Two options:
+- **Paste or type** the recipe as text. Forkcast tries to sort it into ingredients and steps, then asks the user to check.
+- **Guided add:** a friendly question-and-answer flow, one question at a time:
+  "What's it called?", "How many people does it serve?", "What's the first ingredient and how much?" (repeat), "What's the first step?" (repeat), "Any equipment needed?", "Roughly how long does it take?", "Does anything need doing ahead, like soaking or defrosting?"
+- **Voice input:** shown with a "Coming soon" label. Not built in phase 1.
+
+**Requirements:**
+- Every saved recipe has: title, servings, ingredients with quantity and unit, steps, equipment needed, and any prep-ahead steps (with how far ahead).
+- The user can edit or delete any recipe in My Recipes.
+- Prep-ahead steps (soak overnight, defrost the day before) are captured so reminders can be made from them.
+
+---
+
+### 3.3 Planner
+
+**What it does:** builds a meal plan for a chosen number of days.
+
+**Flow:**
+1. User taps **New plan**.
+2. Chooses:
+   - **Number of days:** any number from about 3 to 14 (not tied to a calendar week). Start date defaults to today.
+   - **Number of people** (defaults to the onboarding answer).
+   - **Which meals:** breakfast, lunch, dinner, any combination.
+   - **Where recipes come from:** My Recipes only, new recipes only, or a mix.
+   - **Dietary filter for this plan** (starts from the user's settings; can be adjusted just for this plan, e.g. "high-protein this week").
+3. Forkcast builds the plan.
+4. User reviews it day by day and can **swap** any single meal for another suggestion, or pick one themselves.
+5. User taps **Make shopping list**.
+
+**How Forkcast picks meals, in order of priority:**
+1. **Fits the rules:** dietary needs and available equipment.
+2. **Balanced nutrition, in general terms:** a reasonable mix of protein, vegetables and carbs across the plan. Not calorie counting or exact targets.
+3. **Shared ingredients:** prefer recipes that use the same ingredients (e.g. two chicken dishes, or one bag of spinach across two meals) to reduce waste and cost.
+4. **Variety:** avoid repeating the same recipe in one plan unless the user chose it.
+
+**Locking the plan:** once the user starts shopping (ticks the first item), the meal list is fixed. After that, meals can still move to other days (see Skipped meals), but swapping in new recipes would mean new shopping, so it isn't offered in phase 1.
+
+---
+
+### 3.4 Shopping list
+
+**What it does:** turns the plan into one combined list, minus what's already at home.
+
+**How the list is built:**
+- Ingredients from every recipe in the plan are **added together** (e.g. 200 g onion + 150 g onion = 350 g onion).
+- Quantities are **converted to grams** (or millilitres for liquids) wherever possible, so different recipes can be combined.
+- Some items stay in **units** because that's how you buy them: e.g. 3 onions, 2 peppers, 1 garlic bulb, 6 eggs.
+- Items already in Pantry or This week's shop with enough left are left off.
+- Items are grouped by shop section (fruit and veg, meat, dairy, cupboard, etc.).
+
+**Pantry check (top of the list):**
+Long-lasting cupboard items the plan needs (oil, rice, pasta, spices, stock cubes, flour...) appear first under **"Check if you have these at home"**. For each one, the user taps either:
+- **Have it:** moves to Pantry and leaves the list.
+- **Add to list:** moves into the main shopping list.
+
+This matches the existing design mock-up.
+
+**In the shop:**
+- Tap an item to **tick it off** as bought. It moves to **This week's shop**.
+- Or tap **"Actually, I have this at home"**. It moves to **Pantry** and leaves the list.
+- The user can add their own extra items (e.g. "milk") that aren't tied to a recipe.
+
+---
+
+### 3.5 This week's shop and Pantry
+
+Forkcast tracks food in two places:
+
+| | **This week's shop** | **Pantry** |
+|---|---|---|
+| What's in it | Food bought for specific meals in the current plan | Food that lasts across several meals and plans (oil, rice, spices, leftovers of bigger packs) |
+| How things arrive | Ticked off on the shopping list | Pantry check "Have it", "I have this at home", or leftovers after cooking |
+| How things leave | Used up when the meal is cooked, or moved to Pantry if some is left | Marked **Run out** |
+
+**Requirements:**
+- In Pantry, the user can mark an item **Run out** in one tap. It is added back to the next shopping list.
+- The user can add or remove pantry items by hand.
+- Pantry items don't need exact amounts. "Have it" is enough for things like spices. Amounts are tracked where they matter (e.g. 300 g rice left).
+
+---
+
+### 3.6 Cook mode
+
+**What it does:** walks the user through a recipe one step at a time, then updates what's left.
+
+**Flow:**
+1. From Tonight's menu or the plan, the user taps **Start cooking**.
+2. First screen: ingredients with quantities scaled to the number of people, and equipment needed.
+3. Then one step per screen, swiping or tapping **Next**. Big, readable text.
+4. Last screen: **Cooked it**.
+5. Forkcast then asks, ingredient by ingredient (only for things that might have some left): **"Finished, or how much is left?"** with quick answers (Finished / About half / Enter amount).
+6. Leftovers move to Pantry; finished items are removed. The meal is marked as cooked.
+
+**Requirements:**
+- The screen should stay on while cooking, if the phone allows it. **[Needs checking: browser support varies.]**
+- The user can leave and come back to the same step.
+- The ingredient check can be skipped; Forkcast then assumes everything used was finished.
+
+---
+
+### 3.7 Home screen: Tonight's menu
+
+**What it does:** the first thing the user sees. Answers "what am I cooking tonight?" with no decisions needed.
+
+**Shows:**
+- A **menu card** for today's planned meals (styled as in the design mock-up).
+- Any **prep to do now** for upcoming meals (e.g. "Take the chicken out of the freezer for tomorrow").
+- Any **use-it-soon nudges** (e.g. "Your chicken needs using by Thursday").
+- Quick actions: **Start cooking**, **Skip tonight**, **See the plan**.
+- If there's no plan: a clear prompt to make one.
+
+---
+
+### 3.8 Skipped meals
+
+Skipping is normal and should feel that way.
+
+**Flow:**
+1. User taps **Skip tonight** (or skips any meal in the plan).
+2. The plan **stretches**: remaining meals move forward one slot, and the plan's end date moves back.
+3. Meals with **perishable ingredients** (fresh meat, fish, soft veg, herbs) are moved earlier so they're cooked before the food goes off.
+4. If a perishable item can't be fitted in time, Forkcast nudges: "Your chicken needs using by Thursday" (shown on Tonight's menu).
+
+**Requirements:**
+- Forkcast needs a rough "use within X days" for fresh ingredients. **[ASSUMPTION: a simple built-in list by food type is good enough; no real expiry dates are tracked.]**
+- Prep reminders move with the meal they belong to.
+
+---
+
+### 3.9 Prep reminders
+
+**What it does:** reminds the user about steps that must happen ahead of time: soak chickpeas overnight, defrost chicken, marinate the day before.
+
+**Phase 1 approach: a calendar file, plus Tonight's menu.**
+- From the plan, the user taps **Add reminders to my calendar**.
+- Forkcast creates a calendar file (an `.ics` file) containing every prep reminder in the plan, at the right times.
+- The user opens it, and it adds the reminders to Google Calendar (or Apple / Outlook calendar). Their phone then alerts them as it would for any calendar event.
+- The same reminders show on the Tonight's menu card.
+
+**Why this and not phone notifications:** sending notifications from a web app is possible but awkward, especially on iPhone, where it only works after the user adds the site to their home screen. A calendar file is simple, works on every phone, and worked well in the earlier Forkcast version.
+
+**Limitation:** the calendar file is a one-off copy. If meals are skipped or moved, the reminders already in the calendar don't update. The user can download a new file, but the old reminders stay unless they delete them. **[Open question: is that acceptable for phase 1?]**
+
+---
+
+### 3.10 Unit conversion
+
+Needed by link import, the shopping list and cook mode.
+
+- Converts cups, tablespoons, teaspoons, ounces, pounds and similar into grams or millilitres.
+- Converting cups to grams depends on the ingredient (a cup of flour weighs much less than a cup of sugar), so conversions are ingredient-specific.
+- Aisling has already built unit conversion in an earlier local version; this should be reused or used as a reference.
+
+---
+
+## 4. Edge cases
+
+| Situation | What Forkcast does |
+|---|---|
+| **Mixed units** (one recipe says "1 cup rice", another "200 g rice") | Convert both to grams using an ingredient-specific conversion, then add. If no conversion is known, list them as separate lines ("1 cup rice" and "200 g rice") rather than guess. |
+| **Countable vs weighed** ("2 onions" and "150 g onion") | Convert to the unit you buy in (onions), using a typical weight per item, and round up. |
+| **Vague quantities** ("a pinch of salt", "oil for frying", "to taste") | Treat as pantry items: show in the pantry check, never as an amount to buy. |
+| **Link import fails** (site blocks it, page isn't a recipe, or the result is garbled) | Say so plainly ("We couldn't read that page"), keep the link, and offer: paste the recipe text instead, or use the guided add. Never save a half-broken recipe silently. |
+| **Link import is partial** (e.g. no servings or no quantities) | Show what was found and ask only the missing questions. |
+| **Spoonacular nutrition gaps** (missing or partial nutrition data) | Still allow the recipe. For balance, fall back to a rough guess from the main ingredients. Never show nutrition numbers as exact. |
+| **Spoonacular is down or the daily limit is reached** | Plans can still be built from My Recipes. Search shows a friendly "try again later" message. |
+| **Skipped meal** | Plan stretches; perishable meals move earlier; nudge if something will go off (see 3.8). |
+| **Several skipped meals in a row** | Same rules; if food will clearly go off, the nudge suggests cooking it anyway, freezing it, or letting it go. |
+| **Ingredient forgotten while shopping** | It stays on the list, unticked. In cook mode Forkcast shows it as "not bought yet" so the user isn't surprised. |
+| **Already have something on the list** | "Actually, I have this at home" moves it to Pantry. |
+| **Pantry is wrong** (says rice is there, it isn't) | User marks it **Run out** in one tap; it goes on the shopping list. |
+| **Plan for a different number of people than the recipe** | All quantities scale from per-person amounts. Counted items round up (you can't buy half an egg). |
+| **Not enough suitable recipes** (strict diet, little equipment, small My Recipes) | Fill with new search results and say so. If still not enough, offer fewer days or repeats. |
+| **Recipe needs equipment the user doesn't have** | Left out of plans; marked in search. |
+| **User changes diet or equipment mid-plan** | Current plan stays as it is; new settings apply to the next plan. |
+| **Planned meal is no longer wanted after shopping** | Plan is locked, but the user can move it to another day or skip it. |
+| **No internet in the shop** | **[Open question]** Ideally the shopping list still works and ticks sync later. |
+
+---
+
+## 5. Scope
+
+### In scope for phase 1
+- Google sign-in
+- Onboarding: dietary needs, kitchen equipment, default number of people
+- Recipe search (Spoonacular)
+- My Recipes: save from search, import from link, paste/type, guided add
+- Planner: 3 to 14 days, people, meals, recipe source, per-plan diet filter, swap meals
+- Shopping list: combined, converted quantities, pantry check, tick off, "I have this at home"
+- This week's shop and Pantry, including "Run out"
+- Cook mode with step-by-step screens and the leftovers check
+- Tonight's menu home screen with nudges
+- Skipped meals that stretch the plan
+- Prep reminders through a downloadable calendar file and on Tonight's menu
+- Unit conversion
+
+### Out of scope for phase 1 (later)
+- Voice input for adding recipes (shown as "Coming soon")
+- Cookidoo connection (no known public way to connect; needs investigating)
+- Live calendar sync (reminders that update when the plan changes)
+- Phone push notifications
+- Sharing plans or lists with other people (household members, friends)
+- A native iPhone or Android app
+- Better recipe guidance for less confident cooks
+- Budgets, prices, or online grocery ordering
+- Exact calorie or macro tracking
+- Tracking real expiry dates
+
+---
+
+## 6. Open questions
+
+1. **Backend choice:** is Supabase the right choice for accounts and data? (Proposed, not decided.)
+2. **Spoonacular cost and limits:** the free tier has a daily limit. Is it enough for one user? What happens if this grows?
+3. **Spoonacular recipe quality:** are the recipes good enough, or will plans lean mostly on My Recipes?
+4. **Link import reliability:** which sites does Aisling use most (BBC Good Food, others)? We should test those early.
+5. **Calendar reminders going stale:** when a meal is skipped, the calendar file's reminders don't update. Acceptable for phase 1, or do we need live calendar sync sooner?
+6. **Shopping without signal:** does the shopping list need to work offline in the supermarket?
+7. **How "balanced" is balanced:** what simple rule counts as a balanced plan (e.g. a vegetable in every dinner, protein in every meal)?
+8. **Perishables list:** how many days does each type of fresh food last? A simple built-in list needs agreeing.
+9. **Plan lock:** is "locked once shopping starts" right, or should a meal be swappable after shopping if all its ingredients are already in?
+10. **Pantry amounts:** which items need an amount tracked, and which are just "have it / don't"?
+11. **Earlier work:** where does the old unit conversion code live, and can it be reused as is?
+12. **Cookidoo:** is it worth investigating early, given Aisling uses it a lot?
