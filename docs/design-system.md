@@ -1,0 +1,276 @@
+# Forkcast design system
+
+A sunny country kitchen on your phone: plain white pages, a blue gingham tablecloth strip, warm coral buttons and recipe cards that look handwritten. Simple, calm and easy to use with one hand while you cook or shop.
+
+## Content fundamentals
+
+- Talk like a friend in the kitchen. Short, plain sentences. "What's cooking?", "On the menu tonight", "No limes? Try one of these".
+- Say what happens, then what it changes: "Swapped. Your list didn't change."
+- Buttons are verbs: Start cooking, Make shopping list, Swap it in, Use lemons.
+- Warnings say what to do: "Your spinach needs using by Sunday. Saturday still works."
+- No jargon (never "sync", "ICS", "inventory"). It's a calendar link, your pantry, your list.
+- Sentence case everywhere except the small uppercase section labels.
+
+## Colour roles
+
+| Role | Token | Used for |
+| --- | --- | --- |
+| Main | `coral` with `on-coral` text | Primary buttons, ticks, progress, picked chips (border), finished section tabs, the logo fork |
+| Outline | `deep-coral` | Secondary and small buttons, links, icon buttons |
+| Picked / done | `coral-tint`, `coral-text` | Picked chips and options, confirmations |
+| Accent | `blue`, `blue-tint` | Gingham, small info tags, the selected bottom tab, the current section tab |
+| Warning | `warn` on `warn-bg` | Real problems only |
+| Reminder | `on-note` on `note` | Sticky notes |
+| Surfaces | `surface` (white), `card`, `card-line`, `line` | Page, cards, dividers |
+| Text | `ink`, `muted` | Warm browns, never pure black |
+| Photo | `photo`, `on-photo` | Grey dish placeholders |
+
+Rules:
+- Coral is the main colour. Blue is the tablecloth and a few small accents, never a button fill.
+- No green anywhere.
+- Pinky red only for warnings; yellow only for sticky notes.
+- Text on coral is always dark (`on-coral`), never white.
+
+## Type
+
+- **Kalam** (handwritten, bold) for screen titles, dish names and sticky-note headings only. It's the "I wrote this card myself" touch.
+- **DM Sans** for everything else: buttons, lists, labels, body text.
+- Never set long text or buttons in Kalam.
+
+## The button rule
+
+Every button is a pill. Coral fill = the main action (one per screen). A 2px deep coral outline = any other action. No outline and no fill = information, not a button. See the Button component.
+
+## Shapes and layout
+
+- Phone first: 390px wide, 20px side gutter, 44px minimum tap targets, 54px buttons.
+- Cards: `card` background, 1px `card-line` border, 16px corners. Only the hero recipe card tilts and has a shadow.
+- Sticky notes are nearly square (4px) and tilt slightly.
+- Bottom tab bar on main screens; hidden in shopping mode and cooking mode.
+- Shopping mode: section tabs across the top, big rows, Next button at the bottom. A finished section turns coral.
+
+## Iconography
+
+Simple line icons, 2px rounded strokes, 20-24px, in `deep-coral` when tappable and `muted` or `blue` in the tab bar. No emoji, no filled icon sets.
+
+## Photos
+
+We eat with our eyes: every recipe has room for a photo. Until there is one, show the grey dish placeholder, never a coloured block.
+
+## Where this comes from
+
+Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Plan → Shop → Cook, Adding recipes, Pantry, When plans change, Reminders & settings). The browsable version lives in Claude Design: https://claude.ai/artifact/Epd27tfo2FpknS7DTQqWLs . This file is the plain copy for the codebase; keep the two in sync. There is no dark mode yet.
+
+## Tokens
+
+### Colours
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `coral` | `#F7936F` | The main colour. Primary button fill, picked chips (border), ticks, progress bars, the logo fork, a finished section tab. Text on it is on-coral. |
+| `on-coral` | `#3A2416` | Text and icons on a coral fill. Never white on coral. |
+| `deep-coral` | `#A9452A` | Secondary buttons: 2px outline and label on white. Also text links and small icon buttons (swap, back). |
+| `coral-tint` | `#FFEDE5` | Background of a picked chip or option card, and of coral confirmations ("Swapped"). |
+| `coral-text` | `#A3402A` | Text on coral-tint, and small reminder notes in a list ("You marked this as run out"). |
+| `blue` | `#2F5DA8` | Accent only: the selected bottom tab, the current section tab in shopping mode, small info tags (time, Keep stocked). Never a button fill. |
+| `blue-tint` | `#E6EDF8` | Background of small blue tags and the current section tab. |
+| `gingham` | `rgba(47,93,168,0.35)` | The gingham check in the 18px strip at the top of every screen, and in the logo tile. Decoration only. |
+| `warn-bg` | `#FFF1F0` | Background of real warnings only: food going off, something not bought, a page we could not read. |
+| `warn` | `#B23A48` | Text and icon on warn-bg. Pinky red. Never used for anything that is not a warning. |
+| `note` | `#FFF3B8` | Sticky notes: reminders and tips (Prep ahead, Before bed, Check you have enough). |
+| `on-note` | `#3B2A1E` | Text on a sticky note. |
+| `surface` | `#FFFFFF` | Page background. Plain white, always. |
+| `card` | `#FFFDF6` | Recipe cards, plan days, list sections, settings groups. A warm off-white. |
+| `card-line` | `#EDE3CF` | Card borders and the rules between rows inside a card. Also the faint ruled lines on a recipe card. |
+| `ink` | `#4A2C1A` | Main text. A warm dark brown, never pure black. |
+| `muted` | `#5E4B3C` | Secondary text: dates, quantities, helper lines, unselected tabs. |
+| `line` | `#E6E9F0` | Dividers on white: the tab bar and bottom bar top border, empty progress track. |
+| `field-line` | `#D6DAE3` | Text field borders, unpicked chip borders, dashed "Run out" cards. |
+| `box-line` | `#B9C0CC` | Empty checkbox and radio borders. |
+| `photo` | `#E4E4E1` | Dish photo placeholder. Grey, never tinted. |
+| `on-photo` | `#5E5E5A` | The dish icon and label on a photo placeholder. |
+
+### Type
+
+Fonts (Google Fonts): Kalam 400/700, DM Sans 400/500/600/700.
+
+| Style | Font | Size / line height | Weight | Use |
+| --- | --- | --- | --- | --- |
+| `screen-title` | Kalam | 38px / 1.05 | 700 | The one big title at the top of a main screen. |
+| `page-title` | Kalam | 32px / 1.1 | 700 | Recipe card title, section title in shopping mode, sheet titles (28-32px). |
+| `dish` | Kalam | 20px / 1.15 | 700 | Dish names in lists and the heading of a sticky note. |
+| `button` | DM Sans | 17px / 1.2 | 700 | Primary button label. Secondary buttons use 16px. |
+| `item` | DM Sans | 15px / 1.35 | 600 | Shopping items, pantry items, settings rows. 18px in shopping mode. |
+| `body` | DM Sans | 15px / 1.45 | 400 | Running text and helper lines under titles. |
+| `small` | DM Sans | 13px / 1.4 | 600 | Quantities, which recipe needs it, dates. |
+| `label` | DM Sans | 12px / 1.3 | 700 | Uppercase section labels above a card. |
+| `tab` | DM Sans | 11px / 1.2 | 600 | Bottom tab labels (700 when selected). |
+
+### Spacing
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `space-1` | `4px` | Between a title and its subtitle. |
+| `space-2` | `8px` | Between chips and between sections and their label. |
+| `space-3` | `12px` | Inside rows; between buttons in a stack. |
+| `space-4` | `16px` | Card padding; side gutter in shopping mode. |
+| `space-5` | `20px` | Screen side gutter. |
+| `space-6` | `24px` | Between major blocks on a screen (18-24px). |
+
+### Corner radius
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `radius-note` | `4px` | Sticky notes: nearly square, like paper. |
+| `radius-box` | `7px` | Checkboxes. |
+| `radius-md` | `12px` | Dish thumbnails, warnings, small inner cards. |
+| `radius-lg` | `16px` | Cards, option cards, list sections, confirmations. |
+| `radius-sheet` | `24px` | Top corners of a bottom sheet. |
+| `radius-pill` | `27px` | Every button and chip is a pill (half its height). |
+
+### Sizes
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `button-height` | `54px` | Primary and secondary buttons. |
+| `button-small-height` | `38px` | Small outline buttons inside cards (Have it, Undo). |
+| `touch-min` | `44px` | Smallest tappable area: chips, icon buttons, checkboxes. |
+| `tab-bar-height` | `80px` | Bottom tab bar. |
+| `gingham-strip` | `18px` | Height of the gingham strip and size of one check. |
+
+### Shadows
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `shadow-card` | `0 6px 18px rgba(80,50,20,0.10)` | The recipe card on Tonight. Most cards have a border and no shadow. |
+| `shadow-note` | `0 3px 8px rgba(80,50,20,0.12)` | Sticky notes. |
+| `shadow-sheet` | `0 -6px 24px rgba(58,36,22,0.18)` | Bottom sheets. |
+
+## Components
+
+### Button
+
+Every button is a pill. Coral fill means "the main thing to do here"; a deep coral outline means "another thing you can do".
+
+#### The button rule
+- **Primary**: coral fill (`--coral`), dark text (`--on-coral`), 54px tall, 17px bold. One per screen, usually at the bottom.
+- **Secondary**: white with a 2px `--deep-coral` outline and deep coral label, same 54px pill. Use it for every other action (Skip tonight, Add another, Start a new plan).
+- **Small**: the secondary style at 38px, for actions inside a card or list row (Have it, Add to list, Undo, Enough).
+- **Text link**: deep coral, bold, for quiet actions (Search all my recipes, Cancel, Keep looking).
+- If it has no outline and no fill, it is information, not a button. Never style a button like a sticky note or a tag.
+- No blue buttons and no green anywhere.
+- Labels say what happens: "Swap it in", "Use lemons", "Make shopping list". The label can change with the choice ("Use lime juice").
+
+### Chip
+
+A choice you can switch on and off: diet, equipment, filters, days.
+
+- Picked: 2px `--coral` border, `--coral-tint` fill, `--coral-text` label.
+- Not picked: 2px `--field-line` border, white, `--muted` label.
+- At least 44px tall. Pills, 14px bold.
+- Option cards (Swap a meal, Skip tonight, pick a substitute) follow the same rule at card size: picked is coral border on coral tint with a filled coral round tick.
+
+### Tag
+
+A small label of information. Never tappable.
+
+- Blue (`--blue` on `--blue-tint`): time, equipment, Keep stocked, Tonight.
+- Coral tint (`--coral-text` on `--coral-tint`) for a fresh change, like "Just swapped" or "On your list".
+- 12px bold, fully round, 3px by 10px padding.
+
+### StickyNote
+
+A yellow post-it for reminders and tips: Prep ahead, Before bed, Check you have enough, "This is how it shows up".
+
+- `--note` background, `--on-note` text, `--shadow-note`, 4px corners.
+- Tilted very slightly (about 0.6 to 0.8 degrees, either way).
+- Heading in the handwritten face at 20px, then one or two short lines in the body face.
+- It can hold a text link, but not a filled button. Never use yellow for warnings.
+
+### Warning
+
+Pinky red, for real problems only: food about to go off, something not bought yet, a recipe page we could not read, the beef can't be moved again.
+
+- `--warn` text and icon on `--warn-bg`, 12px corners, one short sentence.
+- Say what to do if there is something to do.
+- Never use it for decoration, reminders or tips (those are sticky notes).
+
+### Confirmation
+
+Shows that a change worked (Swapped, Tonight's skipped, Lemons instead of limes, All done here).
+
+- 2px `--coral` border on `--coral-tint`, 16px corners, coral round tick.
+- First line says what happened; second says what it changed (the list, the calendar).
+- Always offer Undo when the change can be undone.
+
+### RecipeCard
+
+The old-fashioned recipe card: the heart of the look. Used for tonight's dinner and the saved recipe.
+
+- Photo on top (or the grey placeholder), then lined paper: faint ruled lines every 32px and a coral margin line 15px in.
+- Dish name in the handwritten face, as if you wrote it yourself.
+- Tilted slightly (about 0.8 degrees) with `--shadow-card`. Only the hero card tilts; cards in lists stay straight.
+- We eat with our eyes: always leave room for a photo.
+
+### PhotoPlaceholder
+
+Stands in for a dish photo until there is one. Plain grey (`--photo`) with a line-drawn dish in `--on-photo`.
+
+- Never tinted blue or coral: colour there reads as a button or a note.
+- Thumbnails are 52px with 12px corners; big photos have 14px corners or none at the top of a card.
+
+### MealRow
+
+One meal in Your plan: thumbnail, meal and time, dish name (handwritten), an optional note, and a swap button.
+
+- Rows sit inside a `card` per day, divided by `--card-line`.
+- Prep notes are deep coral; plain notes are muted.
+- The swap icon is a 44px deep coral icon button.
+
+### ShoppingRow
+
+One thing to buy. Tap the box to tick it off; press and hold the row for "I can't find this", "I have this at home" and "Don't need it".
+
+- Empty box: 2px `--box-line`. Ticked: coral fill, dark tick, name struck through in muted.
+- Second line: amount, then which recipes need it. Pantry notes ("You have about 100 g") use `--coral-text`.
+- In shopping mode rows grow to 64px with an 18px name and a 30px box, and ticked items drop to an "In the trolley" group.
+
+### Switch
+
+On or off settings: reminders, Keep this stocked.
+
+- On: coral track. Off: `--box-line` track. White knob.
+- The whole row (name, one-line explanation, switch) is the tap target.
+
+### TabBar
+
+The five main places: Tonight, Plan, Recipes, List, Pantry. Always at the bottom, 80px tall, white with a `--line` top border.
+
+- The selected tab is blue (`--blue`, bold). The others are `--muted`.
+- Hidden in shopping mode and while cooking, so the whole screen is for the task.
+- Settings is a gear button on the Tonight screen, not a tab.
+
+### SectionTabs
+
+The supermarket sections across the top of shopping mode. Swipe sideways (or tap a tab) to move to the next section.
+
+- Current section: blue, like the selected bottom tab.
+- Not finished: white with a grey border and a count ("1/3").
+- Finished: coral fill with a tick. When a section is done the Next button turns coral too.
+
+### BottomSheet
+
+A panel that slides up over the screen for a quick choice: press-and-hold on a shopping item, pick a substitute.
+
+- White, 24px top corners, a grab handle, `--shadow-sheet`, the screen behind dimmed.
+- Title in the handwritten face, one line of context, then the choices.
+- Always has a way out (Cancel or Keep looking).
+
+### Gingham
+
+The blue gingham strip and the logo: the country-kitchen tablecloth.
+
+- **Strip**: 18px tall across the top of every screen (and top and bottom of the welcome screen). Two crossing 50% stripes of `--gingham` on white, 18px checks.
+- **Logo**: a coral fork on a white plate on a gingham tile. Tile corners about 23% of its size, plate 64% of its size, fork 40% of the tile tall.
+- Wordmark: "Forkcast" in Kalam bold, in `--ink`.
+- Gingham is decoration. Never put text on it or use it as a button.

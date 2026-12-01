@@ -130,15 +130,27 @@ The user's own collection. A recipe gets here in three ways:
 - Ingredients from every recipe in the plan are **added together** (e.g. 200 g onion + 150 g onion = 350 g onion).
 - Quantities are **converted to grams** (or millilitres for liquids) wherever possible, so different recipes can be combined.
 - Some items stay in **units** because that's how you buy them: e.g. 3 onions, 2 peppers, 1 garlic bulb, 6 eggs.
-- Items already in Pantry or This week's shop with enough left are left off.
+- What's at home decides what's left off. See "Pantry rules" below.
 - Items are grouped by shop section (fruit and veg, meat, dairy, cupboard, etc.).
 
-**Pantry check (top of the list):**
-Long-lasting cupboard items the plan needs (oil, rice, pasta, spices, stock cubes, flour...) appear first under **"Check if you have these at home"**. For each one, the user taps either:
-- **Have it:** moves to Pantry and leaves the list.
-- **Add to list:** moves into the main shopping list.
+**Pantry rules (how the plan and the pantry decide what to buy):**
 
-This matches the existing design mock-up.
+The pantry only records what's at home. Only a plan decides what to buy. Running out of something never adds it to the list on its own (except "Keep stocked" items, see 3.5).
+
+For each ingredient the plan needs:
+
+| What the pantry says | What the shopping list does |
+|---|---|
+| Have it, with enough (e.g. about 500 g rice, plan needs 300 g) | Left off. Shown under **"Using from your pantry"** so the user can see the plan is counting on it. |
+| Have it, but not enough (e.g. about 100 g rice, plan needs 300 g) | On the list, with a note: "You have about 100 g". |
+| Have it, no amount, and the plan uses a little (spices, oils) | Left off. Assume there's enough. Shown under "Using from your pantry". |
+| Have it, no amount, and the plan uses a lot (rice, pasta, flour) | Under **"Check you have enough"** at the top: **Enough** or **Add to list**. |
+| Marked Run out | Straight onto the list. No need to ask. |
+| Never asked about | Under **"Check if you have these at home"** at the top: **Have it** (moves to Pantry) or **Add to list**. |
+
+**First shop:** the app knows nothing yet, so "Check if you have these at home" is longer. Items there are grouped (oils and sauces, herbs and spices, rice and pasta), each group with a **Have all of these** button.
+
+**"Using from your pantry"** sits at the bottom of the list. Each item has **"I'm actually out"**, which marks it Run out and moves it onto the list. This is how the user fixes a wrong pantry while in the shop.
 
 **In the shop:**
 - Tap an item to **tick it off** as bought. It moves to **This week's shop**.
@@ -156,10 +168,13 @@ Forkcast tracks food in two places:
 |---|---|---|
 | What's in it | Food bought for specific meals in the current plan | Food that lasts across several meals and plans (oil, rice, spices, leftovers of bigger packs) |
 | How things arrive | Ticked off on the shopping list | Pantry check "Have it", "I have this at home", or leftovers after cooking |
-| How things leave | Used up when the meal is cooked, or moved to Pantry if some is left | Marked **Run out** |
+| How things leave | Used up when the meal is cooked, or moved to Pantry if some is left | Marked **Run out**, by hand or by answering "Finished" after cooking |
 
 **Requirements:**
-- In Pantry, the user can mark an item **Run out** in one tap. It is added back to the next shopping list.
+- In Pantry, the user can mark an item **Run out** in one tap. It moves to a **Run out** section at the bottom of Pantry (with Undo). It is **not** added to the shopping list by itself: it comes back on the list only when a plan needs it.
+- Each Run out item has an optional **Add to list**, for buying it anyway.
+- **Keep stocked:** the user can mark items they always want at home (e.g. milk, coffee). When a Keep stocked item runs out, it goes on the next shopping list straight away, whether or not a plan needs it.
+- Pantry has an optional "Fill in lots at once" screen (tap what you usually have, grouped by type). It is not part of onboarding: the pantry mostly fills itself from the shopping list's "Have it" answers.
 - The user can add or remove pantry items by hand.
 - Pantry items don't need exact amounts. "Have it" is enough for things like spices. Amounts are tracked where they matter (e.g. 300 g rice left).
 
@@ -254,7 +269,11 @@ Needed by link import, the shopping list and cook mode.
 | **Several skipped meals in a row** | Same rules; if food will clearly go off, the nudge suggests cooking it anyway, freezing it, or letting it go. |
 | **Ingredient forgotten while shopping** | It stays on the list, unticked. In cook mode Forkcast shows it as "not bought yet" so the user isn't surprised. |
 | **Already have something on the list** | "Actually, I have this at home" moves it to Pantry. |
-| **Pantry is wrong** (says rice is there, it isn't) | User marks it **Run out** in one tap; it goes on the shopping list. |
+| **Pantry is wrong** (says rice is there, it isn't) | In the shop: "I'm actually out" under "Using from your pantry" moves it onto the list. At home: mark it **Run out**. |
+| **Something runs out and no plan needs it** | Nothing is added to the list. It stays under Run out in Pantry, so the user can still see it in the shop and tap **Add to list** if they want. |
+| **A Keep stocked item runs out** (milk, coffee) | Goes on the next shopping list straight away, plan or no plan. |
+| **Pantry amount is too small for the plan** | Goes on the list with "You have about X". |
+| **Some used for an off-plan meal** | Amounts are rough estimates and never shown as exact. User fixes with Run out or "I'm actually out". |
 | **Plan for a different number of people than the recipe** | All quantities scale from per-person amounts. Counted items round up (you can't buy half an egg). |
 | **Not enough suitable recipes** (strict diet, little equipment, small My Recipes) | Fill with new search results and say so. If still not enough, offer fewer days or repeats. |
 | **Recipe needs equipment the user doesn't have** | Left out of plans; marked in search. |
