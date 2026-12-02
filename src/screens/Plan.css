@@ -1,0 +1,45 @@
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: var(--space-6);
+}
+
+.plan__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.plan__range {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.plan__summary {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.plan__day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.plan__meals {
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.plan__meals .tag {
+  margin-top: 3px;
+}
+.plan__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}

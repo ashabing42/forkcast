@@ -87,3 +87,15 @@ export const DishIcon = (p: IconProps) => (
     <path d="M8 8c0-1.5 1-2 1-3.5M12 8c0-1.5 1-2 1-3.5M16 8c0-1.5 1-2 1-3.5" />
   </Icon>
 )
+
+export const BackIcon = (p: IconProps) => (
+  <Icon size={22} strokeWidth={2} {...p}>
+    <path d="M15 5l-7 7 7 7" />
+  </Icon>
+)
+
+export const SwapIcon = (p: IconProps) => (
+  <Icon size={20} strokeWidth={1.9} {...p}>
+    <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
+  </Icon>
+)
