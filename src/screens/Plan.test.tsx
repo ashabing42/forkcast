@@ -9,12 +9,13 @@ const plan = buildPlan(thursday, { days: 4, meals: ['dinner'], mix: 'mix' }, ['2
 afterEach(() => window.localStorage.clear())
 
 describe('Plan', () => {
-  it('shows every day, with days off marked', () => {
+  it('shows only the planned days, with their meals', () => {
     render(<Plan plan={plan} />)
     expect(screen.getByText('Thu 3 → Sun 6 (4 days)')).toBeInTheDocument()
+    expect(screen.getByText(/3 of 4 days planned/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Thursday 3' })).toHaveTextContent('Chickpea & spinach curry')
-    expect(screen.getByRole('region', { name: 'Saturday 5' })).toHaveTextContent('Day off')
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3)
+    expect(screen.queryByRole('region', { name: 'Saturday 5' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('region')).toHaveLength(3)
   })
 
   it('swaps a meal and says so', () => {

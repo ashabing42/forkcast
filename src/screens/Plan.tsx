@@ -39,17 +39,16 @@ export function Plan({ plan: initial }: { plan: PlanData | null }) {
         <h1 className="screen-title">Your plan</h1>
         <p className="plan__range">{rangeInWords(fromDayKey(plan.start), plan.length)}</p>
         <p className="plan__summary">
-          {daysOn === plan.length ? '' : `${daysOn} days planned. `}
+          {daysOn === plan.length ? '' : `${daysOn} of ${plan.length} days planned. `}
           {mealWords.charAt(0).toUpperCase() + mealWords.slice(1)} from {mixWords[plan.mix]}.
         </p>
       </header>
 
-      {plan.days.map((d) => (
-        <section key={d.day} className="plan__day" aria-label={longDate(fromDayKey(d.day))}>
-          <h2 className="label">{longDate(fromDayKey(d.day))}</h2>
-          {d.off ? (
-            <p className="plan__off">Day off. Nothing planned or bought.</p>
-          ) : (
+      {plan.days
+        .filter((d) => !d.off)
+        .map((d) => (
+          <section key={d.day} className="plan__day" aria-label={longDate(fromDayKey(d.day))}>
+            <h2 className="label">{longDate(fromDayKey(d.day))}</h2>
             <ul className="plan__meals">
               {d.meals.map((m) => {
                 const recipe = recipeById(m.recipeId)
@@ -67,9 +66,8 @@ export function Plan({ plan: initial }: { plan: PlanData | null }) {
                 )
               })}
             </ul>
-          )}
-        </section>
-      ))}
+          </section>
+        ))}
 
       <div className="plan__actions">
         <ButtonLink to="list" variant="primary">

@@ -2,14 +2,21 @@
 // Recipes here are made up so we can see the screens working. Real recipes and saved plans come
 // later with Supabase and Spoonacular.
 
-export type MealType = 'breakfast' | 'lunch' | 'dinner'
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snacks'
 export type RecipeMix = 'mine' | 'new' | 'mix'
 
-export const mealTypes: MealType[] = ['breakfast', 'lunch', 'dinner']
-export const mealNames: Record<MealType, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' }
+export const mealTypes: MealType[] = ['breakfast', 'lunch', 'dinner', 'snacks']
+export const mealNames: Record<MealType, string> = {
+  breakfast: 'Breakfast',
+  lunch: 'Lunch',
+  dinner: 'Dinner',
+  snacks: 'Snacks',
+}
 
-/** How many days until the next shop. Chips on the New plan screen. */
-export const lengthOptions = [3, 4, 5, 7, 10, 14]
+/** How many days you can plan for: the dropdown on the New plan screen. */
+export const minDays = 3
+export const maxDays = 14
+export const lengthOptions = Array.from({ length: maxDays - minDays + 1 }, (_, i) => minDays + i)
 
 /** The choices we remember for next time. The start date is never remembered: it's always fresh. */
 export type PlanChoices = {
@@ -127,6 +134,11 @@ export const sampleRecipes: Recipe[] = [
   { id: 'tuna-pasta', name: 'Tuna pasta salad', meal: 'lunch', minutes: 20, source: 'mine' },
   { id: 'halloumi-bowl', name: 'Halloumi & couscous bowl', meal: 'lunch', minutes: 20, source: 'new' },
   { id: 'cheese-toastie', name: 'Cheese & onion toastie', meal: 'lunch', minutes: 10, source: 'mine' },
+
+  { id: 'hummus', name: 'Hummus & carrot sticks', meal: 'snacks', minutes: 5, source: 'mine' },
+  { id: 'energy-balls', name: 'Oat & date energy balls', meal: 'snacks', minutes: 15, source: 'new' },
+  { id: 'apple-pb', name: 'Apple & peanut butter', meal: 'snacks', minutes: 5, source: 'mine' },
+  { id: 'banana-bread', name: 'Easy banana bread', meal: 'snacks', minutes: 60, source: 'new' },
 
   { id: 'curry', name: 'Chickpea & spinach curry', meal: 'dinner', minutes: 35, source: 'mine', prep: 'Soak the chickpeas the night before' },
   { id: 'stir-fry', name: 'Beef & broccoli stir-fry', meal: 'dinner', minutes: 25, source: 'new', prep: 'Move the beef to the fridge the night before' },

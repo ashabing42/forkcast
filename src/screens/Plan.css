@@ -37,15 +37,6 @@
 .plan__meals .tag {
   margin-top: 3px;
 }
-.plan__off {
-  padding: var(--space-3) var(--space-4);
-  border: 2px dashed var(--field-line);
-  border-radius: var(--radius-lg);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
 .plan__actions {
   display: flex;
   flex-direction: column;

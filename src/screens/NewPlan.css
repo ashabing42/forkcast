@@ -26,16 +26,60 @@
   color: var(--deep-coral);
   cursor: pointer;
 }
-.new-plan__intro {
-  font-size: 15px;
-  line-height: 1.45;
+
+.new-plan__step {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
   color: var(--muted);
+}
+.new-plan__progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.new-plan__progress span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.new-plan__progress span.new-plan__progress--done {
+  background: var(--coral);
 }
 
 .new-plan__section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
+}
+.new-plan__sublabel {
+  margin-top: var(--space-3);
+}
+
+.new-plan__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.new-plan__field input,
+.new-plan__field select {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--field-line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.new-plan__answer {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .new-plan__chips {
@@ -44,53 +88,9 @@
   align-items: center;
   gap: var(--space-2);
 }
-.new-plan__chips--days .chip {
-  min-width: var(--touch-min);
-  padding: 0 var(--space-3);
-}
-.new-plan__unit {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
-}
 
-.new-plan__link {
-  min-height: var(--touch-min);
-  padding: 0 var(--space-2);
-  border: 0;
-  background: transparent;
-  color: var(--deep-coral);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
 
-.new-plan__date {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.new-plan__date input {
-  min-height: var(--touch-min);
-  padding: 0 var(--space-3);
-  border: 2px solid var(--field-line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 600;
-}
 
-.new-plan__range {
-  font-size: 15px;
-  line-height: 1.35;
-  font-weight: 700;
-  color: var(--ink);
-}
 
 .new-plan__help {
   font-size: 13px;

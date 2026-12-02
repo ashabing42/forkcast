@@ -45,7 +45,7 @@ describe('App', () => {
     act(() => {
       fireEvent.click(screen.getByRole('link', { name: 'Start a new plan' }))
     })
-    expect(screen.getByRole('heading', { level: 1, name: 'New plan' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'When do you want to start?' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
   })
 })
