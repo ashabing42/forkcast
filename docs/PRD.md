@@ -19,7 +19,7 @@ Forkcast is a mobile-first web app that plans home cooking from start to finish:
 | Hosting | Cloudflare Workers (see [deployment](deployment.md)) | Decided |
 | App code | TypeScript, React and Vite | Decided |
 | Database and accounts | Supabase (data and Google login) | Decided, added later |
-| Recipes | Spoonacular API (recipe search, and pulling a recipe out of a web link) | Decided |
+| Recipes | Starter recipes written by us, built into the app. Spoonacular API for recipe search only (a **Premium** feature). Importing from a link is done by Forkcast itself, without Spoonacular. | Decided (December 2026) |
 
 No other technical choices are made in this document.
 
@@ -62,9 +62,22 @@ All onboarding answers can be changed later in Settings.
 
 ### 3.2 Recipes
 
-There are two places to find recipes: **Search** and **My Recipes**.
+There are three places to find recipes: **Starter recipes**, **Search** and **My Recipes**.
 
-#### 3.2.1 Search
+**Why it's set up this way (decided December 2026):** Spoonacular's free plan gives the whole app a small daily allowance of "points" (about 50 a day), shared by every user, and only lets us keep its recipes for an hour. So Forkcast must work well without it: starter recipes and My Recipes cost nothing, and Spoonacular is used only when someone actually searches.
+
+#### 3.2.0 Starter recipes
+
+- About 5 simple, easy recipes, written by us (not Spoonacular), always there for every user, with or without signing in.
+- Shown first on the Recipes tab, so a new user has something to plan with straight away.
+- Each one follows the same rules as a saved recipe (title, servings, exact metric quantities, steps, equipment).
+- They can be planned like any recipe in My Recipes.
+
+#### 3.2.1 Search (Premium)
+
+Search is marked with a **Premium** tag. **For now there is no paywall:** Forkcast is a class demo, so everyone can use it. If Forkcast becomes a real product, search is the first candidate for a paid plan.
+
+The Recipes tab doesn't search Spoonacular until the user types something, so just opening the tab uses no points.
 
 1. User searches by name, ingredient or type (e.g. "chicken traybake").
 2. Results come from Spoonacular, filtered by the user's dietary needs and equipment.
@@ -79,7 +92,7 @@ The user's own collection. A recipe gets here in three ways:
 
 **b) Imported from a link** (e.g. a BBC Good Food page).
 1. User pastes a link.
-2. Forkcast pulls out the title, ingredients, quantities, servings and steps.
+2. Forkcast pulls out the title, ingredients, quantities, servings and steps. **Forkcast does this itself, without Spoonacular** (decided December 2026): most recipe sites include a hidden, standard description of the recipe for search engines, and our server reads that. It costs no Spoonacular points. If a page doesn't have it, the user is offered paste/type or the guided add.
 3. Quantities are stored **per person**, so they scale to any plan size.
 4. User sees a preview and can fix anything before saving.
 5. If something is missing (e.g. no servings found), Forkcast asks just that question.
@@ -91,6 +104,7 @@ The user's own collection. A recipe gets here in three ways:
 - **Voice input:** shown with a "Coming soon" label. Not built in phase 1.
 
 **Requirements:**
+- Recipes in My Recipes (imported, typed or guided) belong to the user and are kept for as long as they want them. Spoonacular recipes can't be kept long-term under its free plan, so "Save to My Recipes" from search may need to keep just a link back to Spoonacular, or ask the user to check and keep their own copy. To decide when we build saving.
 - Every saved recipe has: title, servings, ingredients with quantity and unit, steps, equipment needed, and any prep-ahead steps (with how far ahead).
 - The user can edit or delete any recipe in My Recipes.
 - Prep-ahead steps (soak overnight, defrost the day before) are captured so reminders can be made from them.
@@ -268,7 +282,7 @@ Needed by link import, the shopping list and cook mode.
 | **Link import fails** (site blocks it, page isn't a recipe, or the result is garbled) | Say so plainly ("We couldn't read that page"), keep the link, and offer: paste the recipe text instead, or use the guided add. Never save a half-broken recipe silently. |
 | **Link import is partial** (e.g. no servings or no quantities) | Show what was found and ask only the missing questions. |
 | **Spoonacular nutrition gaps** (missing or partial nutrition data) | Still allow the recipe. For balance, fall back to a rough guess from the main ingredients. Never show nutrition numbers as exact. |
-| **Spoonacular is down or the daily limit is reached** | Plans can still be built from My Recipes. Search shows a friendly "try again later" message. |
+| **Spoonacular is down or the daily limit is reached** | Plans can still be built from starter recipes and My Recipes. Search shows a friendly "try again later" message. |
 | **Skipped meal** | Plan stretches; perishable meals move earlier; nudge if something will go off (see 3.8). |
 | **Several skipped meals in a row** | Same rules; if food will clearly go off, the nudge suggests cooking it anyway, freezing it, or letting it go. |
 | **Ingredient forgotten while shopping** | It stays on the list, unticked. In cook mode Forkcast shows it as "not bought yet" so the user isn't surprised. |
@@ -292,7 +306,8 @@ Needed by link import, the shopping list and cook mode.
 ### In scope for phase 1
 - Google sign-in
 - Onboarding: dietary needs, kitchen equipment, default number of people
-- Recipe search (Spoonacular)
+- Starter recipes (about 5, written by us)
+- Recipe search (Spoonacular), marked Premium, with no paywall yet
 - My Recipes: save from search, import from link, paste/type, guided add
 - Planner: 3 to 14 days, people, meals, recipe source, per-plan diet filter, swap meals
 - Shopping list: combined, converted quantities, pantry check, tick off, "I have this at home", works offline
@@ -321,7 +336,7 @@ Needed by link import, the shopping list and cook mode.
 
 | Question | Decision |
 |---|---|
-| Spoonacular's free daily limit | Enough for phase 1 |
+| Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: about 5 starter recipes written by us, link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
 | Shopping without signal | The shopping list must work offline in the shop |
 | Calendar reminders going stale after a skip | Acceptable for phase 1 |
 | Plan lock | The plan is locked once shopping starts (meals can move or be skipped, not swapped) |
@@ -336,4 +351,5 @@ Needed by link import, the shopping list and cook mode.
 5. **Pantry amounts:** which items need an amount tracked, and which are just "have it / don't"?
 6. **Earlier work:** where does the old unit conversion code live, and can it be reused as is?
 7. **Cookidoo:** is it worth investigating early, given Aisling uses it a lot?
-8. **Growth:** if Forkcast grows past one user, will Spoonacular's free limit still be enough?
+8. ~~**Growth:**~~ Decided: Spoonacular's free limit won't stretch to many users, so search is Premium and everything else works without it.
+9. **Sign-in:** proposed but not yet agreed: no sign-in wall. People can browse and plan freely, and Forkcast asks them to sign in with Google only when they save a recipe or plan, or download the calendar link.

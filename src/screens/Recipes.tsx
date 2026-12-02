@@ -13,47 +13,58 @@ import {
   type RecipeProblem,
   type RecipeSummary,
 } from '../data/recipes'
-import { CHANGE, navigate, openRecipe, recipeIdFromPath } from '../navigation/routes'
+import { starterRecipe, starterRecipes, type StarterRecipe } from '../data/starterRecipes'
+import { CHANGE, navigate, openRecipe, recipeKeyFromPath } from '../navigation/routes'
 import './Recipes.css'
 
-/** The Recipes tab: find real recipes and open one to see exactly how to make it. */
+/** The Recipes tab: our starter recipes, plus search (Premium) for more. */
 export function Recipes() {
-  const recipeId = useRecipeId()
-  // The list stays here while a recipe is open, so going back shows the same results.
+  const recipeKey = useRecipeKey()
+  // Results stay here while a recipe is open, so going back shows the same list.
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<Loadable<RecipeSummary[]>>({ state: 'loading' })
   const [searched, setSearched] = useState('')
+  const [results, setResults] = useState<Loadable<RecipeSummary[]> | null>(null)
 
+  // Spoonacular is only asked when someone searches: opening the tab costs no points.
   const runSearch = (words: string) => {
     setSearched(words)
     setResults({ state: 'loading' })
     searchRecipes(words).then((r) => setResults(fromResult(r)))
   }
 
-  // Popular recipes to start with, before any search.
-  useEffect(() => {
-    let current = true
-    searchRecipes('').then((r) => current && setResults(fromResult(r)))
-    return () => {
-      current = false
-    }
-  }, [])
-
-  if (recipeId !== null) return <RecipeDetail key={recipeId} id={recipeId} />
+  if (recipeKey !== null) {
+    const starter = starterRecipe(recipeKey)
+    if (starter) return <StarterDetail key={recipeKey} recipe={starter} />
+    if (/^\d+$/.test(recipeKey)) return <RecipeDetail key={recipeKey} id={Number(recipeKey)} />
+    return <NotFound />
+  }
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
-    runSearch(query.trim())
+    const words = query.trim()
+    if (words) runSearch(words)
   }
 
   return (
     <main className="screen recipes has-tab-bar">
       <h1 className="screen-title">Recipes</h1>
 
+      <section className="recipes__results" aria-labelledby="starter-heading">
+        <h2 className="label" id="starter-heading">
+          Starter recipes
+        </h2>
+        <RecipeList
+          recipes={starterRecipes.map((r) => ({ key: r.slug, title: r.title, image: r.image, minutes: r.minutes, diet: r.diet }))}
+        />
+      </section>
+
       <form className="recipes__search" role="search" onSubmit={onSubmit}>
-        <label className="label" htmlFor="recipe-search">
-          Find a recipe
-        </label>
+        <div className="recipes__search-heading">
+          <label className="label" htmlFor="recipe-search">
+            Search more recipes
+          </label>
+          <Tag>Premium</Tag>
+        </div>
         <div className="recipes__search-row">
           <input
             id="recipe-search"
@@ -70,12 +81,13 @@ export function Recipes() {
         </div>
       </form>
 
-      <section className="recipes__results" aria-live="polite">
-        <h2 className="label">{searched ? `Recipes for “${searched}”` : 'Popular to start with'}</h2>
-        <Results results={results} onRetry={() => runSearch(searched)} />
-      </section>
-
-      <Credit />
+      {results && (
+        <section className="recipes__results" aria-live="polite">
+          <h2 className="label">Recipes for “{searched}”</h2>
+          <Results results={results} onRetry={() => runSearch(searched)} />
+          <Credit />
+        </section>
+      )}
     </main>
   )
 }
@@ -88,17 +100,24 @@ function Results({ results, onRetry }: { results: Loadable<RecipeSummary[]>; onR
       <StickyNote title="Nothing found">Try fewer words, or the name of one main ingredient, like “chicken”.</StickyNote>
     )
   }
+  return <RecipeList recipes={results.data.map((r) => ({ ...r, key: r.id }))} />
+}
+
+type Row = { key: number | string; title: string; image: string | null; minutes: number | null; diet: string[] }
+
+/** A straight card of recipes to pick from. Shows time and diet, not servings (amounts get resized to the plan). */
+function RecipeList({ recipes }: { recipes: Row[] }) {
   return (
     <ul className="recipes__list">
-      {results.data.map((r) => (
-        <li key={r.id}>
+      {recipes.map((r) => (
+        <li key={r.key}>
           <a
             className="recipe-row"
-            href={`/recipes/${r.id}`}
+            href={`/recipes/${r.key}`}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
               e.preventDefault()
-              openRecipe(r.id)
+              openRecipe(r.key)
             }}
           >
             <Thumb image={r.image} />
@@ -151,7 +170,25 @@ function RecipeDetail({ id }: { id: number }) {
   )
 }
 
-function RecipeBody({ recipe }: { recipe: Recipe }) {
+function StarterDetail({ recipe }: { recipe: StarterRecipe }) {
+  return (
+    <main className="screen recipe has-tab-bar">
+      <BackLink />
+      <RecipeBody recipe={recipe} />
+    </main>
+  )
+}
+
+function NotFound() {
+  return (
+    <main className="screen recipe has-tab-bar">
+      <BackLink />
+      <Problem problem="not-found" onRetry={() => undefined} />
+    </main>
+  )
+}
+
+function RecipeBody({ recipe }: { recipe: Omit<Recipe, 'id'> }) {
   return (
     <>
       <RecipeCard
@@ -196,23 +233,21 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
 
       <StickyNote title="Coming soon">Saving recipes and adding them to your plan arrive with sign-in.</StickyNote>
 
-      <p className="small muted">
-        {recipe.source ? (
-          <>
-            Recipe from{' '}
-            <a href={recipe.source.url} target="_blank" rel="noreferrer">
-              {recipe.source.name}
-            </a>
-            , via{' '}
-          </>
-        ) : (
-          'Recipe from '
-        )}
-        <a href="https://spoonacular.com/food-api" target="_blank" rel="noreferrer">
-          spoonacular
-        </a>
-        .
-      </p>
+      {recipe.source ? (
+        <p className="small muted">
+          Recipe from{' '}
+          <a href={recipe.source.url} target="_blank" rel="noreferrer">
+            {recipe.source.name}
+          </a>
+          , via{' '}
+          <a href="https://spoonacular.com/food-api" target="_blank" rel="noreferrer">
+            spoonacular
+          </a>
+          .
+        </p>
+      ) : (
+        <p className="small muted">A Forkcast starter recipe.</p>
+      )}
     </>
   )
 }
@@ -244,7 +279,7 @@ function Problem({ problem, onRetry }: { problem: RecipeProblem; onRetry: () => 
   if (problem === 'not-set-up') {
     return (
       <StickyNote title="Recipes are nearly here">
-        Recipe search switches on once the Spoonacular key is added to Cloudflare.
+        Search switches on once the Spoonacular key is added to Cloudflare. The starter recipes work already.
       </StickyNote>
     )
   }
@@ -275,10 +310,10 @@ function fromResult<T>(r: ApiResult<T>): Loadable<T> {
 }
 
 /** Which recipe is open, from the address. Changes when the user opens one or presses back. */
-function useRecipeId(): number | null {
-  const [id, setId] = useState(() => recipeIdFromPath(window.location.pathname))
+function useRecipeKey(): string | null {
+  const [key, setKey] = useState(() => recipeKeyFromPath(window.location.pathname))
   useEffect(() => {
-    const update = () => setId(recipeIdFromPath(window.location.pathname))
+    const update = () => setKey(recipeKeyFromPath(window.location.pathname))
     window.addEventListener('popstate', update)
     window.addEventListener(CHANGE, update)
     return () => {
@@ -286,5 +321,5 @@ function useRecipeId(): number | null {
       window.removeEventListener(CHANGE, update)
     }
   }, [])
-  return id
+  return key
 }

@@ -36,8 +36,8 @@ function json(body: unknown, status = 200, cacheSeconds = 0): Response {
   })
 }
 
-function problem(p: RecipeProblem): Response {
-  return json({ problem: p }, statusFor[p])
+function problem(p: RecipeProblem, detail?: string): Response {
+  return json(detail ? { problem: p, detail } : { problem: p }, statusFor[p])
 }
 
 /** Returns a response for /api/... addresses, or null for anything else (the app's own pages). */
@@ -50,7 +50,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
   if (!match) return problem('not-found')
 
   const apiKey = env.SPOONACULAR_API_KEY?.trim()
-  if (!apiKey) return problem('not-set-up')
+  if (!apiKey) return problem('not-set-up', 'key-missing')
 
   const cache = edgeCache()
   const cacheKey = new Request(url.toString(), { method: 'GET' })
@@ -65,7 +65,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
     await cache?.put(cacheKey, response.clone())
     return response
   } catch (error) {
-    if (error instanceof SpoonacularError) return problem(error.problem)
+    if (error instanceof SpoonacularError) return problem(error.problem, error.detail)
     return problem('unavailable')
   }
 }

@@ -36,9 +36,12 @@ type SpoonacularRecipe = {
 
 export class SpoonacularError extends Error {
   readonly problem: RecipeProblem
-  constructor(problem: RecipeProblem) {
+  /** Extra detail for us when something's wrong, like "the key was refused". Not shown to users. */
+  readonly detail?: string
+  constructor(problem: RecipeProblem, detail?: string) {
     super(problem)
     this.problem = problem
+    this.detail = detail
   }
 }
 
@@ -49,7 +52,7 @@ async function call(path: string, params: Record<string, string>, apiKey: string
   const response = await fetch(url, { headers: { 'x-api-key': apiKey } })
   if (response.ok) return response.json()
   if (response.status === 402) throw new SpoonacularError('limit') // today's free allowance is used up
-  if (response.status === 401) throw new SpoonacularError('not-set-up') // key missing or wrong
+  if (response.status === 401) throw new SpoonacularError('not-set-up', 'key-refused') // the key is wrong or was replaced
   if (response.status === 404) throw new SpoonacularError('not-found')
   throw new SpoonacularError('unavailable')
 }
