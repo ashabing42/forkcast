@@ -29,6 +29,8 @@
   --box-line: #b9c0cc;
   --photo: #e4e4e1;
   --on-photo: #5e5e5a;
+  --paper-margin: rgba(247, 147, 111, 0.85);
+  --paper-rule: rgba(74, 44, 26, 0.12);
 
   /* Fonts: Kalam for titles, dish names and sticky-note headings only. DM Sans for everything else. */
   --font-hand: 'Kalam', 'Comic Sans MS', cursive;

@@ -1,0 +1,16 @@
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.tag--blue {
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+.tag--coral {
+  background: var(--coral-tint);
+  color: var(--coral-text);
+}

@@ -1,0 +1,15 @@
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.warning svg {
+  flex: none;
+}

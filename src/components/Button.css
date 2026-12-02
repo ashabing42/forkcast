@@ -3,6 +3,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--button-height);
   padding: 0 var(--space-6);
@@ -10,7 +12,12 @@
   font-family: var(--font-body);
   line-height: 1.2;
   font-weight: 700;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
+}
+.button svg {
+  flex: none;
 }
 .button--primary {
   background: var(--coral);
