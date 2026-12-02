@@ -155,7 +155,7 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
   return (
     <>
       <RecipeCard
-        kicker="Recipe"
+        kicker={recipe.serves ? `Recipe · Serves ${recipe.serves}` : 'Recipe'}
         title={recipe.title}
         photo={recipe.image}
       >

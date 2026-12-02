@@ -28,6 +28,7 @@ describe('Recipes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
     expect(await screen.findByText('Chickpea curry')).toBeInTheDocument()
     expect(screen.getByText('Popular to start with')).toBeInTheDocument()
+    expect(screen.queryByText(/Serves/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Recipes' })).toHaveAttribute('aria-current', 'page')
   })
 
@@ -63,6 +64,8 @@ describe('Recipes', () => {
     })
     expect(window.location.pathname).toBe('/recipes/7')
     expect(await screen.findByText('400 g chickpeas')).toBeInTheDocument()
+    // The recipe page says how many people these amounts are for; the list doesn't.
+    expect(screen.getByText('Recipe · Serves 2')).toBeInTheDocument()
     expect(screen.getByText('Add the chickpeas.')).toBeInTheDocument()
     expect(screen.getByText('frying pan')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'A blog' })).toHaveAttribute('href', 'https://example.com/curry')
