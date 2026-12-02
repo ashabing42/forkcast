@@ -1,0 +1,32 @@
+/* Every button is a pill. Coral fill = the one main action. Deep coral outline = any other action. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--button-height);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  line-height: 1.2;
+  font-weight: 700;
+  cursor: pointer;
+}
+.button--primary {
+  background: var(--coral);
+  color: var(--on-coral);
+  border: 0;
+  font-size: 17px;
+}
+.button--secondary {
+  background: var(--surface);
+  color: var(--deep-coral);
+  border: 2px solid var(--deep-coral);
+  font-size: 16px;
+}
+.button--small {
+  width: auto;
+  min-height: var(--button-small-height);
+  padding: 0 var(--space-4);
+  font-size: 15px;
+}

@@ -1,0 +1,89 @@
+/* Page basics and the shared text styles from the design system. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--deep-coral);
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Type styles */
+.screen-title {
+  font-family: var(--font-hand);
+  font-size: 38px;
+  line-height: 1.05;
+  font-weight: 700;
+}
+.page-title {
+  font-family: var(--font-hand);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.dish {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.item {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.body {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 400;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.label {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* The phone-sized column every screen sits in */
+.screen {
+  min-height: 100dvh;
+  max-width: var(--phone-width);
+  margin: 0 auto;
+  padding: 0 var(--space-5) var(--space-6);
+}

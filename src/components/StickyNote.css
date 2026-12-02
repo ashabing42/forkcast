@@ -1,0 +1,11 @@
+.sticky-note {
+  background: var(--note);
+  color: var(--on-note);
+  border-radius: var(--radius-note);
+  box-shadow: var(--shadow-note);
+  padding: var(--space-4);
+  transform: rotate(-0.7deg);
+}
+.sticky-note .dish {
+  margin-bottom: var(--space-1);
+}
