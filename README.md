@@ -13,7 +13,7 @@ It plans your meals, builds one shopping list that matches them, keeps track of 
 
 ## Platform
 
-Web app (phone-first) built with TypeScript, React and Vite, hosted on Cloudflare Workers. Coming next: Supabase for data and Google sign-in, and Spoonacular for recipes.
+Web app (phone-first) built with TypeScript, React and Vite, hosted on Cloudflare Workers. Recipes come from Spoonacular, through a small server in `worker/` that keeps the key secret. Coming next: Supabase for data and Google sign-in.
 
 ## Running it on a computer
 

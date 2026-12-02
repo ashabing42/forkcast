@@ -1,0 +1,132 @@
+.recipes,
+.recipe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+}
+
+.recipes__search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.recipes__search-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.recipes__field {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--button-height);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--field-line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+.recipes__field::placeholder {
+  color: var(--muted);
+}
+.recipes__field:focus-visible {
+  border-color: var(--blue);
+  outline-offset: 0;
+}
+.recipes__search-button {
+  width: auto;
+  flex: none;
+  padding: 0 var(--space-5);
+}
+
+.recipes__results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Cards in lists stay straight: only the hero card tilts. */
+.recipes__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+}
+.recipes__list li + li {
+  border-top: 1px solid var(--card-line);
+}
+.recipe-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 76px;
+  padding: var(--space-3);
+  color: var(--ink);
+  font-weight: inherit;
+  text-decoration: none;
+}
+.recipe-row__thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--photo);
+}
+.recipe-row__thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-photo);
+}
+.recipe-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.recipe-row__facts,
+.recipe__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.recipes__problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recipe__back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--touch-min);
+  text-decoration: none;
+}
+.recipe__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.recipe__ingredients,
+.recipe__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+.recipe__steps li::marker {
+  color: var(--deep-coral);
+  font-weight: 700;
+}

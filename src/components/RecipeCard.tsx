@@ -9,14 +9,16 @@ type RecipeCardProps = {
   children?: ReactNode
   /** Leave room for a photo (the grey placeholder until there is one). Off for the "nothing planned" card. */
   withPhoto?: boolean
+  /** Web address of the dish photo. Without one, the grey placeholder shows instead. */
+  photo?: string | null
   tilt?: 'left' | 'right'
 }
 
 /** The old-fashioned recipe card on lined paper: the hero of the Tonight screen. */
-export function RecipeCard({ kicker, title, children, withPhoto = true, tilt = 'right' }: RecipeCardProps) {
+export function RecipeCard({ kicker, title, children, withPhoto = true, photo, tilt = 'right' }: RecipeCardProps) {
   return (
     <article className={`recipe-card recipe-card--${tilt} ${withPhoto ? '' : 'recipe-card--no-photo'}`.trim()}>
-      {withPhoto && <PhotoPlaceholder />}
+      {withPhoto && (photo ? <img className="recipe-card__photo" src={photo} alt="" /> : <PhotoPlaceholder />)}
       <div className="recipe-card__paper">
         <span className="recipe-card__kicker">{kicker}</span>
         <h2 className="recipe-card__title">{title}</h2>
