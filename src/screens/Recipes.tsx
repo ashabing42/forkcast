@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../components/Button'
-import { DishIcon } from '../components/icons'
+import { Chip } from '../components/Chip'
+import { BackIcon, ChatIcon, DishIcon, LinesIcon, LinkIcon, MicIcon, PlusIcon, SearchIcon, StarIcon } from '../components/icons'
 import { RecipeCard } from '../components/RecipeCard'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
@@ -17,94 +18,122 @@ import { starterRecipe, starterRecipes, type StarterRecipe } from '../data/start
 import { CHANGE, navigate, openRecipe, recipeKeyFromPath } from '../navigation/routes'
 import './Recipes.css'
 
-/** The Recipes tab: our starter recipes, plus search (Premium) for more. */
+// The Recipes tab, as in the mock-up ("My recipes"):
+//   /recipes        My recipes (our starter recipes until you add your own), with "Add a recipe"
+//   /recipes/find   Find new: search Spoonacular, a Premium feature (no paywall yet)
+//   /recipes/add    Add a recipe (the three ways; not built yet)
+//   /recipes/<id>   one recipe
+
+type Card = { key: number | string; title: string; image: string | null; minutes: number | null; diet: string[] }
+
+const myRecipes: Card[] = starterRecipes.map((r) => ({
+  key: r.slug,
+  title: r.title,
+  image: r.image,
+  minutes: r.minutes,
+  diet: r.diet,
+}))
+
 export function Recipes() {
-  const recipeKey = useRecipeKey()
-  // Results stay here while a recipe is open, so going back shows the same list.
+  const key = useRecipeKey()
+  // Search results stay here while a recipe is open, so going back shows the same list.
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState('')
   const [results, setResults] = useState<Loadable<RecipeSummary[]> | null>(null)
 
-  // Spoonacular is only asked when someone searches: opening the tab costs no points.
+  // Spoonacular is only asked when someone searches in Find new: it costs points.
   const runSearch = (words: string) => {
     setSearched(words)
     setResults({ state: 'loading' })
     searchRecipes(words).then((r) => setResults(fromResult(r)))
   }
 
-  if (recipeKey === 'add') return <AddRecipe />
-  if (recipeKey !== null) {
-    const starter = starterRecipe(recipeKey)
-    if (starter) return <StarterDetail key={recipeKey} recipe={starter} />
-    if (/^\d+$/.test(recipeKey)) return <RecipeDetail key={recipeKey} id={Number(recipeKey)} />
+  if (key === 'add') return <AddRecipe />
+  if (key !== null && key !== 'find') {
+    const starter = starterRecipe(key)
+    if (starter) return <StarterDetail key={key} recipe={starter} />
+    if (/^\d+$/.test(key)) return <RecipeDetail key={key} id={Number(key)} />
     return <NotFound />
   }
+
+  const finding = key === 'find'
+  const shown = finding
+    ? null
+    : myRecipes.filter((r) => r.title.toLowerCase().includes(query.trim().toLowerCase()))
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
     const words = query.trim()
-    if (words) runSearch(words)
+    if (finding && words) runSearch(words)
   }
 
   return (
     <main className="screen recipes has-tab-bar">
-      <h1 className="screen-title">Recipes</h1>
-
-      <section className="recipes__results" aria-labelledby="mine-heading">
-        <h2 className="label" id="mine-heading">
-          My recipes
-        </h2>
-        <p className="recipes__empty body muted">
-          Recipes you add from a link or type in yourself live here. They're yours to keep.
+      <header className="recipes__header">
+        <h1 className="screen-title">My recipes</h1>
+        <p className="body muted">
+          {finding ? 'New ideas from a big recipe library' : `${myRecipes.length} simple recipes to start with`}
         </p>
-        <Button
-          variant="primary"
-          onClick={() => {
-            openRecipe('add')
-          }}
-        >
-          Add a recipe
-        </Button>
-      </section>
-
-      <section className="recipes__results" aria-labelledby="starter-heading">
-        <h2 className="label" id="starter-heading">
-          Starter recipes
-        </h2>
-        <RecipeList
-          recipes={starterRecipes.map((r) => ({ key: r.slug, title: r.title, image: r.image, minutes: r.minutes, diet: r.diet }))}
-        />
-      </section>
+      </header>
 
       <form className="recipes__search" role="search" onSubmit={onSubmit}>
-        <div className="recipes__search-heading">
-          <label className="label" htmlFor="recipe-search">
-            Search more recipes
-          </label>
-          <Tag>Premium</Tag>
-        </div>
-        <div className="recipes__search-row">
-          <input
-            id="recipe-search"
-            className="recipes__field"
-            type="search"
-            placeholder="Try curry, soup or pasta"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            enterKeyHint="search"
-          />
-          <Button type="submit" className="recipes__search-button">
-            Search
-          </Button>
-        </div>
+        <label className="visually-hidden" htmlFor="recipe-search">
+          {finding ? 'Find new recipes' : 'Search my recipes'}
+        </label>
+        <span className="recipes__search-icon">
+          <SearchIcon />
+        </span>
+        <input
+          id="recipe-search"
+          className="recipes__field"
+          type="search"
+          placeholder={finding ? 'Try curry, soup or pasta' : 'Search my recipes'}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          enterKeyHint="search"
+        />
       </form>
 
-      {results && (
-        <section className="recipes__results" aria-live="polite">
-          <h2 className="label">Recipes for “{searched}”</h2>
-          <Results results={results} onRetry={() => runSearch(searched)} />
-          <Credit />
+      <div className="recipes__chips">
+        <Chip picked={!finding} onClick={() => navigate('recipes')}>
+          Mine
+        </Chip>
+        <Chip picked={finding} onClick={() => openRecipe('find')}>
+          Find new
+          <StarIcon className="recipes__star" />
+          <span className="visually-hidden">(Premium)</span>
+        </Chip>
+      </div>
+
+      {finding ? (
+        <section className="recipes__find" aria-live="polite">
+          <p className="recipes__premium small">
+            <StarIcon className="recipes__star" />
+            Premium. Free while Forkcast is in testing.
+          </p>
+          {results ? (
+            <>
+              <h2 className="label">Recipes for “{searched}”</h2>
+              <Results results={results} onRetry={() => runSearch(searched)} />
+              <Credit />
+            </>
+          ) : (
+            <p className="body muted">Type what you fancy and press search on your keyboard.</p>
+          )}
         </section>
+      ) : shown && shown.length > 0 ? (
+        <RecipeGrid cards={shown} />
+      ) : (
+        <p className="body muted">No recipes called “{query.trim()}”. Try Find new.</p>
+      )}
+
+      {!finding && (
+        <div className="recipes__add-bar">
+          <Button variant="primary" onClick={() => openRecipe('add')}>
+            <PlusIcon />
+            Add a recipe
+          </Button>
+        </div>
       )}
     </main>
   )
@@ -118,19 +147,17 @@ function Results({ results, onRetry }: { results: Loadable<RecipeSummary[]>; onR
       <StickyNote title="Nothing found">Try fewer words, or the name of one main ingredient, like “chicken”.</StickyNote>
     )
   }
-  return <RecipeList recipes={results.data.map((r) => ({ ...r, key: r.id }))} />
+  return <RecipeGrid cards={results.data.map((r) => ({ ...r, key: r.id }))} />
 }
 
-type Row = { key: number | string; title: string; image: string | null; minutes: number | null; diet: string[] }
-
-/** A straight card of recipes to pick from. Shows time and diet, not servings (amounts get resized to the plan). */
-function RecipeList({ recipes }: { recipes: Row[] }) {
+/** Recipe cards two to a row, as in the mock-up. Time and diet, not servings (amounts get resized to the plan). */
+function RecipeGrid({ cards }: { cards: Card[] }) {
   return (
-    <ul className="recipes__list">
-      {recipes.map((r) => (
+    <ul className="recipes__grid">
+      {cards.map((r) => (
         <li key={r.key}>
           <a
-            className="recipe-row"
+            className="recipe-tile"
             href={`/recipes/${r.key}`}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
@@ -138,27 +165,24 @@ function RecipeList({ recipes }: { recipes: Row[] }) {
               openRecipe(r.key)
             }}
           >
-            <Thumb image={r.image} />
-            <span className="recipe-row__text">
-              <span className="dish">{r.title}</span>
-              <span className="recipe-row__facts">
+            {r.image ? (
+              <img className="recipe-tile__photo" src={r.image} alt="" loading="lazy" />
+            ) : (
+              <span className="recipe-tile__photo recipe-tile__photo--empty">
+                <DishIcon size={32} />
+              </span>
+            )}
+            <span className="recipe-tile__text">
+              <span className="recipe-tile__name">{r.title}</span>
+              <span className="recipe-tile__facts">
                 {r.minutes !== null && <Tag>{r.minutes} min</Tag>}
-                {r.diet.length > 0 && <span>{r.diet.slice(0, 2).join(' · ')}</span>}
+                {r.diet.length > 0 && <span>{r.diet[0]}</span>}
               </span>
             </span>
           </a>
         </li>
       ))}
     </ul>
-  )
-}
-
-function Thumb({ image }: { image: string | null }) {
-  if (image) return <img className="recipe-row__thumb" src={image} alt="" loading="lazy" />
-  return (
-    <span className="recipe-row__thumb recipe-row__thumb--empty">
-      <DishIcon size={22} />
-    </span>
   )
 }
 
@@ -180,7 +204,7 @@ function RecipeDetail({ id }: { id: number }) {
 
   return (
     <main className="screen recipe has-tab-bar">
-      <BackLink />
+      <BackLink to="find" />
       {recipe.state === 'loading' && <p className="body muted">Getting the recipe…</p>}
       {recipe.state === 'problem' && <Problem problem={recipe.problem} onRetry={load} />}
       {recipe.state === 'ready' && <RecipeBody recipe={recipe.data} />}
@@ -197,20 +221,35 @@ function StarterDetail({ recipe }: { recipe: StarterRecipe }) {
   )
 }
 
-/** Where adding a recipe will start. Not built yet: saving needs sign-in first (PRD 3.2.2). */
+/** Where adding a recipe starts, laid out as in the mock-up. Not built yet: saving needs sign-in first. */
 function AddRecipe() {
   return (
     <main className="screen recipe has-tab-bar">
       <BackLink />
-      <h1 className="page-title">Add a recipe</h1>
-      <p className="body">Soon you'll be able to add your own recipes in three ways:</p>
-      <ul className="recipe__ingredients">
-        <li className="item">Paste a link from a recipe website</li>
-        <li className="item">Paste or type the recipe in</li>
-        <li className="item">Answer a few quick questions, one at a time</li>
-      </ul>
-      <StickyNote title="Coming soon">This arrives with sign-in, so your recipes are saved to your account.</StickyNote>
+      <header className="recipes__header">
+        <h1 className="screen-title">Add a recipe</h1>
+        <p className="body muted">Pick whichever is easiest. You'll check everything before it saves.</p>
+      </header>
+      <StickyNote title="Coming soon">Adding your own recipes arrives with sign-in, so they're saved to your account.</StickyNote>
+      <AddOption icon={<LinkIcon />} title="Paste a link" text="From a recipe website. We fill in the rest." />
+      <h2 className="label">Or</h2>
+      <AddOption icon={<LinesIcon />} title="Paste or type it" text="Copy the whole recipe in and we sort it out" />
+      <AddOption icon={<ChatIcon />} title="Step by step" text="We ask one question at a time" />
+      <AddOption icon={<MicIcon />} title="Say it out loud" text="Read the recipe and we write it down" />
     </main>
+  )
+}
+
+function AddOption({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+  return (
+    <div className="add-option">
+      <span className="add-option__icon">{icon}</span>
+      <span className="add-option__text">
+        <span className="add-option__title">{title}</span>
+        <span className="small muted">{text}</span>
+      </span>
+      <span className="add-option__soon">Coming soon</span>
+    </div>
   )
 }
 
@@ -287,18 +326,21 @@ function RecipeBody({ recipe }: { recipe: Omit<Recipe, 'id'> }) {
   )
 }
 
-function BackLink() {
+function BackLink({ to = 'mine' }: { to?: 'mine' | 'find' }) {
+  const label = to === 'find' ? 'Find new' : 'My recipes'
   return (
     <a
       className="recipe__back"
-      href="/recipes"
+      href={to === 'find' ? '/recipes/find' : '/recipes'}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
         e.preventDefault()
-        navigate('recipes')
+        if (to === 'find') openRecipe('find')
+        else navigate('recipes')
       }}
     >
-      ‹ All recipes
+      <BackIcon size={20} />
+      {label}
     </a>
   )
 }
@@ -314,7 +356,7 @@ function Problem({ problem, onRetry }: { problem: RecipeProblem; onRetry: () => 
   if (problem === 'not-set-up') {
     return (
       <StickyNote title="Recipes are nearly here">
-        Search switches on once the Spoonacular key is added to Cloudflare. The starter recipes work already.
+        Find new switches on once the Spoonacular key is added to Cloudflare. Your recipes work already.
       </StickyNote>
     )
   }
@@ -344,7 +386,7 @@ function fromResult<T>(r: ApiResult<T>): Loadable<T> {
   return r.ok ? { state: 'ready', data: r.data } : { state: 'problem', problem: r.problem }
 }
 
-/** Which recipe is open, from the address. Changes when the user opens one or presses back. */
+/** Which recipe (or view) is open, from the address. Changes when the user opens one or presses back. */
 function useRecipeKey(): string | null {
   const [key, setKey] = useState(() => recipeKeyFromPath(window.location.pathname))
   useEffect(() => {

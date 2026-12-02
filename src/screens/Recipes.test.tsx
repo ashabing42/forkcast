@@ -15,9 +15,13 @@ function server(answers: Record<string, [number, unknown]>) {
   return fetchMock
 }
 
+/** Goes to Find new and searches. */
 function search(words: string) {
-  fireEvent.change(screen.getByLabelText('Search more recipes'), { target: { value: words } })
-  fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+  act(() => {
+    fireEvent.click(screen.getByRole('button', { name: /Find new/ }))
+  })
+  fireEvent.change(screen.getByLabelText('Find new recipes'), { target: { value: words } })
+  fireEvent.submit(screen.getByRole('search'))
 }
 
 beforeEach(() => window.history.replaceState(null, '', '/recipes'))
@@ -27,28 +31,35 @@ afterEach(() => {
 })
 
 describe('Recipes', () => {
-  it('shows our starter recipes without using any Spoonacular points', () => {
+  it('opens on My recipes, with our starter recipes, without using any Spoonacular points', () => {
     const fetchMock = server({})
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Recipes' })).toBeInTheDocument()
-    expect(screen.getByText('Starter recipes')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mine' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /^Find new\s*\(Premium\)$/ })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(5)
-    expect(screen.getByText('Premium')).toBeInTheDocument()
     expect(screen.queryByText(/Serves/)).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('puts My recipes and "Add a recipe" first, then starter recipes, then search', () => {
+  it('finds a recipe in My recipes by name', () => {
     server({})
     render(<App />)
-    const headings = screen.getAllByText(/^(My recipes|Starter recipes|Search more recipes)$/).map((el) => el.textContent)
-    expect(headings).toEqual(['My recipes', 'Starter recipes', 'Search more recipes'])
+    fireEvent.change(screen.getByLabelText('Search my recipes'), { target: { value: 'soup' } })
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(1)
+    expect(screen.getByText('Tomato & red lentil soup')).toBeInTheDocument()
+  })
+
+  it('has "Add a recipe", which shows the ways to add one', () => {
+    server({})
+    render(<App />)
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Add a recipe' }))
     })
     expect(window.location.pathname).toBe('/recipes/add')
     expect(screen.getByRole('heading', { name: 'Add a recipe' })).toBeInTheDocument()
-    expect(screen.getByText('Paste a link from a recipe website')).toBeInTheDocument()
+    expect(screen.getByText('Paste a link')).toBeInTheDocument()
+    expect(screen.getByText('Step by step')).toBeInTheDocument()
   })
 
   it('opens a starter recipe with its amounts and steps', () => {
@@ -61,6 +72,10 @@ describe('Recipes', () => {
     expect(screen.getByText('Recipe · Serves 2')).toBeInTheDocument()
     expect(screen.getByText('150 g basmati rice')).toBeInTheDocument()
     expect(screen.getByText('A Forkcast starter recipe.')).toBeInTheDocument()
+    act(() => {
+      fireEvent.click(screen.getByRole('link', { name: 'My recipes' }))
+    })
+    expect(window.location.pathname).toBe('/recipes')
   })
 
   it('searches Spoonacular only when asked', async () => {
@@ -72,10 +87,12 @@ describe('Recipes', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
-  it("doesn't search for nothing", () => {
+  it("doesn't search for nothing, and opening Find new costs nothing", () => {
     const fetchMock = server({})
     render(<App />)
     search('   ')
+    expect(window.location.pathname).toBe('/recipes/find')
+    expect(screen.getByText(/Premium\. Free while/)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -106,9 +123,9 @@ describe('Recipes', () => {
     expect(screen.getByRole('link', { name: 'A blog' })).toHaveAttribute('href', 'https://example.com/curry')
 
     act(() => {
-      fireEvent.click(screen.getByRole('link', { name: '‹ All recipes' }))
+      fireEvent.click(screen.getByRole('link', { name: 'Find new' }))
     })
-    expect(window.location.pathname).toBe('/recipes')
+    expect(window.location.pathname).toBe('/recipes/find')
     expect(screen.getByText('Prawn curry')).toBeInTheDocument()
   })
 
