@@ -68,6 +68,12 @@ jobs:
         run: bun run test
 
       - name: 5. Compilar (genera la app en ./dist)
+        # Los valores públicos de Supabase vienen de las variables del repositorio
+        # (Settings → Secrets and variables → Actions → Variables). No son secretos.
+        # Si faltan, la app funciona igual pero sin "Iniciar sesión".
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: bun run build
 
       - name: 6. Decidir a qué entorno va
@@ -98,8 +104,6 @@ jobs:
           ALIAS: ${{ steps.destino.outputs.alias }}
         run: |
           set -o pipefail
-          # Nota: cuando llegue Supabase, sus valores públicos se añadirán aquí
-          # (nunca un secreto en el repositorio).
           if [ "$MODO" = "produccion" ]; then
             # Producción: publica la nueva versión para todos los usuarios
             npx --yes wrangler@4.151.3 deploy | tee salida.txt

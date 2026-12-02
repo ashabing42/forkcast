@@ -22,7 +22,7 @@ If a request goes against one of these docs, say so before doing it. If a decisi
 - Tests: Vitest + Testing Library (`src/**/*.test.tsx`).
 - Hosting: Cloudflare Workers serving the built `dist/` folder (`wrangler.jsonc`). Addresses under `/api/` go to a small Worker in `worker/` first.
 - Recipes: Spoonacular, called only from `worker/` so the key (`SPOONACULAR_API_KEY`, a Cloudflare secret) never reaches the browser.
-- Coming later: Supabase (data and Google sign-in). Not set up yet.
+- Accounts: Supabase, for Google sign-in and saving the plan (`src/data/account.ts`). Its public URL and publishable key come from GitHub repository variables at build time. Database rules live in `supabase/migrations/`. Signed out, people can see Tonight and make a plan; everything else asks them to sign in.
 
 Commands:
 

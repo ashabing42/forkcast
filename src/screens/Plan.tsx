@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ButtonLink } from '../components/Button'
 import { MealRow } from '../components/MealRow'
+import { SignInCard } from '../components/SignIn'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
 import {
@@ -9,11 +10,13 @@ import {
   mealNames,
   rangeInWords,
   recipeById,
+  readSavedPlan,
   savePlan,
   swapMeal,
   type MealType,
   type Plan as PlanData,
 } from '../data/planner'
+import { useAccount } from '../data/account'
 import './Plan.css'
 
 const mixWords = { mine: 'your recipes', new: 'new recipes', mix: 'a mix of yours and new ones' }
@@ -21,6 +24,7 @@ const mixWords = { mine: 'your recipes', new: 'new recipes', mix: 'a mix of your
 /** Your plan: every day until the next shop, with a swap button on each meal. */
 export function Plan({ plan: initial }: { plan: PlanData | null }) {
   const [plan, setPlan] = useState(initial)
+  const account = useAccount()
 
   if (!plan) return <NoPlan />
 
@@ -69,12 +73,24 @@ export function Plan({ plan: initial }: { plan: PlanData | null }) {
           </section>
         ))}
 
-      <div className="plan__actions">
-        <ButtonLink to="list" variant="primary">
-          Make shopping list
-        </ButtonLink>
-        <ButtonLink to="new-plan">Start a new plan</ButtonLink>
-      </div>
+      {account.available && account.ready && !account.user && readSavedPlan() ? (
+        // The last step of making a plan when signed out: sign in to keep it. The plan carries over.
+        <div className="plan__actions">
+          <SignInCard
+            title="Keep this plan"
+            text="Sign in with Google to save your plan, then make your shopping list and cook from it."
+            action="Sign in to save your plan"
+          />
+          <ButtonLink to="new-plan">Start a new plan</ButtonLink>
+        </div>
+      ) : (
+        <div className="plan__actions">
+          <ButtonLink to="list" variant="primary">
+            Make shopping list
+          </ButtonLink>
+          <ButtonLink to="new-plan">Start a new plan</ButtonLink>
+        </div>
+      )}
     </main>
   )
 }
