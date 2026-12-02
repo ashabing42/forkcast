@@ -87,3 +87,13 @@ a {
   margin: 0 auto;
   padding: 0 var(--space-5) var(--space-6);
 }
+
+/* Read out by screen readers, but not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

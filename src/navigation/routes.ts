@@ -22,22 +22,25 @@ export function pathFor(route: Route) {
 export function routeFromPath(pathname: string): Route {
   const clean = pathname.replace(/\/+$/, '') || '/'
   // One recipe, like /recipes/716429, belongs to the Recipes tab.
-  if (recipeIdFromPath(clean) !== null) return 'recipes'
+  if (recipeKeyFromPath(clean) !== null) return 'recipes'
   const match = (Object.keys(paths) as Route[]).find((r) => paths[r] === clean)
   return match ?? 'tonight'
 }
 
 export const CHANGE = 'forkcast:navigate'
 
-/** The recipe open on screen, from an address like /recipes/716429, or null. */
-export function recipeIdFromPath(pathname: string): number | null {
-  const match = pathname.match(/^\/recipes\/(\d+)\/?$/)
-  return match ? Number(match[1]) : null
+/**
+ * The recipe open on screen, from its address, or null.
+ * /recipes/716429 is a Spoonacular recipe; /recipes/egg-fried-rice is one of our starter recipes.
+ */
+export function recipeKeyFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/recipes\/([a-z0-9-]+)\/?$/)
+  return match ? match[1] : null
 }
 
 /** Opens one recipe on its own address, so the phone's back button returns to the list. */
-export function openRecipe(id: number) {
-  goTo(`/recipes/${id}`)
+export function openRecipe(key: number | string) {
+  goTo(`/recipes/${key}`)
 }
 
 export function navigate(route: Route) {

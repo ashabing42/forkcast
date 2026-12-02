@@ -21,7 +21,7 @@ describe('our recipe server', () => {
   it('says recipes are not set up when the key is missing', async () => {
     const response = await get('/api/recipes', {} as { SPOONACULAR_API_KEY: string })
     expect(response?.status).toBe(503)
-    expect(await response?.json()).toEqual({ problem: 'not-set-up' })
+    expect(await response?.json()).toEqual({ problem: 'not-set-up', detail: 'key-missing' })
   })
 
   it('searches Spoonacular with the key in a header, never in the address', async () => {

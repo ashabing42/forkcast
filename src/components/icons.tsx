@@ -99,3 +99,50 @@ export const SwapIcon = (p: IconProps) => (
     <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
   </Icon>
 )
+
+export const PlusIcon = (p: IconProps) => (
+  <Icon size={20} strokeWidth={2} {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+)
+
+export const SearchIcon = (p: IconProps) => (
+  <Icon size={18} strokeWidth={2} {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-4-4" />
+  </Icon>
+)
+
+/** The little Premium star. */
+export const StarIcon = (p: IconProps) => (
+  <Icon size={16} strokeWidth={2} {...p}>
+    <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+  </Icon>
+)
+
+export const LinkIcon = (p: IconProps) => (
+  <Icon size={20} strokeWidth={1.9} {...p}>
+    <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+    <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+  </Icon>
+)
+
+export const LinesIcon = (p: IconProps) => (
+  <Icon size={22} strokeWidth={1.8} {...p}>
+    <path d="M5 4h14M5 9h14M5 14h10M5 19h7" />
+  </Icon>
+)
+
+export const ChatIcon = (p: IconProps) => (
+  <Icon size={22} strokeWidth={1.8} {...p}>
+    <path d="M4 5h16v11H9l-5 4z" />
+    <path d="M8 10h8" />
+  </Icon>
+)
+
+export const MicIcon = (p: IconProps) => (
+  <Icon size={22} strokeWidth={1.8} {...p}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </Icon>
+)
