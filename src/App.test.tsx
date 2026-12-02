@@ -1,10 +1,36 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
 import App from './App'
 
+afterEach(() => window.history.replaceState(null, '', '/'))
+
 describe('App', () => {
-  it('shows the Forkcast title', () => {
+  it('opens on Tonight with the Tonight tab selected', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Forkcast' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Tonight' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('moves to another tab without reloading', () => {
+    render(<App />)
+    act(() => {
+      fireEvent.click(screen.getByRole('link', { name: 'Pantry' }))
+    })
+    expect(window.location.pathname).toBe('/pantry')
+    expect(screen.getByRole('heading', { level: 1, name: 'Pantry' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Pantry' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('hides the tab bar while cooking', () => {
+    window.history.replaceState(null, '', '/cook')
+    render(<App />)
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to tonight' })).toHaveAttribute('href', '/')
+  })
+
+  it('shows the empty Tonight screen with ?sample=empty', () => {
+    window.history.replaceState(null, '', '/?sample=empty')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Nothing planned yet' })).toBeInTheDocument()
   })
 })

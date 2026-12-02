@@ -89,6 +89,8 @@ Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Pl
 | `box-line` | `#B9C0CC` | Empty checkbox and radio borders. |
 | `photo` | `#E4E4E1` | Dish photo placeholder. Grey, never tinted. |
 | `on-photo` | `#5E5E5A` | The dish icon and label on a photo placeholder. |
+| `paper-margin` | `rgba(247,147,111,0.85)` | The coral margin line on a recipe card's lined paper. Decoration only. |
+| `paper-rule` | `rgba(74,44,26,0.12)` | The faint ruled lines on a recipe card, every 32px. Decoration only. |
 
 ### Type
 

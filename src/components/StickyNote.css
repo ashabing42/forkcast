@@ -1,11 +1,27 @@
 .sticky-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   background: var(--note);
   color: var(--on-note);
   border-radius: var(--radius-note);
   box-shadow: var(--shadow-note);
-  padding: var(--space-4);
+  padding: 10px 14px;
+}
+.sticky-note--right {
+  transform: rotate(0.8deg);
+}
+.sticky-note--left {
   transform: rotate(-0.7deg);
 }
-.sticky-note .dish {
-  margin-bottom: var(--space-1);
+.sticky-note__title {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.sticky-note__body {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
 }

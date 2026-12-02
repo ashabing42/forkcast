@@ -1,0 +1,36 @@
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom, 0px));
+  padding: 10px max(8px, calc((100% - var(--phone-width)) / 2 + 8px)) env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.tab-bar__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 60px;
+  min-height: 48px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tab-bar__tab--selected {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+/* Leave room so the last thing on a screen is never hidden behind the tab bar. */
+.has-tab-bar {
+  padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom, 0px) + var(--space-6));
+}
