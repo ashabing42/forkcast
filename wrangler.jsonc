@@ -1,12 +1,19 @@
 // Cloudflare Workers settings for publishing Forkcast.
-// The app is a static site: `bun run build` puts it in ./dist and Cloudflare serves those files.
+// The app is built into ./dist by `bun run build` and Cloudflare serves those files.
+// A small Worker (worker/index.ts) answers /api/... addresses, like recipe search, so secret keys stay on the server.
 // The Worker name decides the web address: forkcast.<your-subdomain>.workers.dev
 // Never put secrets in this file. Public settings go under "vars"; secrets go in Cloudflare.
+// Secrets the Worker needs (set in Cloudflare → forkcast → Settings → Variables and Secrets):
+//   SPOONACULAR_API_KEY  the key for recipe search
 {
   "name": "forkcast",
   "compatibility_date": "2026-11-01",
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Only /api/ addresses go to the Worker first. Everything else is the app's own files.
+    "run_worker_first": ["/api/*"],
     // Any address the app doesn't have a file for gets the app itself, so links like /plan work.
     "not_found_handling": "single-page-application"
   },

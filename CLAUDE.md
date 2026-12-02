@@ -20,8 +20,9 @@ If a request goes against one of these docs, say so before doing it. If a decisi
 
 - TypeScript + React + Vite, run with **Bun**. Node 22.
 - Tests: Vitest + Testing Library (`src/**/*.test.tsx`).
-- Hosting: Cloudflare Workers serving the built `dist/` folder (`wrangler.jsonc`).
-- Coming later: Supabase (data and Google sign-in), Spoonacular (recipes). Not set up yet.
+- Hosting: Cloudflare Workers serving the built `dist/` folder (`wrangler.jsonc`). Addresses under `/api/` go to a small Worker in `worker/` first.
+- Recipes: Spoonacular, called only from `worker/` so the key (`SPOONACULAR_API_KEY`, a Cloudflare secret) never reaches the browser.
+- Coming later: Supabase (data and Google sign-in). Not set up yet.
 
 Commands:
 

@@ -14,6 +14,15 @@
   transform: rotate(-0.8deg);
 }
 
+.recipe-card__photo {
+  display: block;
+  width: 100%;
+  height: 180px;
+  flex: none;
+  object-fit: cover;
+  background: var(--photo);
+}
+
 /* Lined paper: a coral margin line and faint ruled lines every 32px. */
 .recipe-card__paper {
   --margin-line: 15px;
