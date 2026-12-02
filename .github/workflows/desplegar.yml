@@ -106,7 +106,15 @@ jobs:
             url=$(grep -oE 'https://[^ ]+\.workers\.dev' salida.txt | head -1)
           else
             # Staging / preview: sube una versión SIN tocar producción, con su propia URL
-            npx --yes wrangler@4.151.3 versions upload --preview-alias "$ALIAS" | tee salida.txt
+            if ! npx --yes wrangler@4.151.3 versions upload --preview-alias "$ALIAS" 2>&1 | tee salida.txt; then
+              if grep -q "does not yet exist" salida.txt; then
+                # La primera vez el Worker aún no existe: las previews funcionan después del primer merge a main.
+                echo "::warning::Todavía no hay preview: el Worker se crea con el primer merge a main."
+                echo "Sin preview: el Worker se crea con el primer merge a main." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              exit 1
+            fi
             url=$(grep -oE 'Version Preview Alias URL: https://[^ ]+' salida.txt | sed 's/.*: //' || true)
             if [ -z "$url" ]; then
               url=$(grep -oE 'Version Preview URL: https://[^ ]+' salida.txt | sed 's/.*: //')
@@ -116,7 +124,7 @@ jobs:
           echo "Publicado en: $url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: 8. Dejar la URL de preview en el PR
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.publicar.outputs.url != ''
         uses: actions/github-script@v7
         env:
           URL: ${{ steps.publicar.outputs.url }}
@@ -136,6 +144,7 @@ jobs:
             }
 
       - name: 9. Comprobar que la web responde
+        if: steps.publicar.outputs.url != ''
         env:
           URL: ${{ steps.publicar.outputs.url }}
         run: |

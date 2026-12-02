@@ -19,6 +19,7 @@ The check name **"Comprobar el PR"** must stay exactly as it is, because the rul
 - **Commands:** `bun run test` runs the tests, `bun run build` builds the site into `dist/`.
 - **Hosting:** Cloudflare Workers serving the built files ("static assets"). Any address without a file gets the app itself, so links like `/plan` will work once there are screens.
 - **Wrangler version:** pinned in `desplegar.yml` (`wrangler@4.151.3`).
+- **First publish:** Cloudflare can't make a preview for a Worker that doesn't exist yet. Until the first merge into `main` creates it, the publishing check passes with a warning and no preview link.
 
 ## App settings (environment variables)
 
