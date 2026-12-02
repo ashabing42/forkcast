@@ -1,0 +1,63 @@
+.meal-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 6px 10px 10px;
+  border-top: 1px solid var(--card-line);
+  list-style: none;
+}
+.meal-row:first-child {
+  border-top: 0;
+}
+.meal-row__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--photo);
+  color: var(--on-photo);
+}
+.meal-row__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.meal-row__kicker {
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.meal-row__name {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.meal-row__prep {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--deep-coral);
+}
+.meal-row__swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--deep-coral);
+  cursor: pointer;
+}
