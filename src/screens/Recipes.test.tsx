@@ -38,6 +38,19 @@ describe('Recipes', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('puts My recipes and "Add a recipe" first, then starter recipes, then search', () => {
+    server({})
+    render(<App />)
+    const headings = screen.getAllByText(/^(My recipes|Starter recipes|Search more recipes)$/).map((el) => el.textContent)
+    expect(headings).toEqual(['My recipes', 'Starter recipes', 'Search more recipes'])
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Add a recipe' }))
+    })
+    expect(window.location.pathname).toBe('/recipes/add')
+    expect(screen.getByRole('heading', { name: 'Add a recipe' })).toBeInTheDocument()
+    expect(screen.getByText('Paste a link from a recipe website')).toBeInTheDocument()
+  })
+
   it('opens a starter recipe with its amounts and steps', () => {
     server({})
     render(<App />)

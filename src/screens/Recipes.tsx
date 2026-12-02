@@ -32,6 +32,7 @@ export function Recipes() {
     searchRecipes(words).then((r) => setResults(fromResult(r)))
   }
 
+  if (recipeKey === 'add') return <AddRecipe />
   if (recipeKey !== null) {
     const starter = starterRecipe(recipeKey)
     if (starter) return <StarterDetail key={recipeKey} recipe={starter} />
@@ -48,6 +49,23 @@ export function Recipes() {
   return (
     <main className="screen recipes has-tab-bar">
       <h1 className="screen-title">Recipes</h1>
+
+      <section className="recipes__results" aria-labelledby="mine-heading">
+        <h2 className="label" id="mine-heading">
+          My recipes
+        </h2>
+        <p className="recipes__empty body muted">
+          Recipes you add from a link or type in yourself live here. They're yours to keep.
+        </p>
+        <Button
+          variant="primary"
+          onClick={() => {
+            openRecipe('add')
+          }}
+        >
+          Add a recipe
+        </Button>
+      </section>
 
       <section className="recipes__results" aria-labelledby="starter-heading">
         <h2 className="label" id="starter-heading">
@@ -175,6 +193,23 @@ function StarterDetail({ recipe }: { recipe: StarterRecipe }) {
     <main className="screen recipe has-tab-bar">
       <BackLink />
       <RecipeBody recipe={recipe} />
+    </main>
+  )
+}
+
+/** Where adding a recipe will start. Not built yet: saving needs sign-in first (PRD 3.2.2). */
+function AddRecipe() {
+  return (
+    <main className="screen recipe has-tab-bar">
+      <BackLink />
+      <h1 className="page-title">Add a recipe</h1>
+      <p className="body">Soon you'll be able to add your own recipes in three ways:</p>
+      <ul className="recipe__ingredients">
+        <li className="item">Paste a link from a recipe website</li>
+        <li className="item">Paste or type the recipe in</li>
+        <li className="item">Answer a few quick questions, one at a time</li>
+      </ul>
+      <StickyNote title="Coming soon">This arrives with sign-in, so your recipes are saved to your account.</StickyNote>
     </main>
   )
 }
