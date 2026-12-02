@@ -106,10 +106,7 @@ function Results({ results, onRetry }: { results: Loadable<RecipeSummary[]>; onR
               <span className="dish">{r.title}</span>
               <span className="recipe-row__facts">
                 {r.minutes !== null && <Tag>{r.minutes} min</Tag>}
-                {r.serves !== null && <span>Serves {r.serves}</span>}
-                {r.diet.slice(0, 1).map((d) => (
-                  <span key={d}>· {d}</span>
-                ))}
+                {r.diet.length > 0 && <span>{r.diet.slice(0, 2).join(' · ')}</span>}
               </span>
             </span>
           </a>
@@ -158,15 +155,13 @@ function RecipeBody({ recipe }: { recipe: Recipe }) {
   return (
     <>
       <RecipeCard
-        kicker={recipe.serves ? `Recipe · Serves ${recipe.serves}` : 'Recipe'}
+        kicker="Recipe"
         title={recipe.title}
         photo={recipe.image}
       >
         <div className="recipe__facts">
           {recipe.minutes !== null && <Tag>{recipe.minutes} min</Tag>}
-          {recipe.diet.map((d) => (
-            <span key={d}>· {d}</span>
-          ))}
+          {recipe.diet.length > 0 && <span>{recipe.diet.join(' · ')}</span>}
         </div>
       </RecipeCard>
 
