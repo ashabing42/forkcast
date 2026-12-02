@@ -104,11 +104,14 @@ The user's own collection. A recipe gets here in three ways:
 **Flow:**
 1. User taps **New plan**.
 2. Chooses:
-   - **Number of days:** any number from about 3 to 14 (not tied to a calendar week). Start date defaults to today.
+   - **Start:** **Tomorrow** (the default) or **Day after**, or **Pick a date**. Today is not offered: you plan before you shop.
+   - **Until my next shop:** 3, 4, 5, 7, 10 or 14 days (not tied to a calendar week), shown in words, e.g. "Thu 3 → Wed 9 (7 days)".
+   - **Days to plan:** a strip with one circle per day. Tap a day to switch it off (out, or eating somewhere else). Nothing is planned or bought for a day that's off.
    - **Number of people** (defaults to the onboarding answer).
    - **Which meals:** breakfast, lunch, dinner, any combination.
    - **Where recipes come from:** My Recipes only, new recipes only, or a mix.
    - **Dietary filter for this plan** (starts from the user's settings; can be adjusted just for this plan, e.g. "high-protein this week").
+   - Forkcast **remembers** the length, meals and recipe choice for next time. The start date is always fresh.
 3. Forkcast builds the plan.
 4. User reviews it day by day and can **swap** any single meal for another suggestion, or pick one themselves.
 5. User taps **Make shopping list**.

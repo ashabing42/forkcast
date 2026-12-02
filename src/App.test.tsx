@@ -33,4 +33,19 @@ describe('App', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Nothing planned yet' })).toBeInTheDocument()
   })
+
+  it('goes from See the plan to Your plan, then to New plan without the tab bar', () => {
+    render(<App />)
+    act(() => {
+      fireEvent.click(screen.getByRole('link', { name: 'See the plan' }))
+    })
+    expect(window.location.pathname).toBe('/plan')
+    expect(screen.getByRole('heading', { level: 1, name: 'Your plan' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page')
+    act(() => {
+      fireEvent.click(screen.getByRole('link', { name: 'Start a new plan' }))
+    })
+    expect(screen.getByRole('heading', { level: 1, name: 'New plan' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+  })
 })
