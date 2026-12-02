@@ -5,8 +5,8 @@
 #   push a la rama staging     →  STAGING fijo staging-<worker>.<subdominio>.workers.dev
 #   Pull Request de este repo  →  PREVIEW de ese PR (la URL se publica en un comentario)
 #
-# Los proyectos de Lovable ya vienen preparados para Cloudflare Workers:
-# al compilar (npm run build) se genera solo la configuración de publicación.
+# Forkcast es una web estática (Vite + React): `bun run build` la deja en ./dist
+# y wrangler.jsonc le dice a Cloudflare cómo se llama el Worker y qué archivos servir.
 #
 # Qué necesita: dos secretos de GitHub (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID.
@@ -53,13 +53,13 @@ jobs:
       - name: 1. Coger el código
         uses: actions/checkout@v4
 
-      - name: 2. Preparar Node y Bun (Lovable usa Bun y su bun.lock)
+      - name: 2. Preparar Node y Bun (Forkcast usa Bun y su bun.lock)
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.1
+          bun-version: 1.4.4
 
       - name: 3. Instalar dependencias (exactamente las del bun.lock)
         run: bun install --frozen-lockfile
@@ -67,7 +67,7 @@ jobs:
       - name: 4. Pasar las pruebas (lo que no está en verde no se publica)
         run: bun run test
 
-      - name: 5. Compilar (genera la app y su configuración para Cloudflare)
+      - name: 5. Compilar (genera la app en ./dist)
         run: bun run build
 
       - name: 6. Decidir a qué entorno va
@@ -98,20 +98,23 @@ jobs:
           ALIAS: ${{ steps.destino.outputs.alias }}
         run: |
           set -o pipefail
-          # El servidor de la app también necesita los valores públicos de Supabase
-          # que Lovable guarda en .env. Sin ellos, la web publicada da error 500.
-          VARS=()
-          for nombre in SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
-            valor=$(grep -E "^$nombre=" .env 2>/dev/null | cut -d= -f2- | tr -d '"\r' || true)
-            if [ -n "$valor" ]; then VARS+=(--var "$nombre:$valor"); fi
-          done
+          # Nota: cuando llegue Supabase, sus valores públicos se añadirán aquí
+          # (nunca un secreto en el repositorio).
           if [ "$MODO" = "produccion" ]; then
             # Producción: publica la nueva versión para todos los usuarios
-            npx --yes wrangler@4.151.3 deploy "${VARS[@]}" | tee salida.txt
+            npx --yes wrangler@4.151.3 deploy | tee salida.txt
             url=$(grep -oE 'https://[^ ]+\.workers\.dev' salida.txt | head -1)
           else
             # Staging / preview: sube una versión SIN tocar producción, con su propia URL
-            npx --yes wrangler@4.151.3 versions upload --preview-alias "$ALIAS" "${VARS[@]}" | tee salida.txt
+            if ! npx --yes wrangler@4.151.3 versions upload --preview-alias "$ALIAS" 2>&1 | tee salida.txt; then
+              if grep -q "does not yet exist" salida.txt; then
+                # La primera vez el Worker aún no existe: las previews funcionan después del primer merge a main.
+                echo "::warning::Todavía no hay preview: el Worker se crea con el primer merge a main."
+                echo "Sin preview: el Worker se crea con el primer merge a main." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              exit 1
+            fi
             url=$(grep -oE 'Version Preview Alias URL: https://[^ ]+' salida.txt | sed 's/.*: //' || true)
             if [ -z "$url" ]; then
               url=$(grep -oE 'Version Preview URL: https://[^ ]+' salida.txt | sed 's/.*: //')
@@ -121,7 +124,7 @@ jobs:
           echo "Publicado en: $url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: 8. Dejar la URL de preview en el PR
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.publicar.outputs.url != ''
         uses: actions/github-script@v7
         env:
           URL: ${{ steps.publicar.outputs.url }}
@@ -141,6 +144,7 @@ jobs:
             }
 
       - name: 9. Comprobar que la web responde
+        if: steps.publicar.outputs.url != ''
         env:
           URL: ${{ steps.publicar.outputs.url }}
         run: |

@@ -17,7 +17,8 @@ Forkcast is a mobile-first web app that plans home cooking from start to finish:
 | Type of app | Web app, designed for phone screens first. Not a native app. | Decided |
 | Sign-in | Google login | Decided |
 | Hosting | Cloudflare Workers (see [deployment](deployment.md)) | Decided |
-| Database and accounts | Supabase | **Proposed, not decided** |
+| App code | TypeScript, React and Vite | Decided |
+| Database and accounts | Supabase (data and Google login) | Decided, added later |
 | Recipes | Spoonacular API (recipe search, and pulling a recipe out of a web link) | Decided |
 
 No other technical choices are made in this document.
@@ -325,7 +326,7 @@ Needed by link import, the shopping list and cook mode.
 
 ## 7. Open questions
 
-1. **Backend choice:** is Supabase the right choice for accounts and data? (Proposed, not decided.)
+1. ~~**Backend choice:**~~ Decided: Supabase for accounts and data.
 2. **Spoonacular recipe quality:** are the recipes good enough, or will plans lean mostly on My Recipes?
 3. **Link import reliability:** which sites does Aisling use most (BBC Good Food, others)? We should test those early.
 4. **Perishables list:** how many days does each type of fresh food last? A simple built-in list needs agreeing.

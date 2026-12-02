@@ -7,9 +7,21 @@ It plans your meals, builds one shopping list that matches them, keeps track of 
 
 - [Product brief](docs/brief.md): the problem, who it's for, and how we'll know it works
 - [Product requirements (PRD)](docs/PRD.md): features, user flows, edge cases and scope
+- [Design system](docs/design-system.md): colours, fonts, buttons and components
 - [Landing page guidelines](docs/landing-page.md): structure and messaging rules for the landing page
-- [Deployment](docs/deployment.md): how pull requests get checked and the app gets published (ready for when the app exists)
+- [Deployment](docs/deployment.md): how pull requests get checked and the app gets published
 
-## Planned platform
+## Platform
 
-Web app (phone-first), Google sign-in, hosted on Cloudflare, recipes from Spoonacular. Database: Supabase is proposed, not decided.
+Web app (phone-first) built with TypeScript, React and Vite, hosted on Cloudflare Workers. Coming next: Supabase for data and Google sign-in, and Spoonacular for recipes.
+
+## Running it on a computer
+
+You need [Bun](https://bun.sh) installed.
+
+```sh
+bun install      # get the building blocks
+bun run dev      # open the app locally (the address appears in the terminal)
+bun run test     # run the tests
+bun run build    # build the site into dist/
+```

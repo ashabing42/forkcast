@@ -1,0 +1,65 @@
+/*
+  Forkcast design tokens.
+  Copied from docs/design-system.md, which is the source of truth. Change them there first.
+  Rules: coral leads, blue is for gingham and selection only (never a button fill),
+  pinky red only for warnings, yellow only for sticky notes, no green anywhere.
+  There is no dark mode yet.
+*/
+:root {
+  /* Colours */
+  --coral: #f7936f;
+  --on-coral: #3a2416;
+  --deep-coral: #a9452a;
+  --coral-tint: #ffede5;
+  --coral-text: #a3402a;
+  --blue: #2f5da8;
+  --blue-tint: #e6edf8;
+  --gingham: rgba(47, 93, 168, 0.35);
+  --warn-bg: #fff1f0;
+  --warn: #b23a48;
+  --note: #fff3b8;
+  --on-note: #3b2a1e;
+  --surface: #ffffff;
+  --card: #fffdf6;
+  --card-line: #ede3cf;
+  --ink: #4a2c1a;
+  --muted: #5e4b3c;
+  --line: #e6e9f0;
+  --field-line: #d6dae3;
+  --box-line: #b9c0cc;
+  --photo: #e4e4e1;
+  --on-photo: #5e5e5a;
+
+  /* Fonts: Kalam for titles, dish names and sticky-note headings only. DM Sans for everything else. */
+  --font-hand: 'Kalam', 'Comic Sans MS', cursive;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Corner radius */
+  --radius-note: 4px;
+  --radius-box: 7px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-sheet: 24px;
+  --radius-pill: 27px;
+
+  /* Sizes */
+  --button-height: 54px;
+  --button-small-height: 38px;
+  --touch-min: 44px;
+  --tab-bar-height: 80px;
+  --gingham-strip: 18px;
+  --phone-width: 390px;
+
+  /* Shadows */
+  --shadow-card: 0 6px 18px rgba(80, 50, 20, 0.1);
+  --shadow-note: 0 3px 8px rgba(80, 50, 20, 0.12);
+  --shadow-sheet: 0 -6px 24px rgba(58, 36, 22, 0.18);
+}

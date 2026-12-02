@@ -1,0 +1,14 @@
+// Cloudflare Workers settings for publishing Forkcast.
+// The app is a static site: `bun run build` puts it in ./dist and Cloudflare serves those files.
+// The Worker name decides the web address: forkcast.<your-subdomain>.workers.dev
+// Never put secrets in this file. Public settings go under "vars"; secrets go in Cloudflare.
+{
+  "name": "forkcast",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Any address the app doesn't have a file for gets the app itself, so links like /plan work.
+    "not_found_handling": "single-page-application"
+  },
+  "preview_urls": true
+}
