@@ -172,11 +172,11 @@ function ShoppingList({ plan }: { plan: Plan }) {
         <section className="list__group" aria-label="Using from your pantry">
           <h2 className="label">Using from your pantry</h2>
           <p className="small muted">
-            Not on the list: your <Link to="pantry">pantry</Link> says you have these. If one's run out, tap I'm actually out.
+            Not on the list: your <Link to="pantry">pantry</Link> says you have these. If you're out of one, tap I'm actually out.
           </p>
           <ul className="list__rows list__card">
             {fromPantryShelf.map((line) => (
-              <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)}>
+              <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)} note={pantryNote(line)}>
                 <Button variant="small" onClick={() => actuallyOut(line)} aria-label={`I'm actually out of ${line.name}`}>
                   I'm actually out
                 </Button>

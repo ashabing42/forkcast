@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { haveIt, readPantry, runOut, setKeepStocked } from '../data/pantry'
+import { addToPantry, haveIt, readPantry, runOut, setKeepStocked } from '../data/pantry'
 import type { Plan } from '../data/planner'
 import { List } from './List'
 
@@ -62,7 +62,7 @@ describe('List', () => {
     expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('Ground cumin')
     const rice = screen.getByRole('region', { name: 'Rice, pasta and dry food' })
     expect(rice).toHaveTextContent('Basmati rice')
-    expect(rice).toHaveTextContent('You marked this as run out')
+    expect(rice).toHaveTextContent('You marked this as ran out')
   })
 
   it("moves something onto the list with I'm actually out", () => {
@@ -91,13 +91,24 @@ describe('List', () => {
     render(<List plan={plan} />)
     const dairy = screen.getByRole('region', { name: 'Dairy, eggs and chilled' })
     expect(dairy).toHaveTextContent('Milk')
-    expect(dairy).toHaveTextContent('Keep stocked · run out')
+    expect(dairy).toHaveTextContent('Keep stocked · ran out')
     fireEvent.click(within(dairy).getByRole('checkbox', { name: /^Milk/ }))
     expect(readPantry().milk.status).toBe('have')
     expect(within(dairy).getByRole('checkbox', { name: /^Milk/ })).toBeChecked()
   })
 
-  it('leaves run out things off unless a plan needs them', () => {
+  it('uses the amount you have: enough stays off, too little goes on the list', () => {
+    addToPantry('red lentils', { value: 500, unit: 'g' })
+    addToPantry('basmati rice', { value: 100, unit: 'g' })
+    render(<List plan={plan} />)
+    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('You have about 500 g')
+    const dry = screen.getByRole('region', { name: 'Rice, pasta and dry food' })
+    expect(dry).toHaveTextContent('Basmati rice')
+    expect(dry).toHaveTextContent('You have about 100 g')
+    expect(screen.queryByRole('region', { name: 'Check you have enough' })).not.toBeInTheDocument()
+  })
+
+  it('leaves ran out things off unless a plan needs them', () => {
     haveIt('peanut butter')
     runOut('peanut butter')
     render(<List plan={plan} />)

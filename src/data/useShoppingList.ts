@@ -9,6 +9,7 @@ import type { Plan } from './planner'
 import {
   buildShoppingList,
   loadListState,
+  pantryAmountNote,
   pantryLine,
   planRecipe,
   saveListState,
@@ -75,13 +76,17 @@ export function useShoppingList(plan: Plan) {
     toBuy: lines.filter((l) => place(l) === 'buy'),
     fromPantryShelf: lines.filter((l) => place(l) === 'have'),
     /** "You marked this as run out", for lines on the list because the pantry says so. */
-    pantryNote: (line: ListLine) =>
-      !isTicked(line.key) && line.recipes.length && pantry[pantryKey(line.food)]?.status === 'out' ? 'You marked this as run out' : undefined,
+    pantryNote: (line: ListLine) => {
+      if (isTicked(line.key) || !line.recipes.length) return undefined
+      const item = pantry[pantryKey(line.food)]
+      if (item?.status === 'out') return 'You marked this as ran out'
+      return pantryAmountNote(item)
+    },
     isTicked,
     toggle,
     /** "Have it": it goes in the pantry, and off the list. */
     haveIt: (items: ListLine[]) => haveIt(...items.map((l) => l.food)),
-    /** "I'm actually out": the pantry was wrong. Marks it Run out, which puts it on the list. */
+    /** "I'm actually out": the pantry was wrong. Marks it Ran out, which puts it on the list. */
     actuallyOut: (line: ListLine) => runOut(line.food),
     answer: (keys: string[], a: Answer) =>
       update((s) => ({ ...s, answers: { ...s.answers, ...Object.fromEntries(keys.map((k) => [k, a])) } })),

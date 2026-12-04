@@ -16,8 +16,46 @@ export type PantryItem = {
   status: PantryStatus
   /** Something you always want at home (milk, coffee). Goes on the list as soon as it runs out. */
   keepStocked: boolean
-  /** Run out, and you tapped "Add to list" to buy it anyway. */
+  /** Ran out, and you tapped "Add to list now" to buy it anyway. */
   onList: boolean
+  /** Roughly how much is left, if you said ("about 500 g"). Spices and oils don't need one. */
+  amount?: PantryAmount
+}
+
+/** Grams, millilitres, or a number of things (eggs, tins). Kilos and litres are saved as g and ml. */
+export type PantryAmount = { value: number; unit: 'g' | 'ml' | 'count' }
+
+/** The units you can pick when you say how much you have. */
+export const amountUnits = [
+  { id: 'g', name: 'g', unit: 'g', times: 1 },
+  { id: 'kg', name: 'kg', unit: 'g', times: 1000 },
+  { id: 'ml', name: 'ml', unit: 'ml', times: 1 },
+  { id: 'l', name: 'litres', unit: 'ml', times: 1000 },
+  { id: 'count', name: 'items', unit: 'count', times: 1 },
+] as const
+
+export type AmountUnitId = (typeof amountUnits)[number]['id']
+
+export function toAmount(value: number, unit: AmountUnitId): PantryAmount | undefined {
+  if (!(value > 0)) return undefined
+  const u = amountUnits.find((x) => x.id === unit)!
+  return { value: value * u.times, unit: u.unit }
+}
+
+/** "500 g", "1.5 kg", "750 ml", "2 litres", "6" */
+export function amountInWords(a: PantryAmount) {
+  const n = (v: number) => String(Math.round(v * 10) / 10)
+  if (a.unit === 'g') return a.value >= 1000 ? `${n(a.value / 1000)} kg` : `${n(a.value)} g`
+  if (a.unit === 'ml') return a.value >= 1000 ? `${n(a.value / 1000)} litres` : `${n(a.value)} ml`
+  return n(a.value)
+}
+
+/** The unit you'd most likely use for a food: ml for oils, items for tins and eggs, g for the rest. */
+export function likelyUnit(name: string): AmountUnitId {
+  const f = food(name)
+  if (f.section === 'oils-sauces' || /milk|stock|juice/.test(foodKey(name))) return 'ml'
+  if (f.section === 'tins' || f.gramsEach) return 'count'
+  return 'g'
 }
 
 export type Pantry = Record<string, PantryItem>
@@ -95,17 +133,29 @@ function change(names: string[], edit: (item: PantryItem) => PantryItem) {
   set(next)
 }
 
-/** "Have it": it's at home. Adds it if it's new. */
+/** "Have it": it's at home. Adds it if it's new. We don't know how much, so any old amount goes. */
 export function haveIt(...names: string[]) {
-  change(names, (item) => ({ ...item, status: 'have', onList: false }))
+  change(names, (item) => ({ ...item, status: 'have', onList: false, amount: undefined }))
 }
 
-/** "Run out" (or "I'm actually out"). Not added to the list by itself, unless it's Keep stocked. */
-export function runOut(...names: string[]) {
-  change(names, (item) => ({ ...item, status: 'out' }))
+/** Added by hand, with roughly how much you have (or no amount). */
+export function addToPantry(name: string, amount: PantryAmount | undefined) {
+  change([name], (item) => ({ ...item, status: 'have', onList: false, amount }))
 }
 
-/** On a Run out item: buy it anyway, even though no plan needs it. Tap again to take it off. */
+export function setAmount(name: string, amount: PantryAmount | undefined) {
+  change([name], (item) => ({ ...item, amount }))
+}
+
+/**
+ * "Ran out" (or "I'm actually out"). With onList, it goes on the list now; without, only when a
+ * plan needs it. Keep stocked items always go on the list.
+ */
+export function runOut(names: string | string[], onList = false) {
+  change(Array.isArray(names) ? names : [names], (item) => ({ ...item, status: 'out', onList, amount: undefined }))
+}
+
+/** On a Ran out item: buy it anyway, even though no plan needs it. Tap again to take it off. */
 export function setOnList(name: string, onList: boolean) {
   change([name], (item) => ({ ...item, onList }))
 }
@@ -134,7 +184,7 @@ export function pantryItem(name: string): PantryItem | undefined {
   return current()[pantryKey(name)]
 }
 
-/** Run out items that should be on the next list anyway: Keep stocked, or "Add to list". */
+/** Ran out items that should be on the next list anyway: Keep stocked, or "Add to list now". */
 export function wantedFromPantry(p: Pantry): PantryItem[] {
   return Object.values(p).filter((i) => i.status === 'out' && (i.keepStocked || i.onList))
 }

@@ -4,7 +4,7 @@
 // What's at home decides what's left off: the pantry answers first, and the list only asks about
 // cupboard food the pantry doesn't know yet. See `whereItGoes` and PRD 3.4, "Pantry rules".
 import { cupboardSections, food, foodKey, plural, shopSections, type ShopSection } from './foods'
-import type { PantryItem } from './pantry'
+import { amountInWords, type PantryAmount, type PantryItem } from './pantry'
 import { recipeById, type Plan } from './planner'
 import { sampleIngredients, type ListIngredient, type RecipeIngredients } from './sampleIngredients'
 
@@ -28,6 +28,8 @@ export type ListLine = {
   cupboard: boolean
   /** The plan uses a fair amount (300 g rice), not just a little (a spoon of cumin). */
   lots: boolean
+  /** How much the plan needs, to compare with the pantry's amount. null for "to taste". */
+  need: PantryAmount | null
   /** Why it's on the list when no recipe needs it: "Keep stocked" or "You asked to buy it". */
   reason?: string
 }
@@ -113,6 +115,12 @@ function usesALot(m: Measured) {
   return true
 }
 
+function needOf(m: Measured): PantryAmount | null {
+  if (m.kind === 'vague') return null
+  if (m.kind === 'g' || m.kind === 'ml') return { value: m.value, unit: m.kind }
+  return { value: wholeCount(m.value), unit: 'count' }
+}
+
 // --- Building the list -------------------------------------------------------------------
 
 type Pile = { name: string; amounts: Map<Kind, Measured>; recipes: Set<string> }
@@ -196,6 +204,7 @@ export function buildShoppingList(
         section,
         cupboard: cupboardSections.includes(section),
         lots: usesALot(m),
+        need: needOf(m),
       })
     }
   }
@@ -250,9 +259,26 @@ export function whereItGoes(
   if (ticked) return 'buy'
   if (pantry?.status === 'out') return 'buy'
   if (answer === 'buy') return 'buy'
-  if (pantry?.status === 'have') return line.lots && answer !== 'have' ? 'enough' : 'have'
+  if (pantry?.status === 'have') {
+    // You said how much you have: compare it with what the plan needs.
+    const enough = hasEnough(line, pantry)
+    if (enough !== null) return enough ? 'have' : 'buy'
+    return line.lots && answer !== 'have' ? 'enough' : 'have'
+  }
   if (answer === 'have') return 'have'
   return line.cupboard || line.amount === null ? 'ask' : 'buy'
+}
+
+/** true or false when the pantry's amount can be compared with the plan's; null when it can't. */
+export function hasEnough(line: ListLine, pantry: PantryItem | undefined): boolean | null {
+  const have = pantry?.status === 'have' ? pantry.amount : undefined
+  if (!have || !line.need || have.unit !== line.need.unit) return null
+  return have.value >= line.need.value - 1e-9
+}
+
+/** "You have about 100 g", when the pantry knows how much is left. */
+export function pantryAmountNote(pantry: PantryItem | undefined) {
+  return pantry?.status === 'have' && pantry.amount ? `You have about ${amountInWords(pantry.amount)}` : undefined
 }
 
 /** A line for something the pantry wants bought anyway: Keep stocked, or "Add to list" on a Run out item. */
@@ -267,7 +293,8 @@ export function pantryLine(item: PantryItem): ListLine {
     section,
     cupboard: cupboardSections.includes(section),
     lots: false,
-    reason: item.keepStocked ? 'Keep stocked · run out' : 'Run out · you asked to buy it',
+    need: null,
+    reason: item.keepStocked ? 'Keep stocked · ran out' : 'Ran out · you asked to buy it',
   }
 }
 

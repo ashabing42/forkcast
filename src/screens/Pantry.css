@@ -1,4 +1,4 @@
-/* Pantry: what's at home, grouped, with a Run out section at the bottom. See PRD 3.5. */
+/* Pantry: what's at home, grouped, with a Ran out section at the bottom. See PRD 3.5. */
 .pantry {
   display: flex;
   flex-direction: column;
@@ -63,7 +63,7 @@
   cursor: pointer;
 }
 
-/* Run out: dashed cards, so they read as "not here". */
+/* Ran out: dashed cards, so they read as "not here". */
 .pantry__out {
   display: flex;
   flex-direction: column;
@@ -256,4 +256,30 @@
 }
 .switch:checked::after {
   transform: translateX(20px);
+}
+
+.pantry-row__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.amount-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.amount-field__row input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--field-line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+.sheet__actions .button + .button {
+  margin-top: var(--space-1);
 }
