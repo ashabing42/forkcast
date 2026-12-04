@@ -88,3 +88,32 @@
 .list__add .button {
   min-height: var(--touch-min);
 }
+
+/* "You have these at home": small, at the bottom. Each one opens Pantry. */
+.list__home {
+  gap: var(--space-1);
+}
+.list__home-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list__home-items a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: 14px;
+}
+
+/* Go shopping stays in reach above the tab bar, however far down the list you are. */
+.list__go {
+  position: sticky;
+  bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  z-index: 5;
+  margin-top: var(--space-2);
+  padding: var(--space-2) 0;
+  background: var(--surface);
+}

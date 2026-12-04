@@ -13,10 +13,11 @@ import { NewPlan } from './screens/NewPlan'
 import { Plan } from './screens/Plan'
 import { Recipes } from './screens/Recipes'
 import { Settings } from './screens/Settings'
+import { Shop } from './screens/Shop'
 import { Tonight } from './screens/Tonight'
 
-type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes' | 'list'
-const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes', 'list']
+type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes' | 'list' | 'shop'
+const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes', 'list', 'shop']
 
 // Screens that aren't built yet. Tabs keep the tab bar; the others are full-screen tasks.
 const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boolean }> = {
@@ -27,13 +28,14 @@ const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boo
 }
 
 // Signed out, you can make a plan (and see Tonight). Everything else asks you to sign in first.
-const needsSignIn: Route[] = ['recipes', 'list', 'pantry', 'settings']
+const needsSignIn: Route[] = ['recipes', 'list', 'shop', 'pantry', 'settings']
 
 function App() {
   const route = useRoute()
   const account = useAccount()
   const page = built.includes(route) ? null : comingSoon[route as Exclude<Route, Built>]
-  const showTabBar = page ? page.withTabBar : route !== 'new-plan'
+  // Making a plan and shopping mode hide the tab bar, so the whole screen is for the task.
+  const showTabBar = page ? page.withTabBar : route !== 'new-plan' && route !== 'shop'
   const locked = account.available && !account.user && needsSignIn.includes(route)
 
   return (
@@ -57,6 +59,8 @@ function App() {
         <Recipes />
       ) : route === 'list' ? (
         <List plan={loadPlan()} />
+      ) : route === 'shop' ? (
+        <Shop plan={loadPlan()} />
       ) : (
         <Tonight plan={loadTonight()} />
       )}

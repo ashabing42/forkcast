@@ -26,6 +26,7 @@ export function SignInCard({ title, text, action = 'Sign in with Google' }: Sign
 const tabWords: Record<string, { title: string; what: string }> = {
   recipes: { title: 'My recipes', what: 'your recipes' },
   list: { title: 'Shopping list', what: 'your shopping list' },
+  shop: { title: 'Shopping list', what: 'your shopping list' },
   pantry: { title: 'Pantry', what: 'your pantry' },
   settings: { title: 'Settings', what: 'your settings' },
 }

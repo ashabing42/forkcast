@@ -87,3 +87,15 @@
 .shopping-row > .shopping-row__text + .shopping-row__actions {
   padding-bottom: var(--space-1);
 }
+
+/* Shopping mode: 64px rows, an 18px name and a 30px box. */
+.shopping-row--big {
+  min-height: 64px;
+}
+.shopping-row--big .shopping-row__box {
+  width: 30px;
+  height: 30px;
+}
+.shopping-row--big .shopping-row__name {
+  font-size: 18px;
+}

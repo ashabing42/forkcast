@@ -36,7 +36,8 @@ describe('List', () => {
     expect(screen.getByRole('region', { name: 'Rice, pasta and dry food' })).toHaveTextContent('Basmati rice')
 
     fireEvent.click(screen.getByRole('button', { name: 'Have Red lentils' }))
-    expect(screen.getByRole('region', { name: 'You have these at home' })).toHaveTextContent('Red lentils')
+    const home = screen.getByRole('region', { name: 'You have these at home' })
+    expect(within(home).getByRole('link', { name: 'Red lentils' })).toHaveAttribute('href', '/pantry')
   })
 
   it('says yes to a whole group at once', () => {
@@ -47,11 +48,12 @@ describe('List', () => {
     expect(screen.getByRole('region', { name: 'You have these at home' })).toHaveTextContent('Ground cumin')
   })
 
-  it('ticks things off into the trolley, and remembers them', () => {
+  it('ticks things off where they are, and remembers them', () => {
     const { unmount } = render(<List plan={plan} />)
     fireEvent.click(screen.getByRole('checkbox', { name: /^Onions/ }))
-    expect(screen.getByRole('region', { name: 'In the trolley' })).toHaveTextContent('Onions')
-    expect(screen.getByRole('region', { name: 'Fruit and veg' })).not.toHaveTextContent('Onions')
+    const veg = screen.getByRole('region', { name: 'Fruit and veg' })
+    expect(within(veg).getByRole('checkbox', { name: /^Onions/ })).toBeChecked()
+    expect(screen.queryByRole('region', { name: 'In the trolley' })).not.toBeInTheDocument()
     unmount()
 
     render(<List plan={plan} />)
@@ -65,6 +67,12 @@ describe('List', () => {
     expect(screen.getByRole('region', { name: 'Your extras' })).toHaveTextContent('Milk')
     fireEvent.click(screen.getByRole('button', { name: 'Remove Milk' }))
     expect(screen.getByRole('region', { name: 'Your extras' })).not.toHaveTextContent('Milk')
+  })
+
+  it('always has Go shopping as the main button', () => {
+    render(<List plan={plan} />)
+    expect(screen.getByRole('link', { name: 'Go shopping' })).toHaveAttribute('href', '/shopping')
+    expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
   })
 
   it('asks you to make a plan when there is none', () => {

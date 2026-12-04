@@ -141,7 +141,11 @@ export function foodKey(name: string) {
 }
 
 export function food(name: string): Food {
-  return foods[foodKey(name)] ?? { section: 'other' }
+  const key = foodKey(name)
+  // "Eggs" and "tomatoes" are filed as "egg" and "tomato".
+  const singular = [key, key.replace(/es$/, ''), key.replace(/s$/, '')]
+  for (const k of singular) if (foods[k]) return foods[k]
+  return { section: 'other' }
 }
 
 /** "onion" → "onions", "tomato" → "tomatoes". */

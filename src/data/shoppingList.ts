@@ -192,6 +192,12 @@ export function recipesInWords(recipes: string[]) {
   return `${recipes.slice(0, 2).join(', ')} and ${recipes.length - 2} more`
 }
 
+/** A row's second line: "450 g · Curry and Dal". */
+export function lineDetail(line: ListLine) {
+  const recipes = recipesInWords(line.recipes)
+  return line.amount ? `${line.amount} · ${recipes}` : `A little · ${recipes}`
+}
+
 // --- What's at home ------------------------------------------------------------------------
 
 /** Your answer to "Do you have this at home?" */

@@ -47,7 +47,7 @@ Every button is a pill. Coral fill = the main action (one per screen). A 2px dee
 - Cards: `card` background, 1px `card-line` border, 16px corners. Only the hero recipe card tilts and has a shadow.
 - Sticky notes are nearly square (4px) and tilt slightly.
 - Bottom tab bar on main screens; hidden in shopping mode and cooking mode.
-- Shopping mode: section tabs across the top, big rows, Next button at the bottom. A finished section turns coral.
+- Shopping mode: section tabs across the top, big rows, Next button at the bottom. Ticking an item leaves it in place; when every item in a section is ticked, its tab turns coral.
 
 ## Iconography
 
@@ -235,7 +235,8 @@ One thing to buy. Tap the box to tick it off; press and hold the row for "I can'
 
 - Empty box: 2px `--box-line`. Ticked: coral fill, dark tick, name struck through in muted.
 - Second line: amount, then which recipes need it. Pantry notes ("You have about 100 g") use `--coral-text`.
-- In shopping mode rows grow to 64px with an 18px name and a 30px box, and ticked items drop to an "In the trolley" group.
+- Ticked items stay where they are, ticked; they don't move or disappear (decided, December 2026).
+- In shopping mode rows grow to 64px with an 18px name and a 30px box.
 
 ### Switch
 
