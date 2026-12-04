@@ -42,6 +42,39 @@ describe('Recipes', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('marks our made-up recipes as samples, and lets you delete one and undo it', () => {
+    server({})
+    render(<App />)
+    expect(screen.getByText('5 sample recipes to get you started')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Chickpea & spinach curry/ })).toHaveTextContent('Sample')
+    act(() => {
+      fireEvent.click(screen.getByRole('link', { name: /Chickpea & spinach curry/ }))
+    })
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete this recipe' }))
+    })
+    expect(window.location.pathname).toBe('/recipes')
+    expect(screen.getByText('Deleted Chickpea & spinach curry.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Chickpea & spinach curry/ })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(4)
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(5)
+    window.localStorage.clear()
+  })
+
+  it('offers the samples back when every one is deleted', () => {
+    window.localStorage.setItem(
+      'forkcast:deleted-samples',
+      JSON.stringify(['chickpea-spinach-curry', 'tomato-red-lentil-soup', 'lemon-herb-chicken-traybake', 'egg-fried-rice', 'creamy-mushroom-pasta']),
+    )
+    server({})
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'No recipes yet' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Bring back the sample recipes' }))
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(5)
+    window.localStorage.clear()
+  })
+
   it('finds a recipe in My recipes by name', () => {
     server({})
     render(<App />)

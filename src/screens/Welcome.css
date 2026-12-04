@@ -1,0 +1,16 @@
+.welcome__hello {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-bottom: var(--space-2);
+}
+
+/* The skip link sits under the main button, centred. */
+.welcome__skip {
+  align-self: center;
+}
+
+/* The bottom bar is taller here (it has a skip link), so leave more room above it. */
+.welcome {
+  padding-bottom: calc(var(--button-height) + 120px + env(safe-area-inset-bottom, 0px));
+}
