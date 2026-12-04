@@ -48,6 +48,8 @@ describe('Signing in', () => {
 
   it('shows everything once you are signed in', () => {
     act(() => setAccountForTests(signedIn))
+    // Already answered the getting-started questions.
+    window.localStorage.setItem('forkcast:preferences', JSON.stringify({ done: true }))
     savePlan(buildPlan(new Date(2026, 11, 3), defaultChoices))
     open('/plan')
     expect(screen.getByRole('link', { name: 'Make shopping list' })).toBeInTheDocument()

@@ -17,6 +17,7 @@ import {
   type Plan as PlanData,
 } from '../data/planner'
 import { useAccount } from '../data/account'
+import { peopleInWords, usePreferences } from '../data/preferences'
 import { wasCooked } from '../data/cook'
 import { cookPath } from '../navigation/routes'
 import './Plan.css'
@@ -27,6 +28,7 @@ const mixWords = { mine: 'your recipes', new: 'new recipes', mix: 'a mix of your
 export function Plan({ plan: initial }: { plan: PlanData | null }) {
   const [plan, setPlan] = useState(initial)
   const account = useAccount()
+  const prefs = usePreferences()
 
   if (!plan) return <NoPlan />
 
@@ -46,7 +48,8 @@ export function Plan({ plan: initial }: { plan: PlanData | null }) {
         <p className="plan__range">{rangeInWords(fromDayKey(plan.start), plan.length)}</p>
         <p className="plan__summary">
           {daysOn === plan.length ? '' : `${daysOn} of ${plan.length} days planned. `}
-          {mealWords.charAt(0).toUpperCase() + mealWords.slice(1)} from {mixWords[plan.mix]}.
+          {mealWords.charAt(0).toUpperCase() + mealWords.slice(1)} from {mixWords[plan.mix]}, for{' '}
+          {peopleInWords(plan.people ?? prefs.people)}.
         </p>
       </header>
 

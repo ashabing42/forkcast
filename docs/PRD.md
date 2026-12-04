@@ -60,6 +60,14 @@ All onboarding answers can be changed later in Settings.
 - Recipes that need equipment the user doesn't have are left out of plans.
 - Recipes that break a dietary need are left out of plans and marked in search.
 
+**How it's built (December 2026):**
+- Three questions, one per screen, called **Getting started**: "Anything you don't eat?" (diet chips plus a free-text "Anything else to leave out?"), "What's in your kitchen?" (oven and hob picked to start) and "How many people do you cook for?" (1 to 12, starts at 2). The first two have **Skip this question**.
+- They show the first time someone is signed in, on whatever screen they open, except in the middle of cooking or shopping. **Finish** lands on Tonight. Anyone can see them again at `/welcome`.
+- Settings shows the same three answers, and changes save straight away.
+- **New plan** asks "How many people?" (step 4 of 5), starting from the Settings number. The plan keeps its own number, so changing Settings later doesn't change a plan you've made; the shopping list and cook mode use the plan's number. Plans made before this use the Settings number.
+- For now the answers are kept on the phone, not in the account.
+- **Not yet:** leaving recipes out of plans for diet and equipment. The sample recipes don't say what diet they fit or what they need yet, so that comes with real recipes.
+
 ---
 
 ### 3.2 Recipes

@@ -1,7 +1,7 @@
 // A very small page switcher. Each screen has its own web address (/plan, /recipes...),
 // so the phone's back button works. Cloudflare already sends every address to the app.
 
-export type Route = 'tonight' | 'plan' | 'recipes' | 'list' | 'pantry' | 'settings' | 'cook' | 'skip' | 'new-plan' | 'shop'
+export type Route = 'tonight' | 'plan' | 'recipes' | 'list' | 'pantry' | 'settings' | 'cook' | 'skip' | 'new-plan' | 'shop' | 'welcome'
 
 const paths: Record<Route, string> = {
   tonight: '/',
@@ -14,6 +14,7 @@ const paths: Record<Route, string> = {
   skip: '/skip',
   'new-plan': '/new-plan',
   shop: '/shopping',
+  welcome: '/welcome',
 }
 
 export function pathFor(route: Route) {

@@ -1,0 +1,47 @@
+.people-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+}
+
+/* Round outline icon buttons, like every other "other action". */
+.people-stepper__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 2px solid var(--deep-coral);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--deep-coral);
+  cursor: pointer;
+}
+.people-stepper__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.people-stepper__value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+}
+.people-stepper__number {
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.people-stepper__unit {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--muted);
+}

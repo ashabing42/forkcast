@@ -5,11 +5,9 @@
 import { foodKey, plural } from './foods'
 import { addToPantry, amountInWords, pantryItem, runOut, setAmount, type PantryAmount } from './pantry'
 import { dayKey, recipeById } from './planner'
+import { loadPreferences } from './preferences'
 import { sampleIngredients, type ListIngredient } from './sampleIngredients'
 import { sampleSteps } from './sampleSteps'
-
-/** Plans don't ask how many people yet, and every sample recipe is for 2. */
-export const defaultCookPeople = 2
 
 export type CookIngredient = {
   /** The food it's filed under ("basmati rice"), which is how the pantry knows it. */
@@ -89,7 +87,7 @@ function scaleIngredient(i: ListIngredient, scale: number): CookIngredient {
 }
 
 /** A planner recipe, ready to cook for this many people. undefined if we don't know how to cook it. */
-export function cookRecipe(id: string, people: number = defaultCookPeople): CookRecipe | undefined {
+export function cookRecipe(id: string, people: number = loadPreferences().people): CookRecipe | undefined {
   const recipe = recipeById(id)
   const ingredients = sampleIngredients[id]
   const method = sampleSteps[id]

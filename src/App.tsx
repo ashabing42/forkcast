@@ -4,6 +4,7 @@ import { SignInScreen } from './components/SignIn'
 import { TabBar } from './components/TabBar'
 import { useAccount } from './data/account'
 import { loadPlan } from './data/planner'
+import { usePreferences } from './data/preferences'
 import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
 import { cookKeyFromPath } from './navigation/routes'
@@ -18,13 +19,13 @@ import { Recipes } from './screens/Recipes'
 import { Settings } from './screens/Settings'
 import { Shop } from './screens/Shop'
 import { Tonight } from './screens/Tonight'
+import { Welcome } from './screens/Welcome'
 
-type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes' | 'list' | 'shop' | 'pantry' | 'cook'
-const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes', 'list', 'shop', 'pantry', 'cook']
+type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes' | 'list' | 'shop' | 'pantry' | 'cook' | 'settings' | 'welcome'
+const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes', 'list', 'shop', 'pantry', 'cook', 'settings', 'welcome']
 
 // Screens that aren't built yet. Tabs keep the tab bar; the others are full-screen tasks.
 const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boolean }> = {
-  settings: { title: 'Settings', withTabBar: false },
   skip: { title: 'Skip tonight', withTabBar: false },
 }
 
@@ -32,12 +33,17 @@ const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boo
 const needsSignIn: Route[] = ['recipes', 'list', 'shop', 'pantry', 'settings']
 
 function App() {
-  const route = useRoute()
+  const routeInAddress = useRoute()
   const pathname = usePathname()
   const account = useAccount()
+  const prefs = usePreferences()
+  // The first time you're signed in, the getting-started questions come first (PRD 3.1).
+  // Not in the middle of cooking or shopping, though: those carry on as they were.
+  const route: Route =
+    account.user && !prefs.done && !['cook', 'shop'].includes(routeInAddress) ? 'welcome' : routeInAddress
   const page = built.includes(route) ? null : comingSoon[route as Exclude<Route, Built>]
-  // Making a plan, shopping mode and cook mode hide the tab bar, so the whole screen is for the task.
-  const showTabBar = page ? page.withTabBar : !['new-plan', 'shop', 'cook'].includes(route)
+  // Making a plan, shopping, cooking, getting started and Settings hide the tab bar, so the whole screen is for the task.
+  const showTabBar = page ? page.withTabBar : !['new-plan', 'shop', 'cook', 'welcome', 'settings'].includes(route)
   const locked = account.available && !account.user && needsSignIn.includes(route)
 
   return (
@@ -49,7 +55,9 @@ function App() {
         ) : (
           <main className={`screen ${showTabBar ? 'has-tab-bar' : ''}`.trim()} />
         )
-      ) : route === 'settings' && account.user ? (
+      ) : route === 'welcome' ? (
+        <Welcome name={account.user?.name} />
+      ) : route === 'settings' ? (
         <Settings user={account.user} />
       ) : page ? (
         <ComingSoon key={route} {...page} />

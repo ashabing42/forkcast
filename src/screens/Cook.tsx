@@ -9,7 +9,6 @@ import {
   applyLeftovers,
   clearProgress,
   cookRecipe,
-  defaultCookPeople,
   loadProgress,
   markCooked,
   saveProgress,
@@ -22,6 +21,7 @@ import {
 } from '../data/cook'
 import { amountInWords, type PantryAmount } from '../data/pantry'
 import type { Plan } from '../data/planner'
+import { loadPreferences } from '../data/preferences'
 import { useShoppingList } from '../data/useShoppingList'
 import { Link } from '../navigation/Link'
 import { navigate } from '../navigation/routes'
@@ -36,7 +36,8 @@ type CookProps = {
 
 /** Cook mode: what you need, then one step per screen, then what's left. No tab bar. */
 export function Cook({ recipeId, plan }: CookProps) {
-  const recipe = cookRecipe(recipeId, plan?.people ?? defaultCookPeople)
+  // The plan's number of people, or the number in Settings if the plan doesn't say.
+  const recipe = cookRecipe(recipeId, plan?.people ?? loadPreferences().people)
   if (!recipe) {
     return (
       <main className="screen cook">

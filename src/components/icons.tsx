@@ -106,6 +106,12 @@ export const PlusIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const MinusIcon = (p: IconProps) => (
+  <Icon size={20} strokeWidth={2} {...p}>
+    <path d="M5 12h14" />
+  </Icon>
+)
+
 export const SearchIcon = (p: IconProps) => (
   <Icon size={18} strokeWidth={2} {...p}>
     <circle cx="11" cy="11" r="7" />

@@ -6,10 +6,8 @@
 import { cupboardSections, food, foodKey, plural, shopSections, type ShopSection } from './foods'
 import { amountInWords, type PantryAmount, type PantryItem } from './pantry'
 import { recipeById, type Plan } from './planner'
+import { loadPreferences } from './preferences'
 import { sampleIngredients, type ListIngredient, type RecipeIngredients } from './sampleIngredients'
-
-/** Plans don't ask how many people yet, and every sample recipe is for 2. */
-export const defaultPeople = 2
 
 /** One thing to buy, made from every recipe in the plan that needs it. */
 export type ListLine = {
@@ -136,7 +134,8 @@ function capital(s: string) {
 export function buildShoppingList(
   plan: Plan,
   recipeFor: (recipeId: string) => RecipeForList | undefined,
-  people: number = plan.people ?? defaultPeople,
+  // The plan's own number of people; older plans that didn't ask use the number in Settings.
+  people: number = plan.people ?? loadPreferences().people,
 ): ListLine[] {
   const piles = new Map<string, Pile>()
 
