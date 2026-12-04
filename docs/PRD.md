@@ -340,6 +340,7 @@ Needed by link import, the shopping list and cook mode.
 
 ### To check later (noted December 2026)
 - **Test how the shopping list adds amounts together** on tricky cases: mixed units (g and kg, cups and ml, spoons and ml), real Spoonacular and My Recipes recipes (not just the sample ones), and plans for more or fewer than 2 people.
+- **Pantry in tabs?** Maybe show the pantry's groups as tabs across the top, like shopping mode, so it's quicker to see what's at home. Kept as one scrolling page for now.
 
 ---
 
