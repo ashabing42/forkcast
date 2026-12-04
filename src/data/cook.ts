@@ -1,10 +1,12 @@
 // Cook mode (PRD 3.6): the recipe scaled to the number of people, one step at a time, then
 // "Finished, or how much is left?" for things that might have some left, which updates the pantry.
 //
-// Progress and cooked meals are kept on the phone, so you can leave and come back to the same step.
+// Progress and cooked meals are kept on the phone, so you can leave and come back to the same step,
+// and in your account too when you're signed in (saved.ts).
 import { foodKey, plural } from './foods'
 import { addToPantry, amountInWords, pantryItem, runOut, setAmount, type PantryAmount } from './pantry'
 import { dayKey, recipeById } from './planner'
+import { changedOnPhone, savedThings } from './saved'
 import { sampleIngredients, type ListIngredient } from './sampleIngredients'
 import { sampleSteps } from './sampleSteps'
 
@@ -224,8 +226,8 @@ export type CookProgress = {
   results: LeftoverResult[]
 }
 
-const PROGRESS_KEY = 'forkcast:cooking'
-const COOKED_KEY = 'forkcast:cooked'
+const PROGRESS_KEY = savedThings.cooking
+const COOKED_KEY = savedThings.cooked
 
 export function freshProgress(recipeId: string): CookProgress {
   return { recipeId, stage: 'start', step: 0, checking: 0, answers: {}, results: [] }
@@ -256,7 +258,9 @@ export function saveProgress(progress: CookProgress) {
     else window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress))
   } catch {
     // Private browsing or storage switched off: cooking still works, it just won't remember the step.
+    return
   }
+  changedOnPhone('cooking')
 }
 
 export function clearProgress() {
@@ -264,7 +268,9 @@ export function clearProgress() {
     window.localStorage.removeItem(PROGRESS_KEY)
   } catch {
     // Nothing saved anyway.
+    return
   }
+  changedOnPhone('cooking')
 }
 
 function cookedList(): string[] {
@@ -286,7 +292,9 @@ export function markCooked(recipeId: string, today: Date = new Date()) {
     window.localStorage.setItem(COOKED_KEY, JSON.stringify([...list, key].slice(-60)))
   } catch {
     // Not remembered, but nothing breaks.
+    return
   }
+  changedOnPhone('cooked')
 }
 
 export function wasCooked(recipeId: string, day: string): boolean {

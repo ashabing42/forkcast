@@ -6,6 +6,7 @@
 import { cupboardSections, food, foodKey, plural, shopSections, type ShopSection } from './foods'
 import { amountInWords, type PantryAmount, type PantryItem } from './pantry'
 import { recipeById, type Plan } from './planner'
+import { changedOnPhone, savedThings } from './saved'
 import { sampleIngredients, type ListIngredient, type RecipeIngredients } from './sampleIngredients'
 
 /** Plans don't ask how many people yet, and every sample recipe is for 2. */
@@ -302,7 +303,10 @@ export function pantryLine(item: PantryItem): ListLine {
 
 export type Extra = { key: string; name: string }
 
-/** Your ticks, answers and extra items for one plan's list. Kept on the phone, so they work without signal. */
+/**
+ * Your ticks, answers and extra items for one plan's list. Kept on the phone, so they work without signal,
+ * and in your account too when you're signed in (saved.ts).
+ */
 export type ListState = {
   plan: string
   ticked: string[]
@@ -315,7 +319,7 @@ export type ListState = {
   restocked: Record<string, { name: string; before: PantryItem | null }>
 }
 
-const LIST_KEY = 'forkcast:list'
+const LIST_KEY = savedThings.list
 
 /** A new plan starts a fresh list. Swapping a meal keeps the ticks you've made. */
 export function listId(plan: Plan) {
@@ -349,7 +353,9 @@ export function saveListState(state: ListState) {
     window.localStorage.setItem(LIST_KEY, JSON.stringify(state))
   } catch {
     // Private browsing or storage switched off: the list still works, it just won't remember.
+    return
   }
+  changedOnPhone('list')
 }
 
 /** The groups in "Check if you have these at home", as in PRD 3.4 ("First shop"). */

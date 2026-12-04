@@ -58,7 +58,7 @@ These can't be done from code.
    - Supabase → Authentication → Sign In / Providers → **Google**: switch it on and copy its Callback URL.
    - Google Cloud console → a project called Forkcast → **Google Auth Platform**: app name Forkcast, audience External. Then **Clients → Create client**, type Web application, with the Supabase Callback URL as an Authorised redirect URI. Paste the Client ID and Client secret into Supabase's Google page.
    - Supabase → Authentication → **URL Configuration**: Site URL `https://forkcast.ashabing.workers.dev`; Redirect URLs `https://forkcast.ashabing.workers.dev/**` and `https://*-forkcast.ashabing.workers.dev/**` (previews).
-   - Supabase → **SQL Editor** → New query: paste `supabase/migrations/0001_plans.sql` and press Run. This makes the table for plans, with rules so each person only sees their own.
+   - Supabase → **SQL Editor** → New query: paste `supabase/migrations/0001_plans.sql` and press Run. This makes the table for plans, with rules so each person only sees their own. Then do the same with `supabase/migrations/0002_saved_on_phone.sql`, which makes the table for the pantry, the shopping list and cooking progress. Until it's run, those simply stay on the phone.
    - GitHub → Settings → Secrets and variables → Actions → **Variables**: add `SUPABASE_URL` (Supabase → Project Settings → Data API → Project URL, just the address like `https://abc.supabase.co`; the app also trims anything after it) and `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys).
 5. **Create the ruleset on `main`.** Settings → Rules → Rulesets → New branch ruleset:
    - Target: the default branch (`main`), enforcement **Active**.

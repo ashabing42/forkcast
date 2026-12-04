@@ -2,10 +2,11 @@
 // list and shopping mode. Every change is saved on the phone straight away.
 // The pantry decides what's left off (PRD 3.4, "Pantry rules"), and ticking cupboard food puts it
 // back in the pantry, so next week's list knows you have it.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { food, foodKey } from './foods'
 import { haveIt, pantryKey, readPantry, restore, runOut, usePantry, wantedFromPantry } from './pantry'
 import type { Plan } from './planner'
+import { CAME_FROM_ACCOUNT } from './saved'
 import {
   buildShoppingList,
   loadListState,
@@ -24,6 +25,15 @@ export function useShoppingList(plan: Plan) {
   const [planLines] = useState(() => buildShoppingList(plan, planRecipe))
   const [state, setState] = useState(() => loadListState(plan))
   const pantry = usePantry()
+
+  // A newer list came down from your account (ticked on another phone): show that one.
+  useEffect(() => {
+    const reload = (e: Event) => {
+      if ((e as CustomEvent).detail === 'list') setState(loadListState(plan))
+    }
+    window.addEventListener(CAME_FROM_ACCOUNT, reload)
+    return () => window.removeEventListener(CAME_FROM_ACCOUNT, reload)
+  }, [plan])
 
   const update = (change: (s: ListState) => ListState) => {
     setState((s) => {
