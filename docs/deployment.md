@@ -31,7 +31,12 @@ The check name **"Comprobar el PR"** must stay exactly as it is, because the rul
 
 Cloudflare keeps secrets between publishes, and previews use the same ones. If the key is missing, the app still works and the Recipes tab shows a "Recipes are nearly here" note.
 
-When Supabase arrives:
+| `SUPABASE_URL` | Public **variable** | GitHub: Settings → Secrets and variables → Actions → **Variables** | Supabase's project address, for Google sign-in and saving plans. Put into the app by the build step in `desplegar.yml`. |
+| `SUPABASE_PUBLISHABLE_KEY` | Public **variable** | Same place | Supabase's publishable key (starts `sb_publishable_`). Public by design: what each person can see is controlled by the database rules in `supabase/migrations/`. |
+
+If the two Supabase variables are missing, the app still works but doesn't offer sign-in, and plans stay on the phone.
+
+For Supabase in general:
 - Its **public** values (project URL and publishable key) are safe in the browser. They'll be passed to the build step in `desplegar.yml` from GitHub repository variables, not written into a file.
 - Anything **secret** goes in GitHub secrets or Cloudflare secrets, never in a file in the repo. `.env` files are ignored by git on purpose.
 
@@ -48,7 +53,14 @@ These can't be done from code.
    - Make a free account at spoonacular.com/food-api, then open your Profile / Console and copy the API key.
    - In Cloudflare: Workers & Pages → **forkcast** → Settings → **Variables and Secrets** → Add. Type: **Secret**. Name: `SPOONACULAR_API_KEY`. Value: paste the key. Save (choose "Deploy" if it asks).
    - Never paste the key into a file, a chat or a pull request.
-4. **Create the ruleset on `main`.** Settings → Rules → Rulesets → New branch ruleset:
+4. **Set up Supabase and Google sign-in** (once):
+   - Create a project at supabase.com (a European region). Keep the database password in your password manager.
+   - Supabase → Authentication → Sign In / Providers → **Google**: switch it on and copy its Callback URL.
+   - Google Cloud console → a project called Forkcast → **Google Auth Platform**: app name Forkcast, audience External. Then **Clients → Create client**, type Web application, with the Supabase Callback URL as an Authorised redirect URI. Paste the Client ID and Client secret into Supabase's Google page.
+   - Supabase → Authentication → **URL Configuration**: Site URL `https://forkcast.ashabing.workers.dev`; Redirect URLs `https://forkcast.ashabing.workers.dev/**` and `https://*-forkcast.ashabing.workers.dev/**` (previews).
+   - Supabase → **SQL Editor** → New query: paste `supabase/migrations/0001_plans.sql` and press Run. This makes the table for plans, with rules so each person only sees their own.
+   - GitHub → Settings → Secrets and variables → Actions → **Variables**: add `SUPABASE_URL` (Supabase → Project Settings → Data API → Project URL) and `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys).
+5. **Create the ruleset on `main`.** Settings → Rules → Rulesets → New branch ruleset:
    - Target: the default branch (`main`), enforcement **Active**.
    - Turn on **Require a pull request before merging**, and under allowed merge methods keep only **Merge commit**.
    - Turn on **Require status checks to pass** and add **Comprobar el PR**. (GitHub can only suggest this name after the check has run at least once.)

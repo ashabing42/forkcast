@@ -215,15 +215,20 @@ export function swapMeal(plan: Plan, day: DayKey, meal: MealType): Plan {
   }
 }
 
-export function savePlan(plan: Plan) {
+/** Announced whenever the plan changes, so a signed-in account can keep a copy. */
+export const PLAN_SAVED = 'forkcast:plan-saved'
+
+export function savePlan(plan: Plan, { quiet = false }: { quiet?: boolean } = {}) {
   try {
     storage()?.setItem(PLAN_KEY, JSON.stringify(plan))
   } catch {
     // Not saved, but the plan still shows on screen.
   }
+  if (!quiet) window.dispatchEvent(new Event(PLAN_SAVED))
 }
 
-function readSavedPlan(): Plan | null {
+/** The plan made on this phone, or null if there isn't one. */
+export function readSavedPlan(): Plan | null {
   try {
     const raw = storage()?.getItem(PLAN_KEY)
     if (!raw) return null

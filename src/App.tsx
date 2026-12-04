@@ -1,6 +1,8 @@
 import './App.css'
 import { GinghamStrip } from './components/Gingham'
+import { SignInScreen } from './components/SignIn'
 import { TabBar } from './components/TabBar'
+import { useAccount } from './data/account'
 import { loadPlan } from './data/planner'
 import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
@@ -9,6 +11,7 @@ import { ComingSoon } from './screens/ComingSoon'
 import { NewPlan } from './screens/NewPlan'
 import { Plan } from './screens/Plan'
 import { Recipes } from './screens/Recipes'
+import { Settings } from './screens/Settings'
 import { Tonight } from './screens/Tonight'
 
 type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes'
@@ -23,15 +26,28 @@ const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boo
   skip: { title: 'Skip tonight', withTabBar: false },
 }
 
+// Signed out, you can make a plan (and see Tonight). Everything else asks you to sign in first.
+const needsSignIn: Route[] = ['recipes', 'list', 'pantry', 'settings']
+
 function App() {
   const route = useRoute()
+  const account = useAccount()
   const page = built.includes(route) ? null : comingSoon[route as Exclude<Route, Built>]
   const showTabBar = page ? page.withTabBar : route !== 'new-plan'
+  const locked = account.available && !account.user && needsSignIn.includes(route)
 
   return (
     <>
       <GinghamStrip />
-      {page ? (
+      {locked ? (
+        account.ready ? (
+          <SignInScreen tab={route} withTabBar={showTabBar} />
+        ) : (
+          <main className={`screen ${showTabBar ? 'has-tab-bar' : ''}`.trim()} />
+        )
+      ) : route === 'settings' && account.user ? (
+        <Settings user={account.user} />
+      ) : page ? (
         <ComingSoon key={route} {...page} />
       ) : route === 'plan' ? (
         <Plan plan={loadPlan()} />

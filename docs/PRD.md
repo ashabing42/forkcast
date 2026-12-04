@@ -45,8 +45,10 @@ No other technical choices are made in this document.
 
 **What it does:** gets a new user from zero to their first plan, and records what they can eat and what they can cook with, so plans only include recipes they can actually make.
 
+**When people sign in (decided December 2026):** signed out, people can see Tonight and build a week plan, and nothing else. The last step of making a plan asks them to **Sign in to save your plan** with Google; the plan they just made carries over into their account. Recipes, the shopping list, Pantry and Settings show a friendly "Sign in to see…" card until they do.
+
 **Flow:**
-1. User opens Forkcast and taps **Continue with Google**.
+1. User opens Forkcast, makes a first plan without signing in, and at the end taps **Sign in to save your plan** (Google). The onboarding questions below come after signing in.
 2. **Dietary needs:** pick any that apply, e.g. vegetarian, vegan, high-protein, gluten-free, dairy-free, plus allergies or ingredients to avoid. Can skip.
 3. **Kitchen equipment:** pick what's in the kitchen, e.g. oven, hob, microwave, air fryer, slow cooker, Thermomix. Can skip (assume oven and hob).
 4. **Default number of people** (e.g. 1 or 2).
@@ -339,6 +341,7 @@ Needed by link import, the shopping list and cook mode.
 | Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: about 5 starter recipes written by us, link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
 | Shopping without signal | The shopping list must work offline in the shop |
 | Calendar reminders going stale after a skip | Acceptable for phase 1 |
+| Sign-in | No sign-in to look around Tonight or make a plan. Sign in with Google to save the plan (asked at the end of making one) and to use Recipes, List, Pantry and Settings. |
 | Plan lock | The plan is locked once shopping starts (meals can move or be skipped, not swapped) |
 | What "balanced" means | General macros (protein, carbs, fat) in the right rough combination, not exact targets |
 
@@ -352,4 +355,4 @@ Needed by link import, the shopping list and cook mode.
 6. **Earlier work:** where does the old unit conversion code live, and can it be reused as is?
 7. **Cookidoo:** is it worth investigating early, given Aisling uses it a lot?
 8. ~~**Growth:**~~ Decided: Spoonacular's free limit won't stretch to many users, so search is Premium and everything else works without it.
-9. **Sign-in:** proposed but not yet agreed: no sign-in wall. People can browse and plan freely, and Forkcast asks them to sign in with Google only when they save a recipe or plan, or download the calendar link.
+9. ~~**Sign-in:**~~ Decided (December 2026): see 3.1, "When people sign in".
