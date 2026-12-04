@@ -112,6 +112,14 @@ export const MinusIcon = (p: IconProps) => (
   </Icon>
 )
 
+/** Marks one of our sample recipes: a little label. */
+export const SampleIcon = (p: IconProps) => (
+  <Icon size={14} strokeWidth={2} {...p}>
+    <path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9z" />
+    <circle cx="8" cy="8" r="1.5" />
+  </Icon>
+)
+
 export const SearchIcon = (p: IconProps) => (
   <Icon size={18} strokeWidth={2} {...p}>
     <circle cx="11" cy="11" r="7" />
