@@ -178,6 +178,8 @@ For each ingredient the plan needs:
 - The user can add their own extra items (e.g. "milk") that aren't tied to a recipe.
 - **Works without signal (decided):** the shopping list must keep working offline in the supermarket. Ticks and "I have this at home" taps are saved on the phone and synced when the connection returns.
 
+**Until Pantry is built (decided, December 2026):** the list asks about cupboard food (rice, pasta and dry food; oils and sauces; herbs, spices and stock) and anything "to taste" under "Check if you have these at home", with **Have it**, **Add to list** and **Have all of these**. Fresh food goes straight on the list. The answers are kept for that plan's list only, on the phone, and "Have it" moves the item to "You have these at home" on the list (with **Add to list** to undo). Ticked items move to **In the trolley** at the bottom of the list. When Pantry arrives, its answers replace these questions, following the Pantry rules above. The number of people isn't asked yet, so the list assumes 2.
+
 ---
 
 ### 3.5 This week's shop and Pantry

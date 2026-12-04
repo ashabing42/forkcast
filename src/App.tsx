@@ -8,18 +8,18 @@ import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
 import { useRoute } from './navigation/useRoute'
 import { ComingSoon } from './screens/ComingSoon'
+import { List } from './screens/List'
 import { NewPlan } from './screens/NewPlan'
 import { Plan } from './screens/Plan'
 import { Recipes } from './screens/Recipes'
 import { Settings } from './screens/Settings'
 import { Tonight } from './screens/Tonight'
 
-type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes'
-const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes']
+type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes' | 'list'
+const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes', 'list']
 
 // Screens that aren't built yet. Tabs keep the tab bar; the others are full-screen tasks.
 const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boolean }> = {
-  list: { title: 'Shopping list', withTabBar: true },
   pantry: { title: 'Pantry', withTabBar: true },
   settings: { title: 'Settings', withTabBar: false },
   cook: { title: "Let's cook", withTabBar: false },
@@ -55,6 +55,8 @@ function App() {
         <NewPlan />
       ) : route === 'recipes' ? (
         <Recipes />
+      ) : route === 'list' ? (
+        <List plan={loadPlan()} />
       ) : (
         <Tonight plan={loadTonight()} />
       )}

@@ -1,0 +1,89 @@
+/* One item on the shopping list. Rows sit inside a card, divided by card-line. */
+.shopping-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--card-line);
+  list-style: none;
+}
+.shopping-row:first-child {
+  border-top: 0;
+}
+
+.shopping-row__tick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  cursor: pointer;
+}
+/* The real checkbox stays for screen readers and keyboards; the box beside it is what you see. */
+.shopping-row__tick input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.shopping-row__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--box-line);
+  border-radius: var(--radius-box);
+  background: var(--surface);
+  color: var(--on-coral);
+}
+.shopping-row--ticked .shopping-row__box {
+  border-color: var(--coral);
+  background: var(--coral);
+}
+.shopping-row__tick input:focus-visible + .shopping-row__box {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.shopping-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.shopping-row__name {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.shopping-row--ticked .shopping-row__name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.shopping-row__detail {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.shopping-row__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+/* Rows without a box (the "Check if you have these" questions): buttons sit under the name, so the name has room. */
+.shopping-row > .shopping-row__text {
+  flex-basis: 100%;
+}
+.shopping-row > .shopping-row__text + .shopping-row__actions {
+  padding-bottom: var(--space-1);
+}
