@@ -73,6 +73,13 @@
   color: var(--muted);
 }
 
+.shopping-row__note {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--coral-text);
+}
+
 .shopping-row__actions {
   display: flex;
   align-items: center;
@@ -84,7 +91,14 @@
 .shopping-row > .shopping-row__text {
   flex-basis: 100%;
 }
-.shopping-row > .shopping-row__text + .shopping-row__actions {
+.shopping-row > .shopping-row__text + .shopping-row__note {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--coral-text);
+}
+
+.shopping-row__actions {
   padding-bottom: var(--space-1);
 }
 

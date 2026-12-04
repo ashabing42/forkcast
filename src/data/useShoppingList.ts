@@ -1,11 +1,15 @@
 // The shopping list and everything you've done to it (ticks, answers, extras), shared by the
 // list and shopping mode. Every change is saved on the phone straight away.
+// The pantry decides what's left off (PRD 3.4, "Pantry rules"), and ticking cupboard food puts it
+// back in the pantry, so next week's list knows you have it.
 import { useState } from 'react'
-import { food } from './foods'
+import { food, foodKey } from './foods'
+import { haveIt, pantryKey, readPantry, restore, runOut, usePantry, wantedFromPantry } from './pantry'
 import type { Plan } from './planner'
 import {
   buildShoppingList,
   loadListState,
+  pantryLine,
   planRecipe,
   saveListState,
   whereItGoes,
@@ -16,8 +20,9 @@ import {
 } from './shoppingList'
 
 export function useShoppingList(plan: Plan) {
-  const [lines] = useState(() => buildShoppingList(plan, planRecipe))
+  const [planLines] = useState(() => buildShoppingList(plan, planRecipe))
   const [state, setState] = useState(() => loadListState(plan))
+  const pantry = usePantry()
 
   const update = (change: (s: ListState) => ListState) => {
     setState((s) => {
@@ -27,17 +32,57 @@ export function useShoppingList(plan: Plan) {
     })
   }
 
-  const place = (line: ListLine) => whereItGoes(line, state.answers[line.key])
   const isTicked = (key: string) => state.ticked.includes(key)
+
+  // Keep stocked things that have run out, and Run out things you asked to buy anyway, go on the
+  // list too, unless the plan already needs them. Once ticked they stay, even though the pantry
+  // now says you have them.
+  const inPlan = new Set(planLines.map((l) => l.food))
+  const wanted = wantedFromPantry(pantry).map(pantryLine)
+  const keptTicked = Object.entries(state.restocked)
+    .filter(([key]) => key.startsWith('pantry|') && isTicked(key))
+    .map(([key, { name }]) => pantryLine({ key: key.slice(7), name, status: 'out', keepStocked: false, onList: true }))
+  const fromPantry = [...new Map([...keptTicked, ...wanted].map((l) => [l.key, l])).values()].filter((l) => !inPlan.has(l.food))
+  const lines = [...planLines, ...fromPantry]
+
+  const place = (line: ListLine) => whereItGoes(line, state.answers[line.key], pantry[pantryKey(line.food)], isTicked(line.key))
+
+  /** Ticking cupboard food (or anything the pantry knows) puts it back in the pantry. Unticking undoes that. */
+  const toggle = (key: string) => {
+    const line = lines.find((l) => l.key === key)
+    const extra = state.extras.find((x) => x.key === key)
+    const name = line?.food ?? (extra ? foodKey(extra.name) : null)
+    const ticking = !state.ticked.includes(key)
+    const known = name ? readPantry()[pantryKey(name)] : undefined
+    const restocks = !!name && (known !== undefined || (line?.cupboard ?? false))
+
+    update((s) => {
+      const ticked = ticking ? [...s.ticked, key] : s.ticked.filter((k) => k !== key)
+      const restocked = { ...s.restocked }
+      if (ticking && restocks && name) restocked[key] = { name: line?.name ?? extra?.name ?? name, before: known ?? null }
+      if (!ticking) delete restocked[key]
+      return { ...s, ticked, restocked }
+    })
+
+    if (ticking && restocks && name) haveIt(known?.name ?? name)
+    if (!ticking && name && state.restocked[key]) restore(pantryKey(name), state.restocked[key].before)
+  }
 
   return {
     state,
     toAsk: lines.filter((l) => place(l) === 'ask'),
+    toCheck: lines.filter((l) => place(l) === 'enough'),
     toBuy: lines.filter((l) => place(l) === 'buy'),
-    atHome: lines.filter((l) => place(l) === 'have'),
+    fromPantryShelf: lines.filter((l) => place(l) === 'have'),
+    /** "You marked this as run out", for lines on the list because the pantry says so. */
+    pantryNote: (line: ListLine) =>
+      !isTicked(line.key) && line.recipes.length && pantry[pantryKey(line.food)]?.status === 'out' ? 'You marked this as run out' : undefined,
     isTicked,
-    toggle: (key: string) =>
-      update((s) => ({ ...s, ticked: s.ticked.includes(key) ? s.ticked.filter((k) => k !== key) : [...s.ticked, key] })),
+    toggle,
+    /** "Have it": it goes in the pantry, and off the list. */
+    haveIt: (items: ListLine[]) => haveIt(...items.map((l) => l.food)),
+    /** "I'm actually out": the pantry was wrong. Marks it Run out, which puts it on the list. */
+    actuallyOut: (line: ListLine) => runOut(line.food),
     answer: (keys: string[], a: Answer) =>
       update((s) => ({ ...s, answers: { ...s.answers, ...Object.fromEntries(keys.map((k) => [k, a])) } })),
     addExtra: (name: string) => update((s) => ({ ...s, extras: [...s.extras, { key: `extra|${Date.now()}`, name }] })),

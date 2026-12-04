@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import { haveIt, readPantry, runOut, setKeepStocked } from '../data/pantry'
 import type { Plan } from '../data/planner'
 import { List } from './List'
 
@@ -36,8 +37,12 @@ describe('List', () => {
     expect(screen.getByRole('region', { name: 'Rice, pasta and dry food' })).toHaveTextContent('Basmati rice')
 
     fireEvent.click(screen.getByRole('button', { name: 'Have Red lentils' }))
-    const home = screen.getByRole('region', { name: 'You have these at home' })
-    expect(within(home).getByRole('link', { name: 'Red lentils' })).toHaveAttribute('href', '/pantry')
+    // Red lentils go in the pantry. The plan uses 150 g, so the list asks if there's enough.
+    expect(readPantry()['red lentils']).toMatchObject({ status: 'have' })
+    const enough = screen.getByRole('region', { name: 'Check you have enough' })
+    expect(enough).toHaveTextContent('Red lentils')
+    fireEvent.click(within(enough).getByRole('button', { name: 'Enough Red lentils' }))
+    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('Red lentils')
   })
 
   it('says yes to a whole group at once', () => {
@@ -45,7 +50,58 @@ describe('List', () => {
     const spices = screen.getByRole('group', { name: 'Herbs and spices' })
     fireEvent.click(within(spices).getByRole('button', { name: 'Have all of these' }))
     expect(screen.queryByRole('group', { name: 'Herbs and spices' })).not.toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'You have these at home' })).toHaveTextContent('Ground cumin')
+    // A teaspoon of cumin: if it's in the pantry, there's enough. No need to ask.
+    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('Ground cumin')
+  })
+
+  it('follows the pantry: run out goes on the list, have it stays off', () => {
+    haveIt('ground cumin')
+    runOut('basmati rice')
+    render(<List plan={plan} />)
+    expect(screen.queryByRole('group', { name: 'Herbs and spices' })).not.toHaveTextContent('Ground cumin')
+    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('Ground cumin')
+    const rice = screen.getByRole('region', { name: 'Rice, pasta and dry food' })
+    expect(rice).toHaveTextContent('Basmati rice')
+    expect(rice).toHaveTextContent('You marked this as run out')
+  })
+
+  it("moves something onto the list with I'm actually out", () => {
+    haveIt('ground cumin')
+    render(<List plan={plan} />)
+    fireEvent.click(screen.getByRole('button', { name: "I'm actually out of Ground cumin" }))
+    expect(screen.getByRole('region', { name: 'Herbs, spices and stock' })).toHaveTextContent('Ground cumin')
+    expect(readPantry()['ground cumin'].status).toBe('out')
+  })
+
+  it('puts cupboard food back in the pantry when you tick it', () => {
+    runOut('basmati rice')
+    render(<List plan={plan} />)
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Basmati rice/ }))
+    expect(readPantry()['basmati rice'].status).toBe('have')
+    // Ticked things stay where they are.
+    expect(screen.getByRole('region', { name: 'Rice, pasta and dry food' })).toHaveTextContent('Basmati rice')
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Basmati rice/ }))
+    expect(readPantry()['basmati rice'].status).toBe('out')
+  })
+
+  it('adds Keep stocked things that have run out, even when no recipe needs them', () => {
+    haveIt('milk')
+    setKeepStocked('milk', true)
+    runOut('milk')
+    render(<List plan={plan} />)
+    const dairy = screen.getByRole('region', { name: 'Dairy, eggs and chilled' })
+    expect(dairy).toHaveTextContent('Milk')
+    expect(dairy).toHaveTextContent('Keep stocked · run out')
+    fireEvent.click(within(dairy).getByRole('checkbox', { name: /^Milk/ }))
+    expect(readPantry().milk.status).toBe('have')
+    expect(within(dairy).getByRole('checkbox', { name: /^Milk/ })).toBeChecked()
+  })
+
+  it('leaves run out things off unless a plan needs them', () => {
+    haveIt('peanut butter')
+    runOut('peanut butter')
+    render(<List plan={plan} />)
+    expect(screen.queryByText('Peanut butter')).not.toBeInTheDocument()
   })
 
   it('ticks things off where they are, and remembers them', () => {

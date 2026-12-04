@@ -30,7 +30,8 @@ export function Shop({ plan }: { plan: Plan | null }) {
 }
 
 function Shopping({ plan }: { plan: Plan }) {
-  const { state, toAsk, toBuy, isTicked, toggle } = useShoppingList(plan)
+  const { state, toAsk, toCheck, toBuy, isTicked, toggle } = useShoppingList(plan)
+  const unchecked = toAsk.length + toCheck.length
 
   // Your extras go in the part of the shop they belong to: "milk" with the dairy.
   const sections: Section[] = shopSections
@@ -163,9 +164,9 @@ function Shopping({ plan }: { plan: Plan }) {
         </button>
       </div>
 
-      {toAsk.length > 0 && (
+      {unchecked > 0 && (
         <p className="small shop__unchecked">
-          {toAsk.length} cupboard {toAsk.length === 1 ? 'thing' : 'things'} not checked yet, so not on here.{' '}
+          {unchecked} cupboard {unchecked === 1 ? 'thing' : 'things'} not checked yet, so not on here.{' '}
           <Link to="list">Check them</Link>
         </p>
       )}
