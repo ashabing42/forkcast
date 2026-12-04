@@ -170,7 +170,15 @@ function recipesFor(meal: MealType, mix: RecipeMix) {
 
 export type PlannedMeal = { meal: MealType; recipeId: string; swapped?: boolean }
 export type PlanDay = { day: DayKey; off: boolean; meals: PlannedMeal[] }
-export type Plan = { start: DayKey; length: number; mix: RecipeMix; mealTypes: MealType[]; days: PlanDay[] }
+export type Plan = {
+  start: DayKey
+  length: number
+  mix: RecipeMix
+  mealTypes: MealType[]
+  days: PlanDay[]
+  /** How many people to cook for. Not asked yet, so the shopping list assumes 2. */
+  people?: number
+}
 
 export function recipeById(id: string): Recipe | undefined {
   return sampleRecipes.find((r) => r.id === id)

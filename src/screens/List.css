@@ -1,0 +1,119 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: var(--space-6);
+}
+
+.list__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.list__range {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.list__summary {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.list__check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.list__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.list__card {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.list__rows {
+  margin: 0;
+  padding: 0;
+}
+.list__card-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--card-line);
+}
+
+.list__remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--deep-coral);
+  cursor: pointer;
+}
+
+.list__add {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--card-line);
+}
+.list__add:first-child {
+  border-top: 0;
+}
+.list__add input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--field-line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+.list__add .button {
+  min-height: var(--touch-min);
+}
+
+/* "You have these at home": small, at the bottom. Each one opens Pantry. */
+.list__home {
+  gap: var(--space-1);
+}
+.list__home-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list__home-items a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: 14px;
+}
+
+/* Go shopping stays in reach above the tab bar, however far down the list you are. */
+.list__go {
+  position: sticky;
+  bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  z-index: 5;
+  margin-top: var(--space-2);
+  padding: var(--space-2) 0;
+  background: var(--surface);
+}

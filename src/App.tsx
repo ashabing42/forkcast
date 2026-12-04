@@ -8,18 +8,19 @@ import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
 import { useRoute } from './navigation/useRoute'
 import { ComingSoon } from './screens/ComingSoon'
+import { List } from './screens/List'
 import { NewPlan } from './screens/NewPlan'
 import { Plan } from './screens/Plan'
 import { Recipes } from './screens/Recipes'
 import { Settings } from './screens/Settings'
+import { Shop } from './screens/Shop'
 import { Tonight } from './screens/Tonight'
 
-type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes'
-const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes']
+type Built = 'tonight' | 'plan' | 'new-plan' | 'recipes' | 'list' | 'shop'
+const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes', 'list', 'shop']
 
 // Screens that aren't built yet. Tabs keep the tab bar; the others are full-screen tasks.
 const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boolean }> = {
-  list: { title: 'Shopping list', withTabBar: true },
   pantry: { title: 'Pantry', withTabBar: true },
   settings: { title: 'Settings', withTabBar: false },
   cook: { title: "Let's cook", withTabBar: false },
@@ -27,13 +28,14 @@ const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boo
 }
 
 // Signed out, you can make a plan (and see Tonight). Everything else asks you to sign in first.
-const needsSignIn: Route[] = ['recipes', 'list', 'pantry', 'settings']
+const needsSignIn: Route[] = ['recipes', 'list', 'shop', 'pantry', 'settings']
 
 function App() {
   const route = useRoute()
   const account = useAccount()
   const page = built.includes(route) ? null : comingSoon[route as Exclude<Route, Built>]
-  const showTabBar = page ? page.withTabBar : route !== 'new-plan'
+  // Making a plan and shopping mode hide the tab bar, so the whole screen is for the task.
+  const showTabBar = page ? page.withTabBar : route !== 'new-plan' && route !== 'shop'
   const locked = account.available && !account.user && needsSignIn.includes(route)
 
   return (
@@ -55,6 +57,10 @@ function App() {
         <NewPlan />
       ) : route === 'recipes' ? (
         <Recipes />
+      ) : route === 'list' ? (
+        <List plan={loadPlan()} />
+      ) : route === 'shop' ? (
+        <Shop plan={loadPlan()} />
       ) : (
         <Tonight plan={loadTonight()} />
       )}
