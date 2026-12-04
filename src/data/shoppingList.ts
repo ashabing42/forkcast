@@ -317,9 +317,9 @@ export type ListState = {
 
 const LIST_KEY = 'forkcast:list'
 
-/** A new plan starts a fresh list. Swapping a meal keeps the ticks you've made. */
+/** A new plan starts a fresh list. Swapping, moving or skipping a meal keeps the ticks you've made. */
 export function listId(plan: Plan) {
-  return `${plan.start}/${plan.length}`
+  return `${plan.start}/${plan.length - (plan.stretchedBy ?? 0)}`
 }
 
 export function emptyListState(plan: Plan): ListState {

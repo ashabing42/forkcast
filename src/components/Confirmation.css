@@ -1,0 +1,11 @@
+/* The coral box and tick are shared with cook mode's "Marked as cooked" (Cook.css). */
+.confirmation--undo {
+  align-items: center;
+}
+.confirmation__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}

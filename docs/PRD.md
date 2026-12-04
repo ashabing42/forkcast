@@ -267,6 +267,15 @@ Skipping is normal and should feel that way.
 - Forkcast needs a rough "use within X days" for fresh ingredients. **[ASSUMPTION: a simple built-in list by food type is good enough; no real expiry dates are tracked.]**
 - Prep reminders move with the meal they belong to.
 
+**How it works (built December 2026, for Aisling to confirm):**
+- **Skip tonight** on Tonight skips straight away, with a confirmation and **Undo**. Tonight then shows "Night off" and says which day the meal moved to.
+- In the plan, each meal's **⋯** button opens a sheet: **Swap for another meal**, **Move to another day**, **Skip this meal**. Once shopping has started (anything ticked on the list), Swap is hidden and the sheet says why.
+- Skipping moves the skipped meal and every later meal of the same kind (dinners, say) on one slot. Days off and meals skipped before are jumped over. If the last one runs off the end, a day is added. Nothing is dropped, so the shopping list doesn't change and keeps its ticks.
+- Moving to a day that already has that meal swaps the two. Meals on past days, or already cooked, can't be changed.
+- **Use within X days:** a short built-in list (fresh meat and fish 3 days, salad leaves and soft herbs 4, mushrooms, broccoli and green beans 5, tomatoes and cucumber 6), counted from the plan's first day. Open question 4 still needs agreeing.
+- Only meals that a skip or move pushed past their food's last good day are moved earlier or nudged. Meals planned late to begin with are left for the planner to get right.
+- The nudge on Tonight: "Your chicken needs using by Saturday. Move the chicken & veg traybake earlier, freeze it, or let it go."
+
 ---
 
 ### 3.9 Prep reminders

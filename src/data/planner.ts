@@ -168,11 +168,26 @@ function recipesFor(meal: MealType, mix: RecipeMix) {
 
 // --- The plan --------------------------------------------------------------------
 
-export type PlannedMeal = { meal: MealType; recipeId: string; swapped?: boolean }
-export type PlanDay = { day: DayKey; off: boolean; meals: PlannedMeal[] }
+export type PlannedMeal = {
+  meal: MealType
+  recipeId: string
+  swapped?: boolean
+  /** The day it was first planned for, once skipping or moving has shifted it. */
+  plannedFor?: DayKey
+}
+export type PlanDay = {
+  day: DayKey
+  off: boolean
+  meals: PlannedMeal[]
+  /** Meals skipped on this day, and which recipe it was. The recipes moved on to later days (PRD 3.8). */
+  skipped?: { meal: MealType; recipeId: string }[]
+}
 export type Plan = {
   start: DayKey
+  /** How many days the plan covers now, including any added by skipping. */
   length: number
+  /** Days added on the end because meals were skipped. */
+  stretchedBy?: number
   mix: RecipeMix
   mealTypes: MealType[]
   days: PlanDay[]
@@ -248,10 +263,11 @@ export function readSavedPlan(): Plan | null {
 }
 
 /**
- * The plan to show on the Plan screen. Add ?sample=empty to the web address to see it with no plan.
- * Otherwise it's the plan you last made on this phone, or a sample week starting tomorrow.
+ * The plan to show. Add ?sample=empty to the web address to see the app with no plan.
+ * Otherwise it's the plan you last made on this phone, or a sample week that started today
+ * (so Tonight has a dinner on it, with a day off the day after tomorrow).
  */
 export function loadPlan(today: Date = new Date(), search: string = window.location.search): Plan | null {
   if (new URLSearchParams(search).get('sample') === 'empty') return null
-  return readSavedPlan() ?? buildPlan(addDays(today, 1), defaultChoices, [dayKey(addDays(today, 3))])
+  return readSavedPlan() ?? buildPlan(today, defaultChoices, [dayKey(addDays(today, 2))])
 }

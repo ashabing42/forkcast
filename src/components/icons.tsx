@@ -164,3 +164,10 @@ export const ForwardIcon = (p: IconProps) => (
     <path d="M9 5l7 7-7 7" />
   </Icon>
 )
+
+/** Three dots: more things you can do with a meal (swap, move, skip). */
+export const MoreIcon = (p: IconProps) => (
+  <Icon size={22} strokeWidth={2.6} {...p}>
+    <path d="M5 12h.01M12 12h.01M19 12h.01" />
+  </Icon>
+)

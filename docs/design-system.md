@@ -224,11 +224,12 @@ Stands in for a dish photo until there is one. Plain grey (`--photo`) with a lin
 
 ### MealRow
 
-One meal in Your plan: thumbnail, meal and time, dish name (handwritten), an optional note, and a swap button.
+One meal in Your plan: thumbnail, meal and time, dish name (handwritten), an optional note, and a button to change it.
 
 - Rows sit inside a `card` per day, divided by `--card-line`.
 - Prep notes are deep coral; plain notes are muted.
-- The swap icon is a 44px deep coral icon button.
+- The change button is a 44px deep coral **⋯** icon button. It opens a bottom sheet: Swap for another meal (until shopping starts), Move to another day, Skip this meal.
+- A skipped meal leaves a plain row ("Skipped: the curry moved on") in the day's card.
 
 ### ShoppingRow
 
