@@ -59,7 +59,7 @@ These can't be done from code.
    - Google Cloud console → a project called Forkcast → **Google Auth Platform**: app name Forkcast, audience External. Then **Clients → Create client**, type Web application, with the Supabase Callback URL as an Authorised redirect URI. Paste the Client ID and Client secret into Supabase's Google page.
    - Supabase → Authentication → **URL Configuration**: Site URL `https://forkcast.ashabing.workers.dev`; Redirect URLs `https://forkcast.ashabing.workers.dev/**` and `https://*-forkcast.ashabing.workers.dev/**` (previews).
    - Supabase → **SQL Editor** → New query: paste `supabase/migrations/0001_plans.sql` and press Run. This makes the table for plans, with rules so each person only sees their own.
-   - GitHub → Settings → Secrets and variables → Actions → **Variables**: add `SUPABASE_URL` (Supabase → Project Settings → Data API → Project URL) and `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys).
+   - GitHub → Settings → Secrets and variables → Actions → **Variables**: add `SUPABASE_URL` (Supabase → Project Settings → Data API → Project URL, just the address like `https://abc.supabase.co`; the app also trims anything after it) and `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys).
 5. **Create the ruleset on `main`.** Settings → Rules → Rulesets → New branch ruleset:
    - Target: the default branch (`main`), enforcement **Active**.
    - Turn on **Require a pull request before merging**, and under allowed merge methods keep only **Merge commit**.

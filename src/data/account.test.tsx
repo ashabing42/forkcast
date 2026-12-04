@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../App'
-import { setAccountForTests } from './account'
+import { projectAddress, setAccountForTests } from './account'
 import { buildPlan, defaultChoices, savePlan } from './planner'
 
 const signedOut = { available: true, ready: true, user: null }
@@ -62,5 +62,19 @@ describe('Signing in', () => {
     act(() => setAccountForTests({ available: false, ready: true, user: null }))
     open('/recipes')
     expect(screen.queryByText(/Sign in/)).not.toBeInTheDocument()
+  })
+})
+
+describe('Supabase address', () => {
+  it('keeps only the project address, even if a longer one was pasted in', () => {
+    expect(projectAddress('https://abc.supabase.co')).toBe('https://abc.supabase.co')
+    expect(projectAddress(' https://abc.supabase.co/rest/v1/ ')).toBe('https://abc.supabase.co')
+    expect(projectAddress('https://abc.supabase.co/auth/v1/callback')).toBe('https://abc.supabase.co')
+  })
+
+  it('ignores something that is not an address', () => {
+    expect(projectAddress(undefined)).toBeUndefined()
+    expect(projectAddress('')).toBeUndefined()
+    expect(projectAddress('sb_publishable_example')).toBeUndefined()
   })
 })
