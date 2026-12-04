@@ -2,9 +2,11 @@
 // It only records what's at home. Only a plan decides what to buy (PRD 3.4, "Pantry rules"),
 // except Keep stocked items and anything you tap "Add to list" on (PRD 3.5).
 //
-// Kept on the phone for now, like the shopping list, so it works without signal.
+// Kept on the phone, like the shopping list, so it works without signal. When you're signed in,
+// your account keeps a copy too (saved.ts).
 import { useSyncExternalStore } from 'react'
 import { food, foodKey, type ShopSection } from './foods'
+import { CAME_FROM_ACCOUNT, changedOnPhone, savedThings } from './saved'
 
 export type PantryStatus = 'have' | 'out'
 
@@ -60,7 +62,7 @@ export function likelyUnit(name: string): AmountUnitId {
 
 export type Pantry = Record<string, PantryItem>
 
-const PANTRY_KEY = 'forkcast:pantry'
+const PANTRY_KEY = savedThings.pantry
 
 function capital(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1)
@@ -96,7 +98,17 @@ function set(next: Pantry) {
   } catch {
     // Private browsing or storage switched off: the pantry still works until the page closes.
   }
+  changedOnPhone('pantry')
   listeners.forEach((l) => l())
+}
+
+// A newer pantry came down from your account (another phone changed it): show that one.
+if (typeof window !== 'undefined') {
+  window.addEventListener(CAME_FROM_ACCOUNT, (e) => {
+    if ((e as CustomEvent).detail !== 'pantry') return
+    pantry = null
+    listeners.forEach((l) => l())
+  })
 }
 
 function subscribe(listener: () => void) {
