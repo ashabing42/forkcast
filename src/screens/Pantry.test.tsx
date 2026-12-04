@@ -1,9 +1,40 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { haveIt, readPantry } from '../data/pantry'
+import { afterEach, describe, expect, it } from 'vitest'
+import { cookRecipe, leftToCheck, skipLeftovers } from '../data/cook'
+import { addToPantry, haveIt, readPantry } from '../data/pantry'
 import { Pantry } from './Pantry'
 
+afterEach(() => window.localStorage.clear())
+
 describe('Pantry', () => {
+  it("asks how much is left of things you skipped after cooking", () => {
+    addToPantry('basmati rice', { value: 500, unit: 'g' })
+    haveIt('coconut milk')
+    skipLeftovers(cookRecipe('curry')!)
+    render(<Pantry />)
+    const card = screen.getByRole('region', { name: "Check what's left" })
+    expect(card).toHaveTextContent('After cooking chickpea & spinach curry')
+    // It already took off what the recipe used, as a first guess.
+    expect(card).toHaveTextContent('About 350 g?')
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Coconut milk: finished' }))
+    expect(readPantry()['coconut milk'].status).toBe('out')
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Basmati rice: some left' }))
+    const sheet = screen.getByRole('dialog', { name: 'How much Basmati rice?' })
+    fireEvent.change(within(sheet).getByLabelText('How much is left?'), { target: { value: '200' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Save' }))
+    expect(readPantry()['basmati rice'].amount).toEqual({ value: 200, unit: 'g' })
+
+    // Spinach was never in the pantry: "some left" puts it there.
+    fireEvent.click(screen.getByRole('button', { name: 'Baby spinach: some left' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip, I just have some' }))
+    expect(readPantry()['baby spinach'].status).toBe('have')
+
+    expect(screen.queryByRole('region', { name: "Check what's left" })).not.toBeInTheDocument()
+    expect(leftToCheck()).toEqual([])
+  })
+
   it('starts empty, with a way to fill in lots at once', () => {
     render(<Pantry />)
     expect(screen.getByText('Your pantry fills itself in')).toBeInTheDocument()
