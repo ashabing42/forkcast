@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Button, ButtonLink } from '../components/Button'
-import { BackIcon, TickIcon } from '../components/icons'
+import { BackIcon, ForwardIcon, TickIcon } from '../components/icons'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
 import { shopSections, type ShopSection } from '../data/foods'
@@ -49,17 +49,61 @@ function Shopping({ plan }: { plan: Plan }) {
   const total = sections.reduce((n, s) => n + s.items.length, 0)
   const tickedOff = sections.reduce((n, s) => n + s.items.filter((i) => isTicked(i.key)).length, 0)
 
+  // Stop shopping keeps every tick: the list is saved on the phone as you go.
   const header = (
     <header className="shop__header">
-      <Link to="list" className="shop__back">
+      <Link to="tonight" className="shop__stop">
         <BackIcon />
-        Back to list
+        Stop shopping
       </Link>
       <span className="small muted">
-        {tickedOff} of {total} ticked off
+        {tickedOff} of {total} ticked · saved for later
       </span>
     </header>
   )
+
+  const count = sections.length
+  const go = (n: number) => {
+    if (n < 0 || n >= count) return
+    setAt(n)
+    document.scrollingElement?.scrollTo?.(0, 0)
+  }
+
+  // Keep the current tab in view as you move along.
+  const tabs = useRef<HTMLElement>(null)
+  useEffect(() => {
+    tabs.current?.querySelector('[aria-current]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' })
+  }, [at])
+
+  // On a computer, the left and right arrow keys move between sections too.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return
+      const next = e.key === 'ArrowRight' ? at + 1 : e.key === 'ArrowLeft' ? at - 1 : -1
+      if (next < 0 || next >= count) return
+      setAt(next)
+      document.scrollingElement?.scrollTo?.(0, 0)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [at, count])
+
+  // On a phone, swipe sideways anywhere on the page: left for the next section, right for the one before.
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0]
+    swipe.current = { x: t.clientX, y: t.clientY }
+  }
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = swipe.current
+    swipe.current = null
+    const t = e.changedTouches[0]
+    if (!start || !t) return
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    go(dx < 0 ? at + 1 : at - 1)
+  }
 
   if (!sections.length) {
     return (
@@ -73,16 +117,12 @@ function Shopping({ plan }: { plan: Plan }) {
   const section = sections[Math.min(at, sections.length - 1)]
   const last = at >= sections.length - 1
   const sectionDone = done(section)
-  const go = (n: number) => {
-    setAt(n)
-    document.scrollingElement?.scrollTo?.(0, 0)
-  }
 
   return (
-    <main className="screen shop">
+    <main className="screen shop" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {header}
 
-      <nav className="section-tabs" aria-label="Parts of the shop">
+      <nav className="section-tabs" aria-label="Parts of the shop" ref={tabs}>
         {sections.map((s, n) => {
           const count = s.items.filter((i) => isTicked(i.key)).length
           const finished = done(s)
@@ -97,7 +137,7 @@ function Shopping({ plan }: { plan: Plan }) {
               aria-current={current ? 'step' : undefined}
               onClick={() => go(n)}
             >
-              {finished && <TickIcon size={16} strokeWidth={2.6} />}
+              {finished && <TickIcon size={14} strokeWidth={2.8} />}
               {s.name}
               {!finished && <span className="section-tabs__count">{`${count}/${s.items.length}`}</span>}
             </button>
@@ -105,7 +145,15 @@ function Shopping({ plan }: { plan: Plan }) {
         })}
       </nav>
 
-      <h1 className="page-title">{section.name}</h1>
+      <div className="shop__title">
+        <button type="button" className="shop__arrow" aria-label="Section before" disabled={at === 0} onClick={() => go(at - 1)}>
+          <BackIcon />
+        </button>
+        <h1 className="page-title">{section.name}</h1>
+        <button type="button" className="shop__arrow" aria-label="Next section" disabled={last} onClick={() => go(at + 1)}>
+          <ForwardIcon />
+        </button>
+      </div>
 
       {toAsk.length > 0 && (
         <p className="small shop__unchecked">
@@ -123,7 +171,7 @@ function Shopping({ plan }: { plan: Plan }) {
       {sectionDone && <p className="body muted">All done here.</p>}
 
       <div className="shop__next">
-        <Button variant={sectionDone ? 'primary' : 'secondary'} onClick={() => (last ? navigate('list') : go(at + 1))}>
+        <Button variant={sectionDone ? 'primary' : 'secondary'} onClick={() => (last ? navigate('tonight') : go(at + 1))}>
           {last ? 'Finish shopping' : `Next: ${sections[at + 1].name}`}
         </Button>
       </div>

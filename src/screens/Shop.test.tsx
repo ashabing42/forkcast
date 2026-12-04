@@ -35,6 +35,39 @@ describe('Shop', () => {
     expect(screen.getByRole('button', { name: 'Next: Meat and fish' })).toHaveClass('button--primary')
   })
 
+  it('moves between sections by swiping, with the arrows, or with the arrow keys', () => {
+    render(<Shop plan={plan} />)
+    const page = screen.getByRole('main')
+    fireEvent.touchStart(page, { touches: [{ clientX: 300, clientY: 400 }] })
+    fireEvent.touchEnd(page, { changedTouches: [{ clientX: 100, clientY: 410 }] })
+    expect(screen.getByRole('heading', { level: 1, name: 'Meat and fish' })).toBeInTheDocument()
+
+    fireEvent.touchStart(page, { touches: [{ clientX: 100, clientY: 400 }] })
+    fireEvent.touchEnd(page, { changedTouches: [{ clientX: 300, clientY: 400 }] })
+    expect(screen.getByRole('heading', { level: 1, name: 'Fruit and veg' })).toBeInTheDocument()
+
+    // Scrolling down the page isn't a swipe.
+    fireEvent.touchStart(page, { touches: [{ clientX: 200, clientY: 600 }] })
+    fireEvent.touchEnd(page, { changedTouches: [{ clientX: 120, clientY: 200 }] })
+    expect(screen.getByRole('heading', { level: 1, name: 'Fruit and veg' })).toBeInTheDocument()
+
+    expect(screen.getByRole('button', { name: 'Section before' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Next section' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Meat and fish' })).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Fruit and veg' })).toBeInTheDocument()
+  })
+
+  it('lets you stop shopping and keeps your ticks', () => {
+    const { unmount } = render(<Shop plan={plan} />)
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Lemon/ }))
+    expect(screen.getByRole('link', { name: 'Stop shopping' })).toHaveAttribute('href', '/')
+    expect(screen.getByText(/saved for later/)).toBeInTheDocument()
+    unmount()
+    render(<Shop plan={plan} />)
+    expect(screen.getByRole('checkbox', { name: /^Lemon/ })).toBeChecked()
+  })
+
   it('moves on with Next', () => {
     render(<Shop plan={plan} />)
     fireEvent.click(screen.getByRole('button', { name: 'Next: Meat and fish' }))

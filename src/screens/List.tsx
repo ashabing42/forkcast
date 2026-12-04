@@ -144,7 +144,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
       <div className="list__go">
         <ButtonLink to="shop" variant="primary">
           <TrolleyIcon size={22} />
-          Go shopping
+          {got > 0 ? 'Carry on shopping' : 'Go shopping'}
         </ButtonLink>
       </div>
     </main>

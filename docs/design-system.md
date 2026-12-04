@@ -255,11 +255,13 @@ The five main places: Tonight, Plan, Recipes, List, Pantry. Always at the bottom
 
 ### SectionTabs
 
-The supermarket sections across the top of shopping mode. Swipe sideways (or tap a tab) to move to the next section.
+The supermarket sections across the top of shopping mode. Swipe sideways anywhere on the page to move to the next or previous section; on a computer, use the arrows beside the section title or the arrow keys. Tapping a tab jumps to it.
 
-- Current section: blue, like the selected bottom tab.
-- Not finished: white with a grey border and a count ("1/3").
+- Flat tabs on a line (not pills), 13px, so several fit across a phone. The row scrolls sideways and keeps the current tab in view.
+- Current section: blue text and underline on `--blue-tint`, like the selected bottom tab.
+- Not finished: muted text with a count ("1/3").
 - Finished: coral fill with a tick. When a section is done the Next button turns coral too.
+- The top left says **Stop shopping**, not "Back to list": your ticks are saved as you go, so you can carry on later. The list's button then says **Carry on shopping**.
 
 ### BottomSheet
 
