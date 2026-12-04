@@ -25,7 +25,14 @@ describe('App', () => {
     window.history.replaceState(null, '', '/cook')
     render(<App />)
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to tonight' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('heading', { name: 'Chickpea & spinach curry' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Stop cooking' })).toHaveAttribute('href', '/')
+  })
+
+  it('cooks the recipe in the address', () => {
+    window.history.replaceState(null, '', '/cook/dal')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Spinach dal with rice' })).toBeInTheDocument()
   })
 
   it('shows the empty Tonight screen with ?sample=empty', () => {

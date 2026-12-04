@@ -1,0 +1,159 @@
+/* Cook mode: one calm thing per screen, big words, the main button always in reach at the bottom. */
+.cook {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+  padding-bottom: calc(var(--button-height) + var(--space-6) * 3);
+}
+
+.cook__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cook__stop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  text-decoration: none;
+}
+
+.cook__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.cook__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cook__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cook__card {
+  margin: 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+}
+.cook__card > li {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: var(--space-2) 0;
+}
+.cook__card > li + li {
+  border-top: 1px solid var(--card-line);
+}
+.cook__ingredient {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.cook__ingredient .small {
+  flex: none;
+  text-align: right;
+}
+
+/* Steps: a coral progress bar and the step itself in big, easy-to-read words. */
+.cook__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cook__track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.cook__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--coral);
+  transition: width 200ms ease;
+}
+.cook__step-text {
+  font-size: 24px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+}
+.cook__peek {
+  align-self: flex-start;
+}
+
+/* The main button sits at the bottom of the screen, always in reach. */
+.cook__bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: var(--space-3) max(var(--space-5), calc((100% - var(--phone-width)) / 2 + var(--space-5)))
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.cook__bar--two {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--space-2);
+}
+
+/* What's left? Three equal answers, one under the other. */
+.cook__answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.cook__answers .text-link {
+  align-self: center;
+}
+.cook__where {
+  margin-top: calc(var(--space-2) * -1);
+}
+.cook__skip {
+  align-self: center;
+}
+
+/* Confirmation: coral border on coral tint, with a round tick. */
+.confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--coral);
+  border-radius: var(--radius-lg);
+  background: var(--coral-tint);
+  color: var(--coral-text);
+}
+.confirmation .item {
+  color: var(--ink);
+}
+.confirmation__tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--on-coral);
+}

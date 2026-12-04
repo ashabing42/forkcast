@@ -24,6 +24,8 @@ export function routeFromPath(pathname: string): Route {
   const clean = pathname.replace(/\/+$/, '') || '/'
   // One recipe, like /recipes/716429, belongs to the Recipes tab.
   if (recipeKeyFromPath(clean) !== null) return 'recipes'
+  // Cooking one recipe, like /cook/curry.
+  if (cookKeyFromPath(clean) !== null) return 'cook'
   const match = (Object.keys(paths) as Route[]).find((r) => paths[r] === clean)
   return match ?? 'tonight'
 }
@@ -39,6 +41,21 @@ export function recipeKeyFromPath(pathname: string): string | null {
   return match ? match[1] : null
 }
 
+/** The recipe being cooked, from an address like /cook/curry, or null. */
+export function cookKeyFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/cook\/([a-z0-9-]+)\/?$/)
+  return match ? match[1] : null
+}
+
+/** Cook mode for one recipe, on its own address so leaving and coming back returns to it. */
+export function cookPath(recipeId: string) {
+  return `/cook/${recipeId}`
+}
+
+export function openCook(recipeId: string) {
+  goTo(cookPath(recipeId))
+}
+
 /** Opens one recipe on its own address, so the phone's back button returns to the list. */
 export function openRecipe(key: number | string) {
   goTo(`/recipes/${key}`)
@@ -48,7 +65,8 @@ export function navigate(route: Route) {
   goTo(pathFor(route))
 }
 
-function goTo(path: string) {
+/** Goes to an address inside the app, like /cook/curry, without reloading the page. */
+export function goTo(path: string) {
   // Keep ?sample=... so the sample data choice survives moving between screens.
   window.history.pushState(null, '', path + window.location.search)
   window.dispatchEvent(new Event(CHANGE))

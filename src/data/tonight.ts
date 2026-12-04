@@ -2,6 +2,8 @@
 // Everything here is made up so we can see the screen working.
 
 export type TonightMeal = {
+  /** The recipe in the planner, so Start cooking knows what to cook. */
+  recipeId: string
   name: string
   /** When it's planned, as people say it: "7:30 pm". */
   time: string
@@ -25,6 +27,7 @@ export type TonightPlan = {
 
 export const sampleTonight: TonightPlan = {
   meal: {
+    recipeId: 'curry',
     name: 'Chickpea & spinach curry',
     time: '7:30 pm',
     minutes: 35,

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { freshProgress, saveProgress } from '../data/cook'
 import { sampleTonight } from '../data/tonight'
 import { Tonight } from './Tonight'
 
@@ -17,6 +18,7 @@ describe('Tonight', () => {
   it('has one coral main action and outline buttons for the rest', () => {
     render(<Tonight plan={sampleTonight} today={wednesday} />)
     expect(screen.getByRole('link', { name: 'Start cooking' })).toHaveClass('button--primary')
+    expect(screen.getByRole('link', { name: 'Start cooking' })).toHaveAttribute('href', '/cook/curry')
     expect(screen.getByRole('link', { name: 'Skip tonight' })).toHaveClass('button--secondary')
     expect(screen.getByRole('link', { name: 'See the plan' })).toHaveClass('button--secondary')
     expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
@@ -35,6 +37,13 @@ describe('Tonight', () => {
     expect(screen.getByRole('link', { name: 'Add recipes I already like' })).toHaveClass('button--secondary')
     expect(screen.queryByRole('link', { name: 'Start cooking' })).not.toBeInTheDocument()
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  it('says Carry on cooking when you left cook mode part-way', () => {
+    saveProgress({ ...freshProgress('curry'), stage: 'step', step: 2 })
+    render(<Tonight plan={sampleTonight} today={wednesday} />)
+    expect(screen.getByRole('link', { name: 'Carry on cooking' })).toHaveClass('button--primary')
+    window.localStorage.clear()
   })
 
   it('always has a way to Settings', () => {

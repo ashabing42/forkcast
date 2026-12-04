@@ -48,6 +48,7 @@ Every button is a pill. Coral fill = the main action (one per screen). A 2px dee
 - Sticky notes are nearly square (4px) and tilt slightly.
 - Bottom tab bar on main screens; hidden in shopping mode and cooking mode.
 - Shopping mode: section tabs across the top, big rows, Next button at the bottom. Ticking an item leaves it in place; when every item in a section is ticked, its tab turns coral.
+- Cook mode: **Stop cooking** top left, one step per screen in big 24px DM Sans, a coral progress bar, Back (outline) and Next (coral) fixed at the bottom. The leftovers check asks one ingredient per screen with three outline answers and no coral button, since none of them is the "main" one.
 
 ## Iconography
 

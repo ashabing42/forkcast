@@ -219,9 +219,24 @@ Forkcast tracks food in two places:
 6. Leftovers move to Pantry; finished items are removed. The meal is marked as cooked.
 
 **Requirements:**
-- The screen should stay on while cooking, if the phone allows it. **[Needs checking: browser support varies.]**
+- The screen should stay on while cooking, if the phone allows it. **Checked (December 2026):** every current browser supports keeping the screen on (the Screen Wake Lock API, Safari 16.4 and later). If a phone says no (low battery mode), cooking still works and the screen just sleeps.
 - The user can leave and come back to the same step.
 - The ingredient check can be skipped; Forkcast then assumes everything used was finished.
+
+**Cook mode built (decided, December 2026):**
+- **Where it starts:** **Start cooking** on Tonight, or tapping any meal in the plan. Each recipe has its own address (e.g. `/cook/curry`). The tab bar hides while cooking.
+- **First screen:** the dish name, time, "For 2 people", the ingredients with amounts scaled to the plan's number of people (counted things in halves, weighed things to the nearest 5 g or ml), and a "Get out" list of equipment. If shopping has started and an ingredient for this meal is still unticked on the list, a warning says "Not bought yet". One coral button: **Start step 1**.
+- **Steps:** one per screen, big text, a coral progress bar ("Step 3 of 6"), **Back** and **Next** at the bottom (swipe, or arrow keys on a computer). **See ingredients** opens the list over the step, for exact amounts. The last step's button is **Cooked it**.
+- **Leave and come back:** **Stop cooking** keeps your place. Tonight's button then says **Carry on cooking**, and the first screen says **Carry on from step N**.
+- **Cooked it** marks the meal as cooked today (a "Cooked" tag on Tonight and on the plan), then asks about leftovers.
+- **Which ingredients it asks about:** weighed or measured food (rice, coconut milk, spinach, bread slices), where a bag or carton probably has some left. It doesn't ask about spoonfuls (a jar of curry paste is assumed still there, as in the Pantry rules), tins, or counted things like onions (you bought what the recipe needs).
+- **One question per screen:** "Coconut milk. You used 200 ml. Finished, or how much is left?" with **Finished**, **About half left** and **Enter amount**, plus **Back** to change the last answer.
+  - **Finished:** if it's in Pantry, it's marked Ran out (Keep stocked items go on the list; others only when a plan needs them). If Pantry never knew about it, nothing changes.
+  - **About half left:** half of what Pantry thought you had or, if it didn't know, about as much as you used. Rough on purpose.
+  - **Enter amount:** the same "how much" field as Pantry. Leftovers, fresh ones too (spinach), go into Pantry with that amount.
+- **Skip these questions:** "everything used was finished" is read as "what you used is gone": where Pantry knows roughly how much you had, it takes off what the recipe used (Ran out if that's all of it); otherwise Pantry stays as it is. This avoids marking a whole bag of rice as Ran out because you skipped. **[Decision for Aisling to confirm.]**
+- **Last screen:** "Enjoy your …", a confirmation, what's left of each thing, and **Back to tonight**.
+- Sample recipes in the planner now have made-up steps and equipment, like their made-up ingredients, until real recipes arrive.
 
 ---
 

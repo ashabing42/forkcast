@@ -1,4 +1,5 @@
 .meal-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -49,6 +50,8 @@
   color: var(--deep-coral);
 }
 .meal-row__swap {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,4 +63,16 @@
   background: transparent;
   color: var(--deep-coral);
   cursor: pointer;
+}
+
+/* Tap the dish to see its recipe and cook it. Looks like the name, not a button. */
+.meal-row__open {
+  color: inherit;
+  text-decoration: none;
+}
+.meal-row__open::after {
+  /* The whole row is the tap target, except the swap button, which sits above it. */
+  content: '';
+  position: absolute;
+  inset: 0;
 }
