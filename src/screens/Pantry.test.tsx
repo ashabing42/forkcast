@@ -24,12 +24,13 @@ describe('Pantry', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'When a plan needs it' }))
     expect(screen.getByRole('status')).toHaveTextContent('Basmati rice: ran out')
     expect(screen.getByRole('status')).toHaveTextContent('when a plan needs it')
-    const out = screen.getByRole('region', { name: 'Ran out' })
-    expect(out).toHaveTextContent('Basmati rice')
+    // It leaves the pantry. No "Ran out" section: if it ran out, it's just not there.
+    expect(screen.queryByRole('region', { name: 'Ran out' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More about Basmati rice' })).not.toBeInTheDocument()
     expect(readPantry()['basmati rice'].status).toBe('out')
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(screen.queryByRole('region', { name: 'Ran out' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Rice, pasta and dry food' })).toHaveTextContent('Basmati rice')
     expect(readPantry()['basmati rice'].status).toBe('have')
   })
 
@@ -39,20 +40,7 @@ describe('Pantry', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salt ran out' }))
     fireEvent.click(screen.getByRole('button', { name: 'Add to list now' }))
     expect(readPantry().salt).toMatchObject({ status: 'out', onList: true })
-    expect(screen.getByRole('status')).toHaveTextContent("It's on your shopping list now.")
-  })
-
-  it('can add a run out item to the list anyway, or say you got more', () => {
-    haveIt('salt')
-    render(<Pantry />)
-    fireEvent.click(screen.getByRole('button', { name: 'Salt ran out' }))
-    fireEvent.click(screen.getByRole('button', { name: 'When a plan needs it' }))
-    const out = screen.getByRole('region', { name: 'Ran out' })
-    fireEvent.click(within(out).getByRole('button', { name: 'Add Salt to list' }))
-    expect(out).toHaveTextContent('On your list')
-    expect(readPantry().salt.onList).toBe(true)
-    fireEvent.click(within(out).getByRole('button', { name: 'Got more Salt' }))
-    expect(readPantry().salt).toMatchObject({ status: 'have', onList: false })
+    expect(screen.getByRole('status')).toHaveTextContent("It's off your pantry and on your shopping list now.")
   })
 
   it('adds by hand, keeps things stocked and removes them', () => {

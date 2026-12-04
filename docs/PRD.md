@@ -195,15 +195,14 @@ Forkcast tracks food in two places:
 | How things leave | Used up when the meal is cooked, or moved to Pantry if some is left | Marked **Run out**, by hand or by answering "Finished" after cooking |
 
 **Requirements:**
-- In Pantry, the user can mark an item **Run out** in one tap. It moves to a **Run out** section at the bottom of Pantry (with Undo). It is **not** added to the shopping list by itself: it comes back on the list only when a plan needs it.
-- Each Run out item has an optional **Add to list**, for buying it anyway.
+- In Pantry, the user can mark an item **Ran out**. It leaves the pantry (with Undo): there is no "Ran out" section (decided, December 2026: if it ran out, it's just not there). It is **not** added to the shopping list by itself: it comes back on the list only when a plan needs it, unless the user picks **Add to list now**.
 - **Keep stocked:** the user can mark items they always want at home (e.g. milk, coffee). When a Keep stocked item runs out, it goes on the next shopping list straight away, whether or not a plan needs it.
 - Pantry has an optional "Fill in lots at once" screen (tap what you usually have, grouped by type). It is not part of onboarding: the pantry mostly fills itself from the shopping list's "Have it" answers.
 - The user can add or remove pantry items by hand.
 - Pantry items don't need exact amounts. "Have it" is enough for things like spices. Amounts are tracked where they matter (e.g. 300 g rice left).
 - **Adding by hand asks how much (decided, December 2026):** a number and a unit (g, kg, ml, litres or items), with the likely unit picked already. "Skip, I just have some" adds it with no amount. The amount can be changed by tapping the item's name. "Have it" on the list and "Fill in lots at once" stay one tap and don't ask.
 - **Ran out (decided, December 2026):** the button and section say **Ran out**, not "Run out". Tapping it opens a sheet: **Add to list now** or **When a plan needs it** (or Cancel). Keep stocked items skip the question and go on the list.
-- **How it looks (decided, December 2026):** items grouped by type (rice, pasta and dry food; oils, sauces and spreads; herbs, spices and stock; tins and jars; fridge, freezer and fresh), each with a **Ran out** button and "About 500 g" when you've said how much. Tapping a name opens a sheet with the amount, the **Keep this stocked** switch and **Remove from pantry**. Ran out items sit at the bottom in dashed cards, with **Got more** (back to "have") and **Add to list** (or an "On your list" tag). Marking Ran out shows a confirmation with **Undo**.
+- **How it looks (decided, December 2026):** items grouped by type (rice, pasta and dry food; oils, sauces and spreads; herbs, spices and stock; tins and jars; fridge, freezer and fresh), each with a **Ran out** button and "About 500 g" when you've said how much. Tapping a name opens a sheet with the amount, the **Keep this stocked** switch and **Remove from pantry**. Marking Ran out shows a confirmation with **Undo**.
 
 ---
 

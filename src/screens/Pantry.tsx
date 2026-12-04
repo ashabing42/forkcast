@@ -20,12 +20,10 @@ import {
   restore,
   runOut,
   setKeepStocked,
-  setOnList,
   usePantry,
   usualThings,
   type PantryItem,
 } from '../data/pantry'
-import { Link } from '../navigation/Link'
 import './Pantry.css'
 
 const byName = (a: PantryItem, b: PantryItem) => a.name.localeCompare(b.name)
@@ -44,7 +42,6 @@ export function Pantry() {
 
   const items = Object.values(pantry)
   const have = items.filter((i) => i.status === 'have').sort(byName)
-  const out = items.filter((i) => i.status === 'out').sort(byName)
   const openItem = open ? pantry[open] : undefined
 
   const ranOutItem = ranOut ? pantry[ranOut] : undefined
@@ -73,9 +70,7 @@ export function Pantry() {
       <header className="pantry__header">
         <h1 className="screen-title">Pantry</h1>
         <p className="pantry__summary">
-          {items.length === 0
-            ? 'Nothing here yet.'
-            : `${have.length} ${have.length === 1 ? 'thing' : 'things'} at home${out.length ? `, ${out.length} ran out` : ''}.`}
+          {have.length === 0 ? 'Nothing here yet.' : `${have.length} ${have.length === 1 ? 'thing' : 'things'} at home.`}
         </p>
       </header>
 
@@ -84,7 +79,9 @@ export function Pantry() {
           <div>
             <p className="pantry__done-title">{undo.item.name}: ran out</p>
             <p className="small">
-              {undo.onList ? "It's on your shopping list now." : 'It goes on your shopping list when a plan needs it.'}
+              {undo.onList
+                ? "It's off your pantry and on your shopping list now."
+                : "It's off your pantry. It goes on your shopping list when a plan needs it."}
             </p>
           </div>
           <Button
@@ -99,7 +96,7 @@ export function Pantry() {
         </div>
       )}
 
-      {items.length === 0 && (
+      {have.length === 0 && (
         <>
           <StickyNote title="Your pantry fills itself in" tilt="left">
             When your shopping list asks about rice or spices, tap Have it and they land here. Or add what you usually have now.
@@ -136,7 +133,7 @@ export function Pantry() {
         )
       })}
 
-      {items.length > 0 && (
+      {have.length > 0 && (
         <section className="pantry__group" aria-label="Add more">
           <form className="pantry__add" onSubmit={onAdd}>
             <label className="visually-hidden" htmlFor="pantry-add">
@@ -156,42 +153,6 @@ export function Pantry() {
           <button type="button" className="text-link pantry__fill" onClick={() => setFilling(true)}>
             Fill in lots at once
           </button>
-        </section>
-      )}
-
-      {out.length > 0 && (
-        <section className="pantry__group" aria-label="Ran out">
-          <h2 className="label">Ran out</h2>
-          <p className="small muted">These go back on your list when a plan needs them.</p>
-          <ul className="pantry__out">
-            {out.map((item) => (
-              <li key={item.key} className="pantry-out">
-                <div className="pantry-out__text">
-                  <button type="button" className="pantry-row__name" onClick={() => setOpen(item.key)} aria-label={`More about ${item.name}`}>
-                    <span className="item">{item.name}</span>
-                  </button>
-                  {item.keepStocked ? (
-                    <Tag tone="coral">On your list: Keep stocked</Tag>
-                  ) : item.onList ? (
-                    <Tag tone="coral">On your list</Tag>
-                  ) : null}
-                </div>
-                <div className="pantry-out__actions">
-                  <Button variant="small" onClick={() => haveIt(item.key)} aria-label={`Got more ${item.name}`}>
-                    Got more
-                  </Button>
-                  {!item.keepStocked && (
-                    <Button variant="small" onClick={() => setOnList(item.key, !item.onList)} aria-label={`${item.onList ? 'Take' : 'Add'} ${item.name} ${item.onList ? 'off' : 'to'} list`}>
-                      {item.onList ? 'Take off list' : 'Add to list'}
-                    </Button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="small muted">
-            Bought something? Tick it on your <Link to="list">shopping list</Link> and it comes back here.
-          </p>
         </section>
       )}
 
