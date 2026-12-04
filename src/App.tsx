@@ -25,7 +25,6 @@ const built: Route[] = ['tonight', 'plan', 'new-plan', 'recipes', 'list', 'shop'
 // Screens that aren't built yet. Tabs keep the tab bar; the others are full-screen tasks.
 const comingSoon: Record<Exclude<Route, Built>, { title: string; withTabBar: boolean }> = {
   settings: { title: 'Settings', withTabBar: false },
-  skip: { title: 'Skip tonight', withTabBar: false },
 }
 
 // Signed out, you can make a plan (and see Tonight). Everything else asks you to sign in first.
@@ -65,7 +64,7 @@ function App() {
         <Pantry />
       ) : route === 'cook' ? (
         // /cook on its own cooks tonight's dinner.
-        <Cook recipeId={cookKeyFromPath(pathname) ?? loadTonight()?.meal.recipeId ?? ''} plan={loadPlan()} />
+        <Cook recipeId={cookKeyFromPath(pathname) ?? loadTonight()?.meal?.recipeId ?? ''} plan={loadPlan()} />
       ) : route === 'shop' ? (
         <Shop plan={loadPlan()} />
       ) : (
