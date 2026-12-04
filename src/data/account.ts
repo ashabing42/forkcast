@@ -7,8 +7,23 @@ import { createClient, type SupabaseClient, type User } from '@supabase/supabase
 import { useSyncExternalStore } from 'react'
 import { PLAN_SAVED, readSavedPlan, savePlan, type Plan } from './planner'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
+const url = projectAddress(import.meta.env.VITE_SUPABASE_URL as string | undefined)
+const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() || undefined
+
+/**
+ * Supabase needs just the project's address, like https://abc.supabase.co. The dashboard also shows longer
+ * addresses (ending in /rest/v1/ and so on); if one of those was pasted in, sign-in breaks with
+ * "No API key found in request". So keep only the start of the address, and ignore anything that isn't one.
+ */
+export function projectAddress(raw: string | undefined): string | undefined {
+  if (!raw?.trim()) return undefined
+  try {
+    const { protocol, origin } = new URL(raw.trim())
+    return protocol === 'https:' || protocol === 'http:' ? origin : undefined
+  } catch {
+    return undefined
+  }
+}
 
 let client: SupabaseClient | null = null
 function supabase(): SupabaseClient | null {
