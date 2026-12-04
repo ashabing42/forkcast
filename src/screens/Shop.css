@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-4) calc(var(--button-height) + var(--space-6) * 2);
+  padding: var(--space-4) var(--space-4) calc(var(--button-height) + var(--space-6) * 4);
 }
 
 .shop__header {
@@ -142,4 +142,20 @@
   .shop__all-done {
     animation: none;
   }
+}
+
+/* Finish shopping and Next side by side: you don't have to shop the sections in order. */
+.shop__buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+.shop__buttons .button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  font-size: 15px;
+}
+.shop__left {
+  margin-bottom: var(--space-2);
+  color: var(--coral-text);
 }

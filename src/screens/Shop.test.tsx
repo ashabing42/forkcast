@@ -33,6 +33,30 @@ describe('Shop', () => {
     for (const name of names) expect(screen.getByRole('checkbox', { name: new RegExp(`^${name}`) })).toBeChecked()
     expect(tab(/^Fruit and veg/)).toHaveClass('section-tabs__tab--done')
     expect(screen.getByRole('button', { name: 'Next: Meat and fish' })).toHaveClass('button--primary')
+    expect(screen.getByRole('button', { name: 'Finish shopping' })).toHaveClass('button--secondary')
+  })
+
+  it('skips sections that are already done, in any order', () => {
+    saveListState({ ...emptyListState(plan), extras: [{ key: 'extra|1', name: 'Milk' }] })
+    render(<Shop plan={plan} />)
+    fireEvent.click(tab(/^Dairy, eggs and chilled/))
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Milk/ }))
+    // Dairy is the last section, so Next goes round to the start.
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Fruit and veg' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Fruit and veg' })).toBeInTheDocument()
+    for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box)
+    // Dairy is done, so Next skips it.
+    expect(screen.getByRole('button', { name: 'Next: Meat and fish' })).toBeInTheDocument()
+  })
+
+  it('checks before you finish with things left, and keeps them on the list', () => {
+    render(<Shop plan={plan} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Finish shopping' }))
+    expect(screen.getByText("4 things aren't ticked yet. They stay on your list for next time.")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Keep shopping' }))
+    expect(screen.getByRole('button', { name: 'Finish shopping' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Finish shopping' }))
+    expect(screen.getByRole('button', { name: 'Finish anyway' })).toHaveClass('button--primary')
   })
 
   it('moves between sections by swiping, with the arrows, or with the arrow keys', () => {

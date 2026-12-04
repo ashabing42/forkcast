@@ -46,6 +46,7 @@ function Shopping({ plan }: { plan: Plan }) {
 
   const done = (s: Section) => s.items.every((i) => isTicked(i.key))
   const [at, setAt] = useState(() => Math.max(0, sections.findIndex((s) => !done(s))))
+  const [confirming, setConfirming] = useState(false)
   const total = sections.reduce((n, s) => n + s.items.length, 0)
   const tickedOff = sections.reduce((n, s) => n + s.items.filter((i) => isTicked(i.key)).length, 0)
 
@@ -118,6 +119,10 @@ function Shopping({ plan }: { plan: Plan }) {
   const last = at >= sections.length - 1
   const sectionDone = done(section)
   const allDone = sections.every(done)
+  const left = total - tickedOff
+  // You don't have to shop in order: Next goes to the next section with something still to get.
+  const after = [...sections.keys()].map((n) => (at + 1 + n) % sections.length).filter((n) => n !== at)
+  const nextUp = after.find((n) => !done(sections[n])) ?? null
 
   return (
     <main className="screen shop" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -174,9 +179,33 @@ function Shopping({ plan }: { plan: Plan }) {
       {sectionDone && <p className="body muted">All done here.</p>}
 
       <div className="shop__next">
-        <Button variant={sectionDone || allDone ? 'primary' : 'secondary'} onClick={() => (last || allDone ? navigate('tonight') : go(at + 1))}>
-          {last || allDone ? 'Finish shopping' : `Next: ${sections[at + 1].name}`}
-        </Button>
+        {confirming ? (
+          <>
+            <p className="small shop__left">
+              {left} {left === 1 ? 'thing isn\'t' : 'things aren\'t'} ticked yet. {left === 1 ? 'It stays' : 'They stay'} on your list for next time.
+            </p>
+            <div className="shop__buttons">
+              <Button onClick={() => setConfirming(false)}>Keep shopping</Button>
+              <Button variant="primary" onClick={() => navigate('tonight')}>
+                Finish anyway
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div className="shop__buttons">
+            <Button
+              variant={allDone ? 'primary' : 'secondary'}
+              onClick={() => (allDone ? navigate('tonight') : setConfirming(true))}
+            >
+              Finish shopping
+            </Button>
+            {nextUp !== null && (
+              <Button variant={sectionDone ? 'primary' : 'secondary'} onClick={() => go(nextUp)}>
+                {`Next: ${sections[nextUp].name}`}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </main>
   )
