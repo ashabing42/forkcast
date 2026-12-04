@@ -55,6 +55,7 @@ const foods: Record<string, Food> = {
   'cherry tomatoes': { section: 'fruit-veg' },
   cucumber: { section: 'fruit-veg', gramsEach: 300 },
   'fresh ginger': { section: 'fruit-veg' },
+  garlic: { section: 'fruit-veg', plural: 'garlic' },
   'garlic clove': { section: 'fruit-veg', gramsEach: 5 },
   'green beans': { section: 'fruit-veg' },
   lemon: { section: 'fruit-veg', gramsEach: 100 },
@@ -104,6 +105,7 @@ const foods: Record<string, Food> = {
   granola: { section: 'dry-food' },
   'pitted dates': { section: 'dry-food' },
   penne: { section: 'dry-food' },
+  'plain flour': { section: 'dry-food', gramsPerCup: 125 },
   'red lentils': { section: 'dry-food', gramsPerCup: 190 },
   'risotto rice': { section: 'dry-food', gramsPerCup: 200 },
   'rolled oats': { section: 'dry-food', gramsPerCup: 90 },
@@ -121,6 +123,7 @@ const foods: Record<string, Food> = {
   'vegetable oil': { section: 'oils-sauces' },
 
   // Herbs, spices and stock
+  'black pepper': { section: 'herbs-spices' },
   'dried mixed herbs': { section: 'herbs-spices' },
   'dried oregano': { section: 'herbs-spices' },
   'fajita seasoning': { section: 'herbs-spices' },

@@ -1,10 +1,10 @@
 // The shopping list: every ingredient in the plan, added together, in grams or millilitres where
 // that makes sense, and grouped by part of the shop. See PRD 3.4 and the edge cases in section 4.
 //
-// Pantry isn't built yet. For now, cupboard food (rice, oil, spices...) is asked about on the list
-// itself ("Check if you have these at home"), and the answers are kept for this list only. When
-// Pantry arrives, its answers replace these: see `whereItGoes`.
+// What's at home decides what's left off: the pantry answers first, and the list only asks about
+// cupboard food the pantry doesn't know yet. See `whereItGoes` and PRD 3.4, "Pantry rules".
 import { cupboardSections, food, foodKey, plural, shopSections, type ShopSection } from './foods'
+import { amountInWords, type PantryAmount, type PantryItem } from './pantry'
 import { recipeById, type Plan } from './planner'
 import { sampleIngredients, type ListIngredient, type RecipeIngredients } from './sampleIngredients'
 
@@ -17,6 +17,8 @@ export type ListLine = {
   key: string
   /** "Onions", "Basmati rice" */
   name: string
+  /** The food it's filed under ("onion"), which is how the pantry knows it. */
+  food: string
   /** "3", "450 g", "2 tbsp". null for "to taste" or "a pinch": never an amount to buy. */
   amount: string | null
   /** The dishes that need it. */
@@ -24,6 +26,12 @@ export type ListLine = {
   section: ShopSection
   /** Cupboard food that you may well have at home already. */
   cupboard: boolean
+  /** The plan uses a fair amount (300 g rice), not just a little (a spoon of cumin). */
+  lots: boolean
+  /** How much the plan needs, to compare with the pantry's amount. null for "to taste". */
+  need: PantryAmount | null
+  /** Why it's on the list when no recipe needs it: "Keep stocked" or "You asked to buy it". */
+  reason?: string
 }
 
 export type RecipeForList = RecipeIngredients & { name: string }
@@ -95,6 +103,22 @@ function spoonWords(ml: number) {
 /** Counted things are bought whole: 2.5 onions means 3. */
 function wholeCount(value: number) {
   return Math.max(1, Math.ceil(value - 1e-9))
+}
+
+/**
+ * "A lot" is worth checking you have enough of (rice, pasta, flour, a carton of stock).
+ * Spoonfuls and pinches aren't: if it's in the pantry, there's enough.
+ */
+function usesALot(m: Measured) {
+  if (m.kind === 'vague' || m.spoons) return false
+  if (m.kind === 'g' || m.kind === 'ml') return m.value >= 100
+  return true
+}
+
+function needOf(m: Measured): PantryAmount | null {
+  if (m.kind === 'vague') return null
+  if (m.kind === 'g' || m.kind === 'ml') return { value: m.value, unit: m.kind }
+  return { value: wholeCount(m.value), unit: 'count' }
 }
 
 // --- Building the list -------------------------------------------------------------------
@@ -174,10 +198,13 @@ export function buildShoppingList(
       lines.push({
         key: `${pile.name}|${m.kind}`,
         name: capital(name),
+        food: pile.name,
         amount,
         recipes: [...pile.recipes],
         section,
         cupboard: cupboardSections.includes(section),
+        lots: usesALot(m),
+        need: needOf(m),
       })
     }
   }
@@ -194,23 +221,81 @@ export function recipesInWords(recipes: string[]) {
 
 /** A row's second line: "450 g · Curry and Dal". */
 export function lineDetail(line: ListLine) {
+  if (!line.recipes.length) return line.reason ?? 'From your pantry'
   const recipes = recipesInWords(line.recipes)
   return line.amount ? `${line.amount} · ${recipes}` : `A little · ${recipes}`
 }
 
 // --- What's at home ------------------------------------------------------------------------
 
-/** Your answer to "Do you have this at home?" */
+/** Your answer on this list: "Add to list" (buy), or "Enough" (have). */
 export type Answer = 'have' | 'buy'
 
+/** Where a line goes on the list. */
+export type Place =
+  /** On the list, to buy. */
+  | 'buy'
+  /** "Check if you have these at home": the pantry has never heard of it. */
+  | 'ask'
+  /** "Check you have enough": it's in the pantry, but the plan uses a lot. */
+  | 'enough'
+  /** "Using from your pantry": left off the list. */
+  | 'have'
+
 /**
- * Where a line goes: on the list, in "Check if you have these at home", or in "You have these".
- * Fresh food always goes on the list. Cupboard food, and anything "to taste", is asked about first.
- * Later, Pantry gives the answer instead of asking (PRD 3.4, "Pantry rules").
+ * The Pantry rules (PRD 3.4), in order:
+ * - Ticked things stay where they are, ticked.
+ * - Marked Run out: straight onto the list.
+ * - Your answer on this list ("Add to list", "Enough").
+ * - In the pantry: left off if the plan only uses a little; if it uses a lot, check you have enough.
+ * - Never asked about: cupboard food and anything "to taste" is asked about. Fresh food goes on the list.
  */
-export function whereItGoes(line: ListLine, answer: Answer | undefined): 'buy' | 'ask' | 'have' {
-  if (answer) return answer
+export function whereItGoes(
+  line: ListLine,
+  answer: Answer | undefined,
+  pantry?: PantryItem,
+  ticked = false,
+): Place {
+  if (ticked) return 'buy'
+  if (pantry?.status === 'out') return 'buy'
+  if (answer === 'buy') return 'buy'
+  if (pantry?.status === 'have') {
+    // You said how much you have: compare it with what the plan needs.
+    const enough = hasEnough(line, pantry)
+    if (enough !== null) return enough ? 'have' : 'buy'
+    return line.lots && answer !== 'have' ? 'enough' : 'have'
+  }
+  if (answer === 'have') return 'have'
   return line.cupboard || line.amount === null ? 'ask' : 'buy'
+}
+
+/** true or false when the pantry's amount can be compared with the plan's; null when it can't. */
+export function hasEnough(line: ListLine, pantry: PantryItem | undefined): boolean | null {
+  const have = pantry?.status === 'have' ? pantry.amount : undefined
+  if (!have || !line.need || have.unit !== line.need.unit) return null
+  return have.value >= line.need.value - 1e-9
+}
+
+/** "You have about 100 g", when the pantry knows how much is left. */
+export function pantryAmountNote(pantry: PantryItem | undefined) {
+  return pantry?.status === 'have' && pantry.amount ? `You have about ${amountInWords(pantry.amount)}` : undefined
+}
+
+/** A line for something the pantry wants bought anyway: Keep stocked, or "Add to list" on a Run out item. */
+export function pantryLine(item: PantryItem): ListLine {
+  const section = food(item.key).section
+  return {
+    key: `pantry|${item.key}`,
+    name: item.name,
+    food: item.key,
+    amount: null,
+    recipes: [],
+    section,
+    cupboard: cupboardSections.includes(section),
+    lots: false,
+    need: null,
+    reason: item.keepStocked ? 'Keep stocked · ran out' : 'Ran out · you asked to buy it',
+  }
 }
 
 // --- Saved on the phone -----------------------------------------------------------------------
@@ -223,6 +308,11 @@ export type ListState = {
   ticked: string[]
   answers: Record<string, Answer>
   extras: Extra[]
+  /**
+   * Things you've ticked that the pantry now says you have (bought rice, so it's back in the pantry).
+   * Keeps how the pantry was before, so unticking puts it back.
+   */
+  restocked: Record<string, { name: string; before: PantryItem | null }>
 }
 
 const LIST_KEY = 'forkcast:list'
@@ -233,7 +323,7 @@ export function listId(plan: Plan) {
 }
 
 export function emptyListState(plan: Plan): ListState {
-  return { plan: listId(plan), ticked: [], answers: {}, extras: [] }
+  return { plan: listId(plan), ticked: [], answers: {}, extras: [], restocked: {} }
 }
 
 export function loadListState(plan: Plan): ListState {
@@ -247,6 +337,7 @@ export function loadListState(plan: Plan): ListState {
       ticked: Array.isArray(saved.ticked) ? saved.ticked : [],
       answers: saved.answers && typeof saved.answers === 'object' ? saved.answers : {},
       extras: Array.isArray(saved.extras) ? saved.extras : [],
+      restocked: saved.restocked && typeof saved.restocked === 'object' ? saved.restocked : {},
     }
   } catch {
     return emptyListState(plan)

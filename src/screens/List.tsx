@@ -17,7 +17,21 @@ export function List({ plan }: { plan: Plan | null }) {
 }
 
 function ShoppingList({ plan }: { plan: Plan }) {
-  const { state, toAsk, toBuy, atHome, isTicked: ticked, toggle, answer, addExtra, removeExtra } = useShoppingList(plan)
+  const {
+    state,
+    toAsk,
+    toCheck,
+    toBuy,
+    fromPantryShelf,
+    pantryNote,
+    isTicked: ticked,
+    toggle,
+    haveIt,
+    actuallyOut,
+    answer,
+    addExtra,
+    removeExtra,
+  } = useShoppingList(plan)
   const [extra, setExtra] = useState('')
 
   const onAdd = (e: FormEvent) => {
@@ -46,7 +60,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
       {toAsk.length > 0 && (
         <section className="list__check" aria-label="Check if you have these at home">
           <StickyNote title="Check if you have these at home" tilt="left">
-            Tap Have it for anything already in your cupboard. The rest goes on your list.
+            Tap Have it for anything already in your cupboard. It goes in your pantry, so you won't be asked again.
           </StickyNote>
           {groups.map((group) => {
             const inGroup = toAsk.filter((l) => checkGroup(l) === group)
@@ -57,7 +71,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
                   <ul className="list__rows">
                     {inGroup.map((line) => (
                       <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)}>
-                        <Button variant="small" onClick={() => answer([line.key], 'have')} aria-label={`Have ${line.name}`}>
+                        <Button variant="small" onClick={() => haveIt([line])} aria-label={`Have ${line.name}`}>
                           Have it
                         </Button>
                         <Button variant="small" onClick={() => answer([line.key], 'buy')} aria-label={`Add ${line.name} to list`}>
@@ -68,7 +82,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
                   </ul>
                   {inGroup.length > 1 && (
                     <div className="list__card-foot">
-                      <Button variant="small" onClick={() => answer(inGroup.map((l) => l.key), 'have')}>
+                      <Button variant="small" onClick={() => haveIt(inGroup)}>
                         Have all of these
                       </Button>
                     </div>
@@ -80,6 +94,26 @@ function ShoppingList({ plan }: { plan: Plan }) {
         </section>
       )}
 
+      {toCheck.length > 0 && (
+        <section className="list__check" aria-label="Check you have enough">
+          <StickyNote title="Check you have enough" tilt="right">
+            Your pantry has these, but this plan uses quite a bit. Have a quick look.
+          </StickyNote>
+          <ul className="list__rows list__card">
+            {toCheck.map((line) => (
+              <ShoppingRow key={line.key} name={line.name} detail={`Plan needs ${lineDetail(line)}`}>
+                <Button variant="small" onClick={() => answer([line.key], 'have')} aria-label={`Enough ${line.name}`}>
+                  Enough
+                </Button>
+                <Button variant="small" onClick={() => answer([line.key], 'buy')} aria-label={`Add ${line.name} to list`}>
+                  Add to list
+                </Button>
+              </ShoppingRow>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {shopSections.map(({ id, name }) => {
         const inSection = toBuy.filter((l) => l.section === id)
         if (!inSection.length) return null
@@ -88,7 +122,14 @@ function ShoppingList({ plan }: { plan: Plan }) {
             <h2 className="label">{name}</h2>
             <ul className="list__rows list__card">
               {inSection.map((line) => (
-                <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)} ticked={ticked(line.key)} onTick={() => toggle(line.key)} />
+                <ShoppingRow
+                  key={line.key}
+                  name={line.name}
+                  detail={lineDetail(line)}
+                  note={pantryNote(line)}
+                  ticked={ticked(line.key)}
+                  onTick={() => toggle(line.key)}
+                />
               ))}
             </ul>
           </section>
@@ -127,15 +168,19 @@ function ShoppingList({ plan }: { plan: Plan }) {
         </div>
       </section>
 
-      {atHome.length > 0 && (
-        <section className="list__group list__home" aria-label="You have these at home">
-          <h2 className="label">You have these at home</h2>
-          <p className="small muted">Tap one to open your pantry.</p>
-          <ul className="list__home-items">
-            {atHome.map((line) => (
-              <li key={line.key}>
-                <Link to="pantry">{line.name}</Link>
-              </li>
+      {fromPantryShelf.length > 0 && (
+        <section className="list__group" aria-label="Using from your pantry">
+          <h2 className="label">Using from your pantry</h2>
+          <p className="small muted">
+            Not on the list: your <Link to="pantry">pantry</Link> says you have these. If you're out of one, tap I'm actually out.
+          </p>
+          <ul className="list__rows list__card">
+            {fromPantryShelf.map((line) => (
+              <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)} note={pantryNote(line)}>
+                <Button variant="small" onClick={() => actuallyOut(line)} aria-label={`I'm actually out of ${line.name}`}>
+                  I'm actually out
+                </Button>
+              </ShoppingRow>
             ))}
           </ul>
         </section>

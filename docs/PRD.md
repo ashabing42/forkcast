@@ -178,7 +178,7 @@ For each ingredient the plan needs:
 - The user can add their own extra items (e.g. "milk") that aren't tied to a recipe.
 - **Works without signal (decided):** the shopping list must keep working offline in the supermarket. Ticks and "I have this at home" taps are saved on the phone and synced when the connection returns.
 
-**Until Pantry is built (decided, December 2026):** the list asks about cupboard food (rice, pasta and dry food; oils and sauces; herbs, spices and stock) and anything "to taste" under "Check if you have these at home", with **Have it**, **Add to list** and **Have all of these**. Fresh food goes straight on the list. The answers are kept for that plan's list only, on the phone. "Have it" moves the item to a small **"You have these at home"** list at the bottom; tapping one opens Pantry. Ticked items stay in place, ticked.
+**Pantry built (decided, December 2026):** the pantry now answers the cupboard questions, following the Pantry rules above. "Have it" and "Have all of these" put the item in Pantry, so it isn't asked about again. "A lot" means 100 g or ml or more, or whole tins and packs; spoonfuls, pinches and "to taste" are "a little". "Enough" and "Add to list" answers are kept for that plan's list only. If Pantry knows roughly how much is left (in g, ml or a number of things), the list compares it with what the plan needs: enough stays off ("You have about 500 g"), too little goes on the list with the same note. Ticking off cupboard food (or anything Pantry already knows) puts it back in Pantry as "have", with no amount; unticking undoes that. Ticked items stay in place, ticked. The pantry is kept on the phone for now; saving it to the account comes next.
 
 **Go shopping (decided, December 2026):** the list always has a **Go shopping** button (the main coral button, kept in reach as you scroll). It opens shopping mode: the tab bar hides, the supermarket sections are tabs across the top, items are big rows you tick in place, and a section's tab turns coral when everything in it is ticked. Swipe sideways (or use the arrows on a computer) or tap **Next** to move between sections. You don't have to shop in order: **Next** goes to the next section that still has something to get. **Finish shopping** is always there beside it; if anything isn't ticked, it says how many and that they stay on the list, with **Keep shopping** or **Finish anyway**. When everything is ticked, an **All done!** post-it pops up. **Stop shopping** leaves shopping mode and keeps every tick, so the list is ready to carry on later. Your own extras (e.g. "milk") go into the right section in shopping mode; on the list they stay under "Your extras". When Pantry arrives, its answers replace these questions, following the Pantry rules above. The number of people isn't asked yet, so the list assumes 2.
 
@@ -195,12 +195,14 @@ Forkcast tracks food in two places:
 | How things leave | Used up when the meal is cooked, or moved to Pantry if some is left | Marked **Run out**, by hand or by answering "Finished" after cooking |
 
 **Requirements:**
-- In Pantry, the user can mark an item **Run out** in one tap. It moves to a **Run out** section at the bottom of Pantry (with Undo). It is **not** added to the shopping list by itself: it comes back on the list only when a plan needs it.
-- Each Run out item has an optional **Add to list**, for buying it anyway.
+- In Pantry, the user can mark an item **Ran out**. It leaves the pantry (with Undo): there is no "Ran out" section (decided, December 2026: if it ran out, it's just not there). It is **not** added to the shopping list by itself: it comes back on the list only when a plan needs it, unless the user picks **Add to list now**.
 - **Keep stocked:** the user can mark items they always want at home (e.g. milk, coffee). When a Keep stocked item runs out, it goes on the next shopping list straight away, whether or not a plan needs it.
 - Pantry has an optional "Fill in lots at once" screen (tap what you usually have, grouped by type). It is not part of onboarding: the pantry mostly fills itself from the shopping list's "Have it" answers.
 - The user can add or remove pantry items by hand.
 - Pantry items don't need exact amounts. "Have it" is enough for things like spices. Amounts are tracked where they matter (e.g. 300 g rice left).
+- **Adding by hand asks how much (decided, December 2026):** a number and a unit (g, kg, ml, litres or items), with the likely unit picked already. "Skip, I just have some" adds it with no amount. The amount can be changed by tapping the item's name. "Have it" on the list and "Fill in lots at once" stay one tap and don't ask.
+- **Ran out (decided, December 2026):** the button and section say **Ran out**, not "Run out". Tapping it opens a sheet: **Add to list now** or **When a plan needs it** (or Cancel). Keep stocked items skip the question and go on the list.
+- **How it looks (decided, December 2026):** items grouped by type (rice, pasta and dry food; oils, sauces and spreads; herbs, spices and stock; tins and jars; fridge, freezer and fresh), each with a **Ran out** button and "About 500 g" when you've said how much. Tapping a name opens a sheet with the amount, the **Keep this stocked** switch and **Remove from pantry**. Marking Ran out shows a confirmation with **Undo**.
 
 ---
 
@@ -335,6 +337,10 @@ Needed by link import, the shopping list and cook mode.
 - Budgets, prices, or online grocery ordering
 - Exact calorie or macro tracking
 - Tracking real expiry dates
+
+### To check later (noted December 2026)
+- **Test how the shopping list adds amounts together** on tricky cases: mixed units (g and kg, cups and ml, spoons and ml), real Spoonacular and My Recipes recipes (not just the sample ones), and plans for more or fewer than 2 people.
+- **Pantry in tabs?** Maybe show the pantry's groups as tabs across the top, like shopping mode, so it's quicker to see what's at home. Kept as one scrolling page for now.
 
 ---
 
