@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { AmountField } from '../components/AmountField'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { StickyNote } from '../components/StickyNote'
@@ -6,12 +7,8 @@ import { Tag } from '../components/Tag'
 import {
   addToPantry,
   amountInWords,
-  amountUnits,
   haveIt,
-  likelyUnit,
   setAmount,
-  toAmount,
-  type AmountUnitId,
   type PantryAmount,
   pantryGroup,
   pantryGroups,
@@ -235,48 +232,6 @@ function RanOutSheet({ item, onPick, onClose }: { item: PantryItem; onPick: (onL
             Cancel
           </button>
         </div>
-      </div>
-    </div>
-  )
-}
-
-/** How much do you have? A number and a unit. Optional: spices don't need one. */
-function AmountField({ name, amount, onChange }: { name: string; amount?: PantryAmount; onChange: (a: PantryAmount | undefined) => void }) {
-  const start = amount ? (amount.unit === 'count' ? 'count' : amount.unit) : likelyUnit(name)
-  const [unit, setUnit] = useState<AmountUnitId>(start)
-  const [value, setValue] = useState(amount ? String(amount.value) : '')
-  const update = (v: string, u: AmountUnitId) => onChange(toAmount(Number(v.replace(',', '.')), u))
-  return (
-    <div className="amount-field">
-      <label className="item" htmlFor="pantry-amount">
-        How much do you have?
-      </label>
-      <div className="amount-field__row">
-        <input
-          id="pantry-amount"
-          inputMode="decimal"
-          value={value}
-          placeholder="About…"
-          autoComplete="off"
-          onChange={(e) => {
-            setValue(e.target.value)
-            update(e.target.value, unit)
-          }}
-        />
-      </div>
-      <div className="pantry__chips" role="group" aria-label="Unit">
-        {amountUnits.map((u) => (
-          <Chip
-            key={u.id}
-            picked={unit === u.id}
-            onClick={() => {
-              setUnit(u.id)
-              update(value, u.id)
-            }}
-          >
-            {u.name}
-          </Chip>
-        ))}
       </div>
     </div>
   )

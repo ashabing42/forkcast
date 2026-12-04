@@ -17,6 +17,8 @@ import {
   type Plan as PlanData,
 } from '../data/planner'
 import { useAccount } from '../data/account'
+import { wasCooked } from '../data/cook'
+import { cookPath } from '../navigation/routes'
 import './Plan.css'
 
 const mixWords = { mine: 'your recipes', new: 'new recipes', mix: 'a mix of yours and new ones' }
@@ -64,8 +66,10 @@ export function Plan({ plan: initial }: { plan: PlanData | null }) {
                     name={recipe.name}
                     prep={recipe.prep}
                     onSwap={() => swap(d.day, m.meal)}
+                    cookPath={cookPath(m.recipeId)}
                   >
                     {m.swapped && <Tag tone="coral">Just swapped</Tag>}
+                    {wasCooked(m.recipeId, d.day) && <Tag tone="coral">Cooked</Tag>}
                   </MealRow>
                 )
               })}

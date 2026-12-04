@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from '../navigation/Link'
 import { DishIcon, SwapIcon } from './icons'
 import './MealRow.css'
 
@@ -11,10 +12,12 @@ type MealRowProps = {
   /** Extra bits after the name, like a "Just swapped" tag. */
   children?: ReactNode
   onSwap?: () => void
+  /** Where tapping the dish goes: its recipe in cook mode (/cook/curry). */
+  cookPath?: string
 }
 
 /** One meal in Your plan: thumbnail, meal and time, dish name, an optional prep note and a swap button. */
-export function MealRow({ kicker, name, prep, children, onSwap }: MealRowProps) {
+export function MealRow({ kicker, name, prep, children, onSwap, cookPath }: MealRowProps) {
   return (
     <li className="meal-row">
       <div className="meal-row__thumb" role="img" aria-label="Photo of the dish">
@@ -22,7 +25,15 @@ export function MealRow({ kicker, name, prep, children, onSwap }: MealRowProps) 
       </div>
       <div className="meal-row__text">
         <span className="meal-row__kicker">{kicker}</span>
-        <h3 className="meal-row__name">{name}</h3>
+        <h3 className="meal-row__name">
+          {cookPath ? (
+            <Link to="cook" path={cookPath} className="meal-row__open">
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
+        </h3>
         {prep && <span className="meal-row__prep">Prep: {prep.charAt(0).toLowerCase() + prep.slice(1)}</span>}
         {children}
       </div>

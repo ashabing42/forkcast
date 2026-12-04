@@ -5,8 +5,11 @@ import { RecipeCard } from '../components/RecipeCard'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
 import { Warning } from '../components/Warning'
+import { savedProgress, wasCooked } from '../data/cook'
+import { dayKey } from '../data/planner'
 import type { TonightPlan } from '../data/tonight'
 import { Link } from '../navigation/Link'
+import { cookPath } from '../navigation/routes'
 import './Tonight.css'
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -32,17 +35,22 @@ export function Tonight({ plan, today }: TonightProps) {
         </Link>
       </header>
 
-      {plan ? <PlannedTonight plan={plan} /> : <NothingPlanned />}
+      {plan ? <PlannedTonight plan={plan} today={now} /> : <NothingPlanned />}
     </main>
   )
 }
 
-function PlannedTonight({ plan }: { plan: TonightPlan }) {
+function PlannedTonight({ plan, today }: { plan: TonightPlan; today: Date }) {
   const { meal } = plan
+  // Left cook mode part-way? Pick up where you were.
+  const progress = savedProgress()
+  const midway = progress?.recipeId === meal.recipeId && progress.stage !== 'start'
+  const cooked = wasCooked(meal.recipeId, dayKey(today))
   return (
     <>
       <RecipeCard kicker={`On the menu tonight · ${meal.time}`} title={meal.name}>
         <div className="tonight__facts">
+          {cooked && <Tag tone="coral">Cooked</Tag>}
           <Tag>{meal.minutes} min</Tag>
           <span>Serves {meal.serves}</span>
           {meal.diet.map((d) => (
@@ -52,9 +60,9 @@ function PlannedTonight({ plan }: { plan: TonightPlan }) {
       </RecipeCard>
 
       <div className="tonight__actions">
-        <ButtonLink to="cook" variant="primary">
+        <ButtonLink to="cook" path={cookPath(meal.recipeId)} variant="primary">
           <PlayIcon />
-          Start cooking
+          {midway ? 'Carry on cooking' : 'Start cooking'}
         </ButtonLink>
         <div className="tonight__actions-row">
           <ButtonLink to="skip">Skip tonight</ButtonLink>
