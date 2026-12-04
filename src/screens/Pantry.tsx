@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { AmountField } from '../components/AmountField'
+import { answerLeftToCheck, leftToCheck, type LeftToCheck } from '../data/cook'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { StickyNote } from '../components/StickyNote'
@@ -34,6 +35,14 @@ export function Pantry() {
   const [adding, setAdding] = useState('')
   const [asking, setAsking] = useState<string | null>(null)
   const [ranOut, setRanOut] = useState<string | null>(null)
+  // Skipped "what's left?" after cooking: ask here instead (PRD 3.6).
+  const [toCheck, setToCheck] = useState(leftToCheck)
+  const [checking, setChecking] = useState<LeftToCheck | null>(null)
+  const answerCheck = (c: LeftToCheck, left: Parameters<typeof answerLeftToCheck>[1]) => {
+    answerLeftToCheck(c.food, left)
+    setToCheck(leftToCheck())
+    setChecking(null)
+  }
 
   if (filling) return <FillIn onDone={() => setFilling(false)} />
 
@@ -70,6 +79,34 @@ export function Pantry() {
           {have.length === 0 ? 'Nothing here yet.' : `${have.length} ${have.length === 1 ? 'thing' : 'things'} at home.`}
         </p>
       </header>
+
+      {toCheck.length > 0 && (
+        <section className="pantry__group" aria-label="Check what's left">
+          <h2 className="label">Check what's left</h2>
+          <p className="small muted">
+            After cooking {[...new Set(toCheck.map((c) => c.dish.toLowerCase()))].join(' and ')}. How much is left?
+          </p>
+          <ul className="pantry__card">
+            {toCheck.map((c) => {
+              const amount = pantry[c.food]?.status === 'have' ? pantry[c.food].amount : undefined
+              return (
+                <li key={c.food} className="pantry-row">
+                  <span className="pantry-row__text pantry-row__grow">
+                    <span className="item">{c.name}</span>
+                    {amount && <span className="small muted">About {amountInWords(amount)}?</span>}
+                  </span>
+                  <Button variant="small" onClick={() => answerCheck(c, 'finished')} aria-label={`${c.name}: finished`}>
+                    Finished
+                  </Button>
+                  <Button variant="small" onClick={() => setChecking(c)} aria-label={`${c.name}: some left`}>
+                    Some left
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       {undo && (
         <div className="pantry__done" role="status">
@@ -157,6 +194,15 @@ export function Pantry() {
       {ranOutItem && (
         <RanOutSheet item={ranOutItem} onPick={(onList) => markOut(ranOutItem, onList)} onClose={() => setRanOut(null)} />
       )}
+      {checking && (
+        <AmountSheet
+          name={checking.name}
+          label="How much is left?"
+          action="Save"
+          onSave={(amount) => answerCheck(checking, amount)}
+          onClose={() => setChecking(null)}
+        />
+      )}
       {asking && (
         <AmountSheet
           name={asking}
@@ -240,11 +286,13 @@ function RanOutSheet({ item, onPick, onClose }: { item: PantryItem; onPick: (onL
 /** Adding by hand: asks roughly how much, or you can skip it. */
 function AmountSheet({
   name,
+  label,
   action,
   onSave,
   onClose,
 }: {
   name: string
+  label?: string
   action: string
   onSave: (a: PantryAmount | undefined) => void
   onClose: () => void
@@ -255,7 +303,7 @@ function AmountSheet({
       <div className="sheet" role="dialog" aria-modal="true" aria-label={`How much ${name}?`} onClick={(e) => e.stopPropagation()}>
         <span className="sheet__handle" aria-hidden="true" />
         <h2 className="sheet__title">{name.charAt(0).toUpperCase() + name.slice(1)}</h2>
-        <AmountField name={name} onChange={setAmountHere} />
+        <AmountField name={name} label={label} onChange={setAmountHere} />
         <p className="small muted">Roughly is fine. The list uses it to see if you have enough.</p>
         <div className="sheet__actions">
           <Button variant="primary" onClick={() => onSave(amount)} disabled={!amount}>

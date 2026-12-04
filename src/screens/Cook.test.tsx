@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { cookRecipe, toCheck, wasCooked } from '../data/cook'
+import { cookRecipe, leftToCheck, toCheck, wasCooked } from '../data/cook'
 import { haveIt, addToPantry, readPantry, setKeepStocked } from '../data/pantry'
 import { dayKey, type Plan } from '../data/planner'
 import { emptyListState, saveListState } from '../data/shoppingList'
@@ -119,7 +119,8 @@ describe('Cook', () => {
     fireEvent.click(button('Skip these questions'))
     expect(readPantry()['basmati rice'].amount).toEqual({ value: 350, unit: 'g' })
     expect(readPantry()['coconut milk'].status).toBe('out')
-    expect(screen.getByText('Marked as cooked.')).toBeInTheDocument()
+    expect(screen.getByText("Next time you open Pantry, it'll ask how much is left.")).toBeInTheDocument()
+    expect(leftToCheck().map((c) => c.food)).toEqual(['coconut milk', 'baby spinach', 'basmati rice'])
   })
 
   it("warns about things on the list that weren't bought", () => {

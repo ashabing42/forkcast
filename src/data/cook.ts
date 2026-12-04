@@ -154,17 +154,58 @@ function aboutHalf(i: CookIngredient): PantryAmount | undefined {
 
 /**
  * Skipping the check: what you used is gone (PRD 3.6). Where the pantry knows roughly how much you
- * had, it takes off what the recipe used, and says Ran out if that's everything. Otherwise it leaves
- * the pantry as it is.
+ * had, it takes off what the recipe used, and says Ran out if that's everything. Then the next time
+ * you open Pantry, it asks you to check how much is left of each one.
  */
 export function skipLeftovers(recipe: CookRecipe) {
-  for (const i of toCheck(recipe)) {
+  const checks = toCheck(recipe)
+  for (const i of checks) {
     const had = pantryItem(i.food)
     if (!had || had.status !== 'have' || !had.amount || !i.used || had.amount.unit !== i.used.unit) continue
     const left = had.amount.value - i.used.value
     if (left > 0) setAmount(i.food, { value: left, unit: had.amount.unit })
     else runOut(i.food)
   }
+  const later = checks.map((i) => ({ food: i.food, name: i.name, dish: recipe.name }))
+  saveLeftToCheck([...leftToCheck().filter((c) => !later.some((l) => l.food === c.food)), ...later])
+}
+
+// --- Checking later, in Pantry -----------------------------------------------------------------
+
+/** Something you skipped after cooking. Pantry asks how much is left the next time you open it. */
+export type LeftToCheck = { food: string; name: string; dish: string }
+
+const CHECK_LATER_KEY = 'forkcast:check-left'
+
+export function leftToCheck(): LeftToCheck[] {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(CHECK_LATER_KEY) ?? '[]') as unknown
+    return Array.isArray(saved) ? saved.filter((c): c is LeftToCheck => typeof c?.food === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function saveLeftToCheck(list: LeftToCheck[]) {
+  try {
+    if (list.length) window.localStorage.setItem(CHECK_LATER_KEY, JSON.stringify(list))
+    else window.localStorage.removeItem(CHECK_LATER_KEY)
+  } catch {
+    // Not remembered: Pantry just won't ask.
+  }
+}
+
+/**
+ * Your answer in Pantry: Finished (it leaves the pantry, as Ran out), or how much is left
+ * (undefined: "some, not sure how much"). Either way, it stops asking.
+ */
+export function answerLeftToCheck(foodName: string, left: 'finished' | PantryAmount | undefined) {
+  if (left === 'finished') {
+    if (pantryItem(foodName)) runOut(foodName)
+  } else {
+    addToPantry(foodName, left)
+  }
+  saveLeftToCheck(leftToCheck().filter((c) => c.food !== foodName))
 }
 
 // --- Saved on the phone ----------------------------------------------------------------------

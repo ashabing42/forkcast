@@ -209,3 +209,12 @@
 .sheet__actions .button + .button {
   margin-top: var(--space-1);
 }
+
+/* "Check what's left" rows: the name takes the space, two small buttons sit to the right. */
+.pantry-row__grow {
+  flex: 1;
+  min-width: 0;
+}
+.pantry-row:has(.pantry-row__grow) {
+  gap: var(--space-2);
+}

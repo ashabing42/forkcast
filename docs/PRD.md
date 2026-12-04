@@ -234,7 +234,7 @@ Forkcast tracks food in two places:
   - **Finished:** if it's in Pantry, it's marked Ran out (Keep stocked items go on the list; others only when a plan needs them). If Pantry never knew about it, nothing changes.
   - **About half left:** half of what Pantry thought you had or, if it didn't know, about as much as you used. Rough on purpose.
   - **Enter amount:** the same "how much" field as Pantry. Leftovers, fresh ones too (spinach), go into Pantry with that amount.
-- **Skip these questions:** "everything used was finished" is read as "what you used is gone": where Pantry knows roughly how much you had, it takes off what the recipe used (Ran out if that's all of it); otherwise Pantry stays as it is. This avoids marking a whole bag of rice as Ran out because you skipped. **[Decision for Aisling to confirm.]**
+- **Skip these questions (decided, December 2026):** what you used is taken off where Pantry knows roughly how much you had (Ran out if that's all of it), as a first guess. Then, the next time you open Pantry, a **Check what's left** card at the top lists those ingredients ("After cooking chickpea & spinach curry. How much is left?"), showing the guess ("About 350 g?"). Each has **Finished** (Ran out, or nothing if Pantry never had it) and **Some left** (the same "how much" sheet, with "Skip, I just have some"). Each answer takes it off the card. The last cooking screen says "Next time you open Pantry, it'll ask how much is left."
 - **Last screen:** "Enjoy your …", a confirmation, what's left of each thing, and **Back to tonight**.
 - Sample recipes in the planner now have made-up steps and equipment, like their made-up ingredients, until real recipes arrive.
 
