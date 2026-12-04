@@ -6,6 +6,15 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import { PLAN_SAVED, readSavedPlan, savePlan, type Plan } from './planner'
+import {
+  lastChanged,
+  markSent,
+  readFromPhone,
+  SAVED_ON_PHONE,
+  savedThings,
+  writeFromAccount,
+  type SavedThing,
+} from './saved'
 
 const url = projectAddress(import.meta.env.VITE_SUPABASE_URL as string | undefined)
 const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() || undefined
@@ -61,11 +70,17 @@ function start() {
   started = true
   sb.auth.getSession().then(({ data }) => {
     set({ ready: true, user: toUser(data.session?.user) })
-    if (data.session) void syncPlan(data.session.user.id)
+    if (data.session) {
+      void syncPlan(data.session.user.id)
+      void syncSaved(sb, data.session.user.id)
+    }
   })
   sb.auth.onAuthStateChange((event, session) => {
     set({ ready: true, user: toUser(session?.user) })
-    if (event === 'SIGNED_IN' && session) void syncPlan(session.user.id)
+    if (event === 'SIGNED_IN' && session) {
+      void syncPlan(session.user.id)
+      void syncSaved(sb, session.user.id)
+    }
   })
   // Every time the plan changes on this phone, keep a copy in your account too.
   window.addEventListener(PLAN_SAVED, () => {
@@ -76,6 +91,35 @@ function start() {
       if (data.user && plan) void uploadPlan(data.user.id, plan)
     })
   })
+  // The pantry, list and cooking: send a copy a moment after each change (one send for a quick run of ticks).
+  const waiting = new Map<SavedThing, ReturnType<typeof setTimeout>>()
+  window.addEventListener(SAVED_ON_PHONE, (e) => {
+    const thing = (e as CustomEvent<SavedThing>).detail
+    clearTimeout(waiting.get(thing))
+    waiting.set(
+      thing,
+      setTimeout(() => {
+        waiting.delete(thing)
+        void signedInId(sb).then((id) => {
+          if (id) void sendSaved(sb, id, thing)
+        })
+      }, 1000),
+    )
+  })
+  // Back from no signal, or back in the app after a while: catch up both ways.
+  const catchUp = () => void signedInId(sb).then((id) => {
+      if (id) void syncSaved(sb, id)
+    })
+  window.addEventListener('online', catchUp)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') catchUp()
+  })
+}
+
+/** Who's signed in on this phone, without asking the internet. */
+async function signedInId(sb: SupabaseClient): Promise<string | null> {
+  const { data } = await sb.auth.getSession()
+  return data.session?.user.id ?? null
 }
 
 function subscribe(listener: () => void) {
@@ -117,6 +161,58 @@ async function syncPlan(userId: string) {
   const { data } = (await supabase()?.from('plans').select('plan').eq('user_id', userId).maybeSingle()) ?? {}
   const remote = (data as { plan?: Plan } | null)?.plan
   if (remote && Array.isArray(remote.days)) savePlan(remote, { quiet: true })
+}
+
+// --- The pantry, the shopping list and cooking ----------------------------------------------------
+
+/** The bits of Supabase used here, so tests can stand in for it. */
+type SavedTable = Pick<SupabaseClient, 'from'>
+
+type SavedRow = { name: string; data: unknown; updated_at: string }
+
+/**
+ * Sends this phone's copy to your account. If there's no signal, or the table isn't set up yet,
+ * nothing happens: the phone still has it, and it's sent next time (syncSaved).
+ */
+async function sendSaved(sb: SavedTable, userId: string, thing: SavedThing) {
+  const changedAt = lastChanged(thing) || Date.now()
+  try {
+    const { error } = await sb
+      .from('saved_data')
+      .upsert({ user_id: userId, name: thing, data: readFromPhone(thing), updated_at: new Date(changedAt).toISOString() })
+    if (!error) markSent(thing, changedAt)
+  } catch {
+    // No signal. The phone still has it.
+  }
+}
+
+let syncing: Promise<void> | null = null
+
+/**
+ * Brings the phone and your account level, for each of the pantry, list and cooking:
+ * whichever changed last wins. So a new phone gets your pantry, and ticks made in the shop without
+ * signal go up when the signal comes back. Does nothing if the table isn't set up yet.
+ */
+export function syncSaved(sb: SavedTable, userId: string): Promise<void> {
+  syncing ??= (async () => {
+    try {
+      const { data, error } = await sb.from('saved_data').select('name, data, updated_at').eq('user_id', userId)
+      if (error || !Array.isArray(data)) return
+      const rows = new Map((data as SavedRow[]).map((r) => [r.name, r]))
+      for (const thing of Object.keys(savedThings) as SavedThing[]) {
+        const row = rows.get(thing)
+        const remoteAt = row ? Date.parse(row.updated_at) || 0 : 0
+        const localAt = lastChanged(thing)
+        if (row && remoteAt > localAt) writeFromAccount(thing, row.data, remoteAt)
+        else if (localAt > remoteAt || (!row && readFromPhone(thing) !== null)) await sendSaved(sb, userId, thing)
+      }
+    } catch {
+      // No signal. Try again when it's back.
+    } finally {
+      syncing = null
+    }
+  })()
+  return syncing
 }
 
 /** Only for tests: pretend to be signed in or out. */

@@ -411,7 +411,9 @@ function Done({ recipe, progress }: { recipe: CookRecipe; progress: CookProgress
         <div>
           <p className="item">Marked as cooked.</p>
           <p className="small">
-            {progress.results.length ? 'Your pantry is up to date.' : "Your pantry took off what you used, where it knew how much you had."}
+            {progress.results.length || !toCheck(recipe).length
+              ? 'Your pantry is up to date.'
+              : "Next time you open Pantry, it'll ask how much is left."}
           </p>
         </div>
       </div>

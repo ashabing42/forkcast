@@ -1,8 +1,10 @@
 // What you told us when you started (PRD 3.1): what you eat, what's in your kitchen and how many
 // people you usually cook for. All of it can be changed later in Settings.
 //
-// Kept on this phone for now. New plans, the shopping list and cook mode use the number of people.
+// Kept on the phone, and in your account once you sign in (saved.ts). New plans, the shopping list and
+// cook mode use the number of people.
 import { useSyncExternalStore } from 'react'
+import { CAME_FROM_ACCOUNT, changedOnPhone, savedThings } from './saved'
 
 export const dietOptions = ['Vegetarian', 'Vegan', 'High protein', 'Gluten free', 'Dairy free'] as const
 export type Diet = (typeof dietOptions)[number]
@@ -35,7 +37,7 @@ export const defaultPreferences: Preferences = {
   done: false,
 }
 
-const KEY = 'forkcast:preferences'
+const KEY = savedThings.preferences
 /** Announced whenever your answers change, so screens (and later your account) can follow. */
 export const PREFERENCES_SAVED = 'forkcast:preferences-saved'
 
@@ -102,6 +104,7 @@ export function savePreferences(next: Preferences) {
     // Private browsing or storage switched off: the answers last until the page is closed.
     unsaved = raw
   }
+  changedOnPhone('preferences')
   window.dispatchEvent(new Event(PREFERENCES_SAVED))
 }
 
@@ -114,9 +117,12 @@ function subscribe(listener: () => void) {
   // This tab changed them, or another one did.
   window.addEventListener(PREFERENCES_SAVED, listener)
   window.addEventListener('storage', listener)
+  // A newer copy came down from your account.
+  window.addEventListener(CAME_FROM_ACCOUNT, listener)
   return () => {
     window.removeEventListener(PREFERENCES_SAVED, listener)
     window.removeEventListener('storage', listener)
+    window.removeEventListener(CAME_FROM_ACCOUNT, listener)
   }
 }
 

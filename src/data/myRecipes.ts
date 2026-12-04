@@ -1,8 +1,10 @@
-// Which of our sample (starter) recipes you've deleted from My recipes. Kept on this phone.
+// Which of our sample (starter) recipes you've deleted from My recipes. Kept on the phone, and in your
+// account once you sign in (saved.ts).
 // Deleting only hides a sample recipe: it can always come back.
 import { useSyncExternalStore } from 'react'
+import { CAME_FROM_ACCOUNT, changedOnPhone, savedThings } from './saved'
 
-const KEY = 'forkcast:deleted-samples'
+const KEY = savedThings.samples
 const CHANGED = 'forkcast:deleted-samples-changed'
 
 function storage(): Storage | null {
@@ -42,6 +44,7 @@ function save(slugs: string[]) {
   } catch {
     // Storage switched off: nothing is deleted.
   }
+  changedOnPhone('samples')
   window.dispatchEvent(new Event(CHANGED))
 }
 
@@ -61,9 +64,11 @@ export function restoreAllSamples() {
 function subscribe(listener: () => void) {
   window.addEventListener(CHANGED, listener)
   window.addEventListener('storage', listener)
+  window.addEventListener(CAME_FROM_ACCOUNT, listener)
   return () => {
     window.removeEventListener(CHANGED, listener)
     window.removeEventListener('storage', listener)
+    window.removeEventListener(CAME_FROM_ACCOUNT, listener)
   }
 }
 
