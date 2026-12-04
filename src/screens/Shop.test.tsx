@@ -68,6 +68,19 @@ describe('Shop', () => {
     expect(screen.getByRole('checkbox', { name: /^Lemon/ })).toBeChecked()
   })
 
+  it('celebrates when everything is ticked', () => {
+    render(<Shop plan={plan} />)
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    for (let n = 0; n < 2; n++) {
+      for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box)
+      if (n === 0) fireEvent.click(screen.getByRole('button', { name: 'Next section' }))
+    }
+    const note = screen.getByRole('status')
+    expect(note).toHaveTextContent('All done!')
+    expect(note).toHaveTextContent('First up: Lemon salmon with potatoes, on Thursday 3.')
+    expect(screen.getByRole('button', { name: 'Finish shopping' })).toHaveClass('button--primary')
+  })
+
   it('moves on with Next', () => {
     render(<Shop plan={plan} />)
     fireEvent.click(screen.getByRole('button', { name: 'Next: Meat and fish' }))

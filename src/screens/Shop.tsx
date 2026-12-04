@@ -4,7 +4,7 @@ import { BackIcon, ForwardIcon, TickIcon } from '../components/icons'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
 import { shopSections, type ShopSection } from '../data/foods'
-import type { Plan } from '../data/planner'
+import { fromDayKey, longDate, recipeById, type Plan } from '../data/planner'
 import { lineDetail } from '../data/shoppingList'
 import { extraSection, useShoppingList } from '../data/useShoppingList'
 import { Link } from '../navigation/Link'
@@ -117,6 +117,7 @@ function Shopping({ plan }: { plan: Plan }) {
   const section = sections[Math.min(at, sections.length - 1)]
   const last = at >= sections.length - 1
   const sectionDone = done(section)
+  const allDone = sections.every(done)
 
   return (
     <main className="screen shop" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -145,6 +146,8 @@ function Shopping({ plan }: { plan: Plan }) {
         })}
       </nav>
 
+      {allDone && <AllDone plan={plan} />}
+
       <div className="shop__title">
         <button type="button" className="shop__arrow" aria-label="Section before" disabled={at === 0} onClick={() => go(at - 1)}>
           <BackIcon />
@@ -171,10 +174,35 @@ function Shopping({ plan }: { plan: Plan }) {
       {sectionDone && <p className="body muted">All done here.</p>}
 
       <div className="shop__next">
-        <Button variant={sectionDone ? 'primary' : 'secondary'} onClick={() => (last ? navigate('tonight') : go(at + 1))}>
-          {last ? 'Finish shopping' : `Next: ${sections[at + 1].name}`}
+        <Button variant={sectionDone || allDone ? 'primary' : 'secondary'} onClick={() => (last || allDone ? navigate('tonight') : go(at + 1))}>
+          {last || allDone ? 'Finish shopping' : `Next: ${sections[at + 1].name}`}
         </Button>
       </div>
     </main>
+  )
+}
+
+/** The first meal in the plan, so the celebration can say what's next. */
+function firstMeal(plan: Plan) {
+  for (const day of plan.days) {
+    if (day.off) continue
+    for (const meal of day.meals) {
+      const recipe = recipeById(meal.recipeId)
+      if (recipe) return { name: recipe.name, day: longDate(fromDayKey(day.day)) }
+    }
+  }
+  return null
+}
+
+/** A little celebration when everything is ticked: a post-it that pops onto the page. */
+function AllDone({ plan }: { plan: Plan }) {
+  const next = firstMeal(plan)
+  return (
+    <div className="shop__all-done" role="status">
+      <StickyNote title="All done! 🎉" tilt="left">
+        Everything's in the trolley. Nice one.
+        {next && ` First up: ${next.name}, on ${next.day}. Tonight will show you what to cook each day.`}
+      </StickyNote>
+    </div>
   )
 }
