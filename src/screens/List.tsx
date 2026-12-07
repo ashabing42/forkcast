@@ -4,6 +4,8 @@ import { CrossIcon, TrolleyIcon } from '../components/icons'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { SignInCard } from '../components/SignIn'
 import { StickyNote } from '../components/StickyNote'
+import { InfoBox } from '../components/EmptyState'
+import { offlineText, useOnline } from '../data/online'
 import { useAccount } from '../data/account'
 import { shopSections } from '../data/foods'
 import { fromDayKey, rangeInWords, type Plan } from '../data/planner'
@@ -38,6 +40,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
   const account = useAccount()
   // Signed out (straight after getting started): this is where we ask you to sign in, to keep it all.
   const askToSignIn = account.available && account.ready && !account.user
+  const online = useOnline()
 
   const onAdd = (e: FormEvent) => {
     e.preventDefault()
@@ -61,6 +64,8 @@ function ShoppingList({ plan }: { plan: Plan }) {
           {got > 0 && ` ${got} ticked off.`}
         </p>
       </header>
+
+      {!online && <InfoBox>{offlineText}</InfoBox>}
 
       {waiting && (
         <StickyNote title={waiting === 'loading' ? 'Getting your recipes…' : "Some recipes didn't load"} tilt="right">

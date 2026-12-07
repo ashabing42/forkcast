@@ -93,6 +93,8 @@ describe('NewPlan', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Snacks' }))
     fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    // Our recipe search is down in tests, so it asks first.
+    fireEvent.click(await screen.findByRole('button', { name: 'Make the plan with my recipes' }))
     await waitFor(() => expect(window.location.pathname).toBe('/plan'))
     expect(JSON.parse(window.localStorage.getItem('forkcast:plan-choices')!)).toEqual({
       days: 4,
@@ -113,6 +115,7 @@ describe('NewPlan', () => {
     expect(screen.getByText('4 people')).toBeInTheDocument()
     next()
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Make the plan with my recipes' }))
     await waitFor(() => expect(JSON.parse(window.localStorage.getItem('forkcast:plan')!).people).toBe(4))
     // Changing it for one plan doesn't change your settings.
     expect(JSON.parse(window.localStorage.getItem('forkcast:preferences')!).people).toBe(3)
@@ -164,5 +167,76 @@ describe('NewPlan', () => {
     expect(asked).toContain('diet=Vegetarian')
     expect(asked).toContain('avoid=peanuts')
     expect(asked).toContain('minProtein=25')
+  })
+
+  it("asks first when our recipe search isn't answering, and can try again", async () => {
+    render(<NewPlan today={wednesday} />)
+    next()
+    next()
+    next()
+    next()
+    fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    expect(await screen.findByRole('heading', { level: 1, name: "We can't find new recipes right now" })).toBeInTheDocument()
+    expect(screen.getByText('Plan with my recipes')).toBeInTheDocument()
+    expect(window.localStorage.getItem('forkcast:plan')).toBeNull()
+
+    const results = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({
+      id, title: `Dish ${id}`, image: null, minutes: 30, serves: 4, diet: [], protein: 30, equipment: [],
+    }))
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      url.startsWith('/api/plan-recipes') ? new Response(JSON.stringify(results)) : new Response('[]'),
+    ))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    expect(JSON.parse(window.localStorage.getItem('forkcast:plan')!).days[0].meals[0].recipeId).toBe('sp:1')
+  })
+
+  /** Seven days of dinner from My recipes: more days than our sample dinners. */
+  const askForTooMany = async () => {
+    render(<NewPlan today={wednesday} />)
+    next()
+    next()
+    next()
+    next()
+    fireEvent.click(screen.getByRole('button', { name: 'My recipes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not quite enough recipes' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^New ideas/ })).toHaveAttribute('aria-checked', 'true')
+  }
+
+  it('asks before repeating your recipes, and can make a shorter plan', async () => {
+    await askForTooMany()
+    expect(screen.getByText(/^You asked for 7 days of dinner from your recipes, but only \d+ fit/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: /^Make a shorter plan/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    const plan = JSON.parse(window.localStorage.getItem('forkcast:plan')!)
+    const ids = plan.days.map((d: { meals: { recipeId: string }[] }) => d.meals[0].recipeId)
+    expect(plan.length).toBeLessThan(7)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(plan.notes).toBeUndefined()
+  })
+
+  it('repeats your favourites without a note, when you choose that', async () => {
+    await askForTooMany()
+    fireEvent.click(screen.getByRole('radio', { name: /^Repeat my favourites/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    const plan = JSON.parse(window.localStorage.getItem('forkcast:plan')!)
+    expect(plan.length).toBe(7)
+    expect(plan.notes ?? []).not.toContainEqual(expect.objectContaining({ kind: 'repeats' }))
+  })
+
+  it('fills the other days with new ideas', async () => {
+    await askForTooMany()
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    const plan = JSON.parse(window.localStorage.getItem('forkcast:plan')!)
+    const ids: string[] = plan.days.map((d: { meals: { recipeId: string }[] }) => d.meals[0].recipeId)
+    // Search is down in tests, so the new ideas are Forkcast's own, and the plan says so.
+    expect(new Set(ids).size).toBe(7)
+    expect(plan.mix).toBe('mix')
+    expect(plan.notes).toContainEqual({ meal: 'dinner', kind: 'offline' })
   })
 })

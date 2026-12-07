@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Plan } from '../data/planner'
 import { emptyListState, saveListState } from '../data/shoppingList'
 import { Shop } from './Shop'
@@ -57,6 +57,31 @@ describe('Shop', () => {
     expect(screen.getByRole('button', { name: 'Finish shopping' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Finish shopping' }))
     expect(screen.getByRole('button', { name: 'Finish anyway' })).toHaveClass('button--primary')
+  })
+
+  it("ends with All done, the things you didn't get, and a way to see tonight", () => {
+    render(<Shop plan={plan} />)
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Baby potatoes/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish shopping' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Finish anyway' }))
+    expect(screen.getByRole('heading', { name: 'All done!' })).toBeInTheDocument()
+    expect(screen.getByText('1 thing in the trolley.')).toBeInTheDocument()
+    const notGot = screen.getByRole('status', { name: "Things you didn't get" })
+    expect(notGot).toHaveTextContent("3 things you didn't get")
+    expect(notGot).toHaveTextContent('They stay on your list for next time.')
+    expect(screen.getByRole('link', { name: "See what's cooking tonight" })).toBeInTheDocument()
+  })
+
+  it("says your ticks are safe when there's no signal", () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    render(<Shop plan={plan} />)
+    expect(screen.getByText(/^No signal\. Keep ticking/)).toBeInTheDocument()
+    onLine.mockReturnValue(true)
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+    expect(screen.queryByText(/^No signal/)).not.toBeInTheDocument()
+    onLine.mockRestore()
   })
 
   it('moves between sections by swiping, with the arrows, or with the arrow keys', () => {

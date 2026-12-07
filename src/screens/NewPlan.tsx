@@ -6,6 +6,7 @@ import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
 import {
   addDays,
+  buildPlan,
   dayKey,
   fromDayKey,
   lengthOptions,
@@ -19,9 +20,13 @@ import {
   shortDate,
   type DayKey,
   type MealType,
+  type Plan,
   type RecipeMix,
 } from '../data/planner'
-import { isEmptyPlan, makePlan } from '../data/makePlan'
+import { isEmptyPlan, makePlan, recipesFitting, searchFailed, shortMeals } from '../data/makePlan'
+import { myRecipes } from '../data/recipeBook'
+import { InfoBox } from '../components/EmptyState'
+import { Tag } from '../components/Tag'
 import { defaultEquipment, loadPreferences, updatePreferences, type Equipment } from '../data/preferences'
 import { navigate, openRecipe } from '../navigation/routes'
 import { addingFromGettingStarted, doneAddingFromGettingStarted, startAddingFromGettingStarted, useOwnRecipes } from '../data/ownRecipes'
@@ -38,6 +43,13 @@ const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
 const fullDate = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 type StartChoice = 'tomorrow' | 'after' | 'date'
+
+/**
+ * Asked before the plan is made (PRD 4): our recipe search isn't answering, or My recipes hasn't
+ * enough for a different recipe every day.
+ */
+type Ask = { kind: 'search-down'; mine: Plan | null } | { kind: 'few'; plan: Plan; short: MealType[] }
+type FewChoice = 'new' | 'repeat' | 'shorter'
 
 /** Your first-plan answers, kept while you go off to add your own recipes, so you come back to them. */
 type KeptAnswers = {
@@ -90,6 +102,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
   const [making, setMaking] = useState(false)
   // Nothing in your recipes fits your settings: say so, rather than make an empty plan.
   const [nothingFits, setNothingFits] = useState(false)
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const [fewChoice, setFewChoice] = useState<FewChoice>('new')
 
   const start =
     startChoice === 'after' ? addDays(now, 2) : startChoice === 'date' && pickedDate ? fromDayKey(pickedDate) : tomorrow
@@ -126,6 +140,10 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
 
   const goBack = () => {
     setNothingFits(false)
+    if (ask) {
+      setAsk(null)
+      return
+    }
     if (step > 1) {
       setStep(step - 1 === skipped ? step - 2 : step - 1)
       return
@@ -164,9 +182,55 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
       setNothingFits(true)
       return
     }
+    // The first plan keeps it simple: our starter recipes repeat if they must, and the plan says so.
+    if (!first && choices.mix !== 'mine' && searchFailed(plan)) {
+      const mine = buildPlan(start, { ...choices, mix: 'mine' }, offInRange, people)
+      setAsk({ kind: 'search-down', mine: isEmptyPlan(mine) ? null : mine })
+      return
+    }
+    const short = shortMeals(plan)
+    if (!first && choices.mix === 'mine' && short.length) {
+      setFewChoice('new')
+      setAsk({ kind: 'few', plan, short })
+      return
+    }
+    finish(plan)
+  }
+
+  const finish = (plan: Plan) => {
     if (first) doneAddingFromGettingStarted()
     savePlan(plan)
     navigate('plan')
+  }
+
+  /** Not enough of your recipes: fill the gaps with new ones, repeat yours, or plan fewer days. */
+  const makeFewChoice = async (asked: Extract<Ask, { kind: 'few' }>) => {
+    if (making) return
+    const choices = { days: length, meals, mix }
+    if (fewChoice === 'new') {
+      setMaking(true)
+      const topped = await makePlan(start, choices, offInRange, people, { topUp: true })
+      setMaking(false)
+      finish({ ...topped, mix: 'mix' })
+    } else if (fewChoice === 'repeat') {
+      // You chose to repeat them, so the plan doesn't need to say so.
+      const notes = (asked.plan.notes ?? []).filter((n) => n.kind !== 'repeats')
+      const plan: Plan = { ...asked.plan, notes }
+      if (!notes.length) delete plan.notes
+      finish(plan)
+    } else {
+      finish(buildPlan(start, { ...choices, days: shorterLength(asked) }, offInRange, people))
+    }
+  }
+
+  /** The most days we can plan with what fits, so nothing repeats, counting only the days you cook. */
+  const fewestFitting = (asked: Extract<Ask, { kind: 'few' }>) =>
+    Math.min(...asked.short.map((m) => recipesFitting(asked.plan, m)))
+  const shorterLength = (asked: Extract<Ask, { kind: 'few' }>) => {
+    const wanted = fewestFitting(asked)
+    let cooking = 0
+    const at = days.findIndex((d) => !offInRange.includes(d) && ++cooking === wanted)
+    return at < 0 ? days.length : at + 1
   }
 
   // "Add my own recipes": keep these answers, add a recipe, then come back here to make the plan.
@@ -357,6 +421,107 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
     )
   }
 
+  let bottom: ReactNode = null
+  if (ask?.kind === 'search-down') {
+    question = "We can't find new recipes right now"
+    const saved = myRecipes().length
+    body = (
+      <>
+        <p className="new-plan__help">
+          {navigator.onLine
+            ? "Our recipe search isn't answering. It's on our side, not yours."
+            : "Your phone has no signal, so we can't reach our recipe search."}
+        </p>
+        <InfoBox title="Plan with my recipes">
+          {ask.mine
+            ? `You have ${saved} saved. ${shortMeals(ask.mine).length ? 'Some will come round twice in this plan.' : "That's enough for this plan."}`
+            : "None of your saved recipes fit this plan's meals yet."}
+        </InfoBox>
+        <p className="small muted">We'll add new ideas to future plans once it's working again.</p>
+      </>
+    )
+    const tryAgain = () => {
+      setAsk(null)
+      void goNext()
+    }
+    bottom = ask.mine ? (
+      <>
+        <Button variant="primary" onClick={() => finish(ask.mine!)}>
+          Make the plan with my recipes
+        </Button>
+        <Button onClick={tryAgain} disabled={making}>
+          {making ? 'Trying again…' : 'Try again'}
+        </Button>
+      </>
+    ) : (
+      <Button variant="primary" onClick={tryAgain} disabled={making}>
+        {making ? 'Trying again…' : 'Try again'}
+      </Button>
+    )
+  } else if (ask?.kind === 'few') {
+    question = 'Not quite enough recipes'
+    const fitting = fewestFitting(ask)
+    const one = ask.short.length === 1
+    const other = daysOn - fitting
+    const which = ask.short.map((m) => mealNames[m].toLowerCase()).join(' and ')
+    const choices: { value: FewChoice; label: string; sub: string; flag?: string }[] = [
+      {
+        value: 'new',
+        label: 'New ideas',
+        sub: one
+          ? `We pick ${other} new ${other === 1 ? 'recipe' : 'recipes'} that ${other === 1 ? 'matches' : 'match'} your diet and kitchen.`
+          : 'Where yours run out, we pick new recipes that match your diet and kitchen.',
+        flag: 'Recommended',
+      },
+      {
+        value: 'repeat',
+        label: 'Repeat my favourites',
+        sub: one ? `Some of your ${fitting} ${fitting === 1 ? 'recipe comes' : 'recipes come'} round more than once.` : 'Some of your recipes come round more than once.',
+      },
+      {
+        value: 'shorter',
+        label: 'Make a shorter plan',
+        sub: `Plan ${fitting} ${fitting === 1 ? 'day' : 'days'} now, so nothing repeats.`,
+      },
+    ]
+    body = (
+      <>
+        <p className="new-plan__help">
+          {one
+            ? `You asked for ${daysOn} days of ${which} from your recipes, but only ${fitting} fit your diet, foods to avoid and kitchen.`
+            : `You asked for ${daysOn} days of ${which} from your recipes, but there aren't enough that fit your diet, foods to avoid and kitchen for a different one every day.`}
+        </p>
+        <h2 className="label new-plan__sublabel" id="few-label">
+          {one ? `Fill the other ${other} ${other === 1 ? 'day' : 'days'} with` : 'What would you like to do?'}
+        </h2>
+        <div className="new-plan__options" role="radiogroup" aria-labelledby="few-label">
+          {choices.map((c) => (
+            <button
+              key={c.value}
+              type="button"
+              role="radio"
+              aria-checked={fewChoice === c.value}
+              className={`new-plan__option ${fewChoice === c.value ? 'new-plan__option--picked' : ''}`.trim()}
+              onClick={() => setFewChoice(c.value)}
+            >
+              <span className="new-plan__option-dot" aria-hidden="true" />
+              <span className="new-plan__option-text">
+                <span className="item">{c.label}</span>
+                <span className="small muted">{c.sub}</span>
+              </span>
+              {c.flag && <Tag tone="coral">{c.flag}</Tag>}
+            </button>
+          ))}
+        </div>
+      </>
+    )
+    bottom = (
+      <Button variant="primary" onClick={() => void makeFewChoice(ask)} disabled={making}>
+        {making ? 'Finding recipes…' : 'Make my plan'}
+      </Button>
+    )
+  }
+
   return (
     <main className="screen new-plan">
       <header className="new-plan__header">
@@ -381,44 +546,48 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
       </section>
 
       <div className="new-plan__bottom">
-        {problem && (
-          <p className="new-plan__problem" role="status">
-            {problem}
-          </p>
-        )}
-        {first && step === 7 ? (
-          own.length > 0 ? (
-            <>
-              <Button variant="primary" onClick={() => void goNext()} disabled={making}>
-                {making ? 'Finding recipes…' : 'Make my plan'}
-              </Button>
-              <Button onClick={addOwnRecipe}>Add another recipe</Button>
-            </>
-          ) : (
-            <>
-              <Button variant="primary" onClick={addOwnRecipe}>
-                Add my own recipes
-              </Button>
-              <Button onClick={() => setSkipNote(true)}>Skip for now</Button>
-            </>
-          )
-        ) : (
+        {bottom ?? (
           <>
-            <Button variant="primary" onClick={() => void goNext()} disabled={problem !== null || making}>
-              {step < lastStep ? 'Next' : making ? 'Finding recipes…' : 'Make my plan'}
-            </Button>
-            {first && step === 6 && (
-              <button
-                type="button"
-                className="text-link welcome__skip"
-                onClick={() => {
-                  setEquipment(defaultEquipment)
-                  updatePreferences({ equipment: defaultEquipment })
-                  setStep(7)
-                }}
-              >
-                Skip this question
-              </button>
+            {problem && (
+              <p className="new-plan__problem" role="status">
+                {problem}
+              </p>
+            )}
+            {first && step === 7 ? (
+              own.length > 0 ? (
+                <>
+                  <Button variant="primary" onClick={() => void goNext()} disabled={making}>
+                    {making ? 'Finding recipes…' : 'Make my plan'}
+                  </Button>
+                  <Button onClick={addOwnRecipe}>Add another recipe</Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="primary" onClick={addOwnRecipe}>
+                    Add my own recipes
+                  </Button>
+                  <Button onClick={() => setSkipNote(true)}>Skip for now</Button>
+                </>
+              )
+            ) : (
+              <>
+                <Button variant="primary" onClick={() => void goNext()} disabled={problem !== null || making}>
+                  {step < lastStep ? 'Next' : making ? 'Finding recipes…' : 'Make my plan'}
+                </Button>
+                {first && step === 6 && (
+                  <button
+                    type="button"
+                    className="text-link welcome__skip"
+                    onClick={() => {
+                      setEquipment(defaultEquipment)
+                      updatePreferences({ equipment: defaultEquipment })
+                      setStep(7)
+                    }}
+                  >
+                    Skip this question
+                  </button>
+                )}
+              </>
             )}
           </>
         )}

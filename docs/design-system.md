@@ -33,7 +33,7 @@ Rules:
 
 ## Type
 
-- **Kalam** (handwritten, bold) for screen titles, dish names and sticky-note headings only. It's the "I wrote this card myself" touch.
+- **Kalam** (handwritten, bold) for screen titles (including the heading of an empty screen, like "Your pantry is empty"), dish names and sticky-note headings only. It's the "I wrote this card myself" touch.
 - **DM Sans** for everything else: buttons, lists, labels, body text.
 - Never set long text or buttons in Kalam.
 
@@ -198,6 +198,12 @@ Pinky red, for real problems only: food about to go off, something not bought ye
 - `--warn` text and icon on `--warn-bg`, 12px corners, one short sentence.
 - Say what to do if there is something to do.
 - Never use it for decoration, reminders or tips (those are sticky notes).
+
+### EmptyState and InfoBox
+
+`EmptyState`: a screen with nothing on it yet, or the end of something (empty Pantry, All done after shopping). A 64px round icon on `--coral-tint` (coral fill on All done), a heading in the handwritten face at 30px, one or two lines saying what happens next, then the buttons.
+
+`InfoBox`: a small `--card` box with a `--card-line` border and 16px corners, for a calm explanation that isn't a tip or a warning: "Why fill it in?", "No signal. Keep ticking…", "Plan with my recipes". Optional bold title in the body face.
 
 ### Confirmation
 

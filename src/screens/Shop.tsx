@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { Button, ButtonLink } from '../components/Button'
+import { EmptyState, InfoBox } from '../components/EmptyState'
 import { BackIcon, ForwardIcon, TickIcon } from '../components/icons'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
 import { shopSections, type ShopSection } from '../data/foods'
 import { fromDayKey, longDate, recipeById, type Plan } from '../data/planner'
 import { lineDetail } from '../data/shoppingList'
+import { useAccount } from '../data/account'
+import { offlineText, useOnline } from '../data/online'
+import { tonightFrom } from '../data/tonight'
 import { extraSection, useShoppingList } from '../data/useShoppingList'
 import { Link } from '../navigation/Link'
-import { navigate } from '../navigation/routes'
 import './Shop.css'
 
 type Item = { key: string; name: string; detail?: string }
@@ -48,6 +51,8 @@ function Shopping({ plan }: { plan: Plan }) {
   const done = (s: Section) => s.items.every((i) => isTicked(i.key))
   const [at, setAt] = useState(() => Math.max(0, sections.findIndex((s) => !done(s))))
   const [confirming, setConfirming] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const online = useOnline()
   const total = sections.reduce((n, s) => n + s.items.length, 0)
   const tickedOff = sections.reduce((n, s) => n + s.items.filter((i) => isTicked(i.key)).length, 0)
 
@@ -63,6 +68,7 @@ function Shopping({ plan }: { plan: Plan }) {
       </span>
     </header>
   )
+  const offline = !online && <InfoBox>{offlineText}</InfoBox>
 
   const count = sections.length
   const go = (n: number) => {
@@ -116,6 +122,12 @@ function Shopping({ plan }: { plan: Plan }) {
     )
   }
 
+  if (finished) {
+    const notGot = sections.flatMap((s) => s.items.filter((i) => !isTicked(i.key)))
+    const inPantry = Object.keys(state.restocked).filter(isTicked).length
+    return <Finished plan={plan} got={tickedOff} notGot={notGot} inPantry={inPantry} />
+  }
+
   const section = sections[Math.min(at, sections.length - 1)]
   const last = at >= sections.length - 1
   const sectionDone = done(section)
@@ -128,6 +140,7 @@ function Shopping({ plan }: { plan: Plan }) {
   return (
     <main className="screen shop" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {header}
+      {offline}
 
       <nav className="section-tabs" aria-label="Parts of the shop" ref={tabs}>
         {sections.map((s, n) => {
@@ -187,7 +200,7 @@ function Shopping({ plan }: { plan: Plan }) {
             </p>
             <div className="shop__buttons">
               <Button onClick={() => setConfirming(false)}>Keep shopping</Button>
-              <Button variant="primary" onClick={() => navigate('tonight')}>
+              <Button variant="primary" onClick={() => setFinished(true)}>
                 Finish anyway
               </Button>
             </div>
@@ -196,7 +209,7 @@ function Shopping({ plan }: { plan: Plan }) {
           <div className="shop__buttons">
             <Button
               variant={allDone ? 'primary' : 'secondary'}
-              onClick={() => (allDone ? navigate('tonight') : setConfirming(true))}
+              onClick={() => (allDone ? setFinished(true) : setConfirming(true))}
             >
               Finish shopping
             </Button>
@@ -234,5 +247,54 @@ function AllDone({ plan }: { plan: Plan }) {
         {next && ` First up: ${next.name}, on ${next.day}. Tonight will show you what to cook each day.`}
       </StickyNote>
     </div>
+  )
+}
+
+/** "Edamame and feta", or the first three and how many more, so a long list stays short. */
+function names(items: Item[]) {
+  const all = items.map((i) => i.name.charAt(0).toLowerCase() + i.name.slice(1))
+  const words = all.length > 4 ? [...all.slice(0, 3), `${all.length - 3} more`] : all
+  const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
+  return list.charAt(0).toUpperCase() + list.slice(1)
+}
+
+/** The end of the shop: what's in the trolley, what you didn't get, and anything to do before bed. */
+function Finished({ plan, got, notGot, inPantry }: { plan: Plan; got: number; notGot: Item[]; inPantry: number }) {
+  const account = useAccount()
+  const [today] = useState(() => new Date())
+  const prep = tonightFrom(plan, today)?.prep ?? []
+  // Pantry needs sign-in, so only mention it to people who can open it.
+  const pantryLine =
+    account.user && inPantry > 0
+      ? ` The cupboard ${inPantry === 1 ? 'thing is' : 'things are'} in your pantry now, so the plan knows you have ${inPantry === 1 ? 'it' : 'them'}.`
+      : ''
+  return (
+    <main className="screen shop shop--finished">
+      <EmptyState icon={<TickIcon size={30} strokeWidth={2.6} />} title="All done!">
+        {got === 0 ? 'Nothing in the trolley this time.' : `${got} ${got === 1 ? 'thing' : 'things'} in the trolley.`}
+        {pantryLine}
+      </EmptyState>
+
+      {notGot.length > 0 && (
+        <section className="shop__not-got" role="status" aria-label="Things you didn't get">
+          <strong className="item">
+            {notGot.length} {notGot.length === 1 ? "thing you didn't get" : "things you didn't get"}
+          </strong>
+          <span className="small">
+            {names(notGot)}. {notGot.length === 1 ? 'It stays' : 'They stay'} on your list for next time.
+          </span>
+        </section>
+      )}
+
+      {prep.map((p) => (
+        <StickyNote key={p.text} title={p.when}>
+          {p.text}
+        </StickyNote>
+      ))}
+
+      <ButtonLink to="tonight" variant="primary">
+        See what's cooking tonight
+      </ButtonLink>
+    </main>
   )
 }

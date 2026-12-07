@@ -195,3 +195,52 @@
   font-size: 16px;
   line-height: 1.5;
 }
+
+/* "Not quite enough recipes": pick one way to fill the other days */
+.new-plan__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.new-plan__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+
+.new-plan__option--picked {
+  border-color: var(--coral);
+  background: var(--coral-tint);
+}
+
+.new-plan__option-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 2px solid var(--box-line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.new-plan__option--picked .new-plan__option-dot {
+  border-color: var(--coral);
+  box-shadow: inset 0 0 0 3px var(--surface);
+  background: var(--coral);
+}
+
+.new-plan__option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}

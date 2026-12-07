@@ -44,7 +44,7 @@ If you add or upgrade packages, commit the updated `bun.lock`. The Bun version i
 - **Pinky red** (`--warn` on `--warn-bg`) only for real warnings.
 - **Yellow** (`--note`) only for sticky notes.
 - **No green anywhere.**
-- **Kalam** for screen titles, dish names and sticky-note headings only. **DM Sans** for everything else, including all buttons.
+- **Kalam** for screen titles (and empty-screen headings), dish names and sticky-note headings only. **DM Sans** for everything else, including all buttons.
 - Every button is a pill. Phone first: 390px wide, 20px side gutter, 44px minimum tap targets.
 - Plain, friendly words: buttons are verbs, no jargon ("sync", "inventory").
 
