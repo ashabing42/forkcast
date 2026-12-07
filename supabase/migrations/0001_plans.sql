@@ -25,3 +25,6 @@ create policy "Change my own plan" on public.plans
 drop policy if exists "Delete my own plan" on public.plans;
 create policy "Delete my own plan" on public.plans
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Let signed-in people use it (Supabase no longer does this by itself for new tables). See 0005.
+grant select, insert, update, delete on public.plans to authenticated;
