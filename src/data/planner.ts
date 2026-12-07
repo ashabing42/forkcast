@@ -176,7 +176,7 @@ export type Plan = {
   mix: RecipeMix
   mealTypes: MealType[]
   days: PlanDay[]
-  /** How many people to cook for. Not asked yet, so the shopping list assumes 2. */
+  /** How many people to cook for. Plans made before we asked use the number in Settings. */
   people?: number
 }
 
@@ -185,7 +185,7 @@ export function recipeById(id: string): Recipe | undefined {
 }
 
 /** Builds a sample plan: one recipe per chosen meal on every day that's switched on. No repeats until we run out. */
-export function buildPlan(start: Date, choices: PlanChoices, daysOff: DayKey[] = []): Plan {
+export function buildPlan(start: Date, choices: PlanChoices, daysOff: DayKey[] = [], people?: number): Plan {
   const pools = Object.fromEntries(mealTypes.map((m) => [m, recipesFor(m, choices.mix)])) as Record<MealType, Recipe[]>
   const meals = mealTypes.filter((m) => choices.meals.includes(m))
   let onDay = 0
@@ -198,7 +198,8 @@ export function buildPlan(start: Date, choices: PlanChoices, daysOff: DayKey[] =
     onDay++
     return { day, off: false, meals: planned }
   })
-  return { start: dayKey(start), length: choices.days, mix: choices.mix, mealTypes: meals, days }
+  const plan: Plan = { start: dayKey(start), length: choices.days, mix: choices.mix, mealTypes: meals, days }
+  return people === undefined ? plan : { ...plan, people }
 }
 
 /** Swaps one meal for the next suggestion that isn't already in the plan (or the next one at all, if every recipe is used). */

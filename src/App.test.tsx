@@ -1,8 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 
-afterEach(() => window.history.replaceState(null, '', '/'))
+// Someone who has been here before: the main address goes to Tonight, not the landing page.
+beforeEach(() => window.localStorage.setItem('forkcast:preferences', JSON.stringify({ done: true })))
+afterEach(() => {
+  window.localStorage.clear()
+  window.history.replaceState(null, '', '/')
+})
 
 describe('App', () => {
   it('opens on Tonight with the Tonight tab selected', () => {

@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Button, ButtonLink } from '../components/Button'
 import { CrossIcon, TrolleyIcon } from '../components/icons'
 import { ShoppingRow } from '../components/ShoppingRow'
+import { SignInCard } from '../components/SignIn'
 import { StickyNote } from '../components/StickyNote'
+import { useAccount } from '../data/account'
 import { shopSections } from '../data/foods'
 import { fromDayKey, rangeInWords, type Plan } from '../data/planner'
 import { checkGroup, lineDetail } from '../data/shoppingList'
@@ -33,6 +35,9 @@ function ShoppingList({ plan }: { plan: Plan }) {
     removeExtra,
   } = useShoppingList(plan)
   const [extra, setExtra] = useState('')
+  const account = useAccount()
+  // Signed out (straight after getting started): this is where we ask you to sign in, to keep it all.
+  const askToSignIn = account.available && account.ready && !account.user
 
   const onAdd = (e: FormEvent) => {
     e.preventDefault()
@@ -186,8 +191,16 @@ function ShoppingList({ plan }: { plan: Plan }) {
         </section>
       )}
 
+      {askToSignIn && (
+        <SignInCard
+          title="Keep this list"
+          text="Sign in with Google to save this list for later. Your plan, your answers and what's in your cupboard come with you."
+          action="Sign in to save this list for later"
+        />
+      )}
+
       <div className="list__go">
-        <ButtonLink to="shop" variant="primary">
+        <ButtonLink to="shop" variant={askToSignIn ? 'secondary' : 'primary'}>
           <TrolleyIcon size={22} />
           {got > 0 ? 'Carry on shopping' : 'Go shopping'}
         </ButtonLink>

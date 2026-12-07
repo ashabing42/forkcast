@@ -239,6 +239,10 @@ One thing to buy. Tap the box to tick it off; press and hold the row for "I can'
 - Ticked items stay where they are, ticked; they don't move or disappear (decided, December 2026).
 - In shopping mode rows grow to 64px with an 18px name and a 30px box.
 
+### PeopleStepper
+
+How many people: a big number with "people" under it, a round deep coral outline minus on the left and plus on the right, on a `card`. One tap per person, 1 to 12; the button at the end of the range fades out. Used in Getting started, New plan and Settings.
+
 ### Switch
 
 On or off settings: reminders, Keep this stocked.
