@@ -258,7 +258,7 @@ Forkcast tracks food in two places:
 - The ingredient check can be skipped; Forkcast then assumes everything used was finished.
 
 **Cook mode built (decided, December 2026):**
-- **Where it starts:** **Start cooking** on Tonight, or tapping any meal in the plan. Each recipe has its own address (e.g. `/cook/curry`). The tab bar hides while cooking.
+- **Where it starts:** **Start cooking** on home for tonight's meal, or on a meal's recipe page (tap any meal in the plan to open it). Each recipe has its own address (e.g. `/cook/curry`). The tab bar hides while cooking.
 - **First screen:** the dish name, time, "For 2 people", the ingredients with amounts scaled to the plan's number of people (counted things in halves, weighed things to the nearest 5 g or ml), and a "Get out" list of equipment. If shopping has started and an ingredient for this meal is still unticked on the list, a warning says "Not bought yet". One coral button: **Start step 1**.
 - **Steps:** one per screen, big text, a coral progress bar ("Step 3 of 6"), **Back** and **Next** at the bottom (swipe, or arrow keys on a computer). **See ingredients** opens the list over the step, for exact amounts. The last step's button is **Cooked it**.
 - **Leave and come back:** **Stop cooking** keeps your place. Tonight's button then says **Carry on cooking**, and the first screen says **Carry on from step N**.
@@ -284,7 +284,8 @@ Forkcast tracks food in two places:
 - **Nothing tonight** (a day off, tonight skipped, or the plan starts later): a short line saying why, then the **next meal** on its own card, clearly marked **Next up on the menu** with its day and date in a blue label (e.g. "Tomorrow, Tuesday 8 December"). This replaced the old "Nothing planned tonight" card.
 - Any **prep to do now** for upcoming meals (e.g. "Take the chicken out of the freezer for tomorrow").
 - Any **use-it-soon nudges** (e.g. "Your chicken needs using by Thursday").
-- **The rest of your plan**: the dates, a short summary, any notes about the plan, then each day from tonight on (not repeating the meal in the big card; days gone by aren't shown). Each meal has its **⋯** button to swap, move or skip it, and tapping a dish opens it in cook mode. **New plan** sits beside the heading.
+- **Coming up** (the rest of the plan): the dates, a short summary, any notes about the plan, then each day from tonight on (not repeating the meal in the big card; days gone by aren't shown). Each meal has its **⋯** button to swap, move or skip it. **New plan** sits beside the heading.
+- **Tapping a meal opens its recipe page, not cook mode** (decided by Aisling, 8 December 2026). The page is the recipe card on lined paper: dish, time, steps and people, **You will need**, then **Ingredients** with amounts sized for the plan (anything still unticked on the list once shopping has started says **Not bought yet**). Below the card: any do-ahead note and the method. **Start cooking** stays at the bottom of the screen; the tab bar hides, and **Home** at the top goes back.
 - **Shopping list** at the end. It's the coral button when there's nothing to cook tonight.
 - If there's no plan, or it's finished: a clear prompt to make one.
 

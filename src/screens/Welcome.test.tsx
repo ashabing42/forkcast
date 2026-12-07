@@ -89,7 +89,7 @@ describe('Getting started', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/'))
-    expect(await screen.findByRole('heading', { name: 'The rest of your plan' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Coming up' })).toBeInTheDocument()
     expect(screen.getByText(/for 3 people/)).toBeInTheDocument()
     expect(loadPreferences()).toEqual({
       people: 3,

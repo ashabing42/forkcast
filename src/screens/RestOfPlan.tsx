@@ -24,7 +24,7 @@ import { isOnline, useOnlineRecipes } from '../data/onlineRecipes'
 import { daysToMoveTo, mealOn, moveMeal, shoppingStarted, skipMeal } from '../data/skip'
 import { peopleInWords, usePreferences } from '../data/preferences'
 import { wasCooked } from '../data/cook'
-import { cookPath } from '../navigation/routes'
+import { mealPath } from '../navigation/routes'
 import './RestOfPlan.css'
 
 const mixWords = { mine: 'your recipes', new: 'new recipes', mix: 'a mix of yours and new ones' }
@@ -42,7 +42,7 @@ type RestOfPlanProps = {
 }
 
 /**
- * The rest of your plan, below tonight's meal on home: every day until the next shop. Each meal can be
+ * Coming up: the rest of your plan, below tonight's meal on home: every day until the next shop. Each meal can be
  * swapped, moved to another day or skipped. Once shopping has started the plan is locked: meals can
  * move or be skipped, not swapped. Days gone by aren't shown.
  */
@@ -99,7 +99,7 @@ export function RestOfPlan({ plan, today, after, onChange }: RestOfPlanProps) {
         <div className="plan__heading">
           <p className="plan__range">{rangeInWords(fromDayKey(plan.start), plan.length)}</p>
           <h2 className="page-title" id="rest-of-plan">
-            The rest of your plan
+            Coming up
           </h2>
         </div>
         <ButtonLink to="new-plan" variant="small" className="plan__new">
@@ -145,7 +145,7 @@ export function RestOfPlan({ plan, today, after, onChange }: RestOfPlanProps) {
                   name={recipe.name}
                   prep={recipe.prep}
                   onChange={canChange ? () => setOpen({ day: d.day, meal: m.meal, step: 'choose' }) : undefined}
-                  cookPath={cookPath(m.recipeId)}
+                  recipePath={mealPath(m.recipeId)}
                 >
                   {m.swapped && <Tag tone="coral">Just swapped</Tag>}
                   {cooked && <Tag tone="coral">Cooked</Tag>}

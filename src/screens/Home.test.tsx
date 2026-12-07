@@ -115,13 +115,13 @@ describe('Home: tonight', () => {
   })
 })
 
-describe('Home: the rest of your plan', () => {
+describe('Home: coming up', () => {
   const thursday = new Date(2026, 11, 3)
   const week = dinnersFrom(thursday, ['curry', 'stir-fry', '', 'bolognese'])
 
   it("shows the planned days after tonight's meal", () => {
     render(<Home plan={week} today={thursday} />)
-    expect(screen.getByRole('heading', { name: 'The rest of your plan' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Coming up' })).toBeInTheDocument()
     expect(screen.getByText('Thu 3 → Sun 6 (4 days)')).toBeInTheDocument()
     expect(screen.getByText(/3 of 4 days planned/)).toBeInTheDocument()
     // Tonight's curry is in the big card, not repeated below.
@@ -184,5 +184,13 @@ describe('Home: the rest of your plan', () => {
   it('offers a new plan', () => {
     render(<Home plan={week} today={thursday} />)
     expect(screen.getByRole('link', { name: 'New plan' })).toHaveAttribute('href', '/new-plan')
+  })
+})
+
+describe('Home: tapping a meal', () => {
+  it('opens its recipe page, not cook mode', () => {
+    const thursday = new Date(2026, 11, 3)
+    render(<Home plan={dinnersFrom(thursday, ['curry', 'stir-fry'])} today={thursday} />)
+    expect(screen.getByRole('link', { name: 'Beef & broccoli stir-fry' })).toHaveAttribute('href', '/meal/stir-fry')
   })
 })

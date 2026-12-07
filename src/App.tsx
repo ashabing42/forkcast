@@ -8,10 +8,11 @@ import { loadPlan, readSavedPlan, recipeIdsIn } from './data/planner'
 import { usePreferences } from './data/preferences'
 import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
-import { cookKeyFromPath } from './navigation/routes'
+import { cookKeyFromPath, mealKeyFromPath } from './navigation/routes'
 import { usePathname, useRoute } from './navigation/useRoute'
 import { AccountScreen } from './screens/Account'
 import { Landing } from './screens/Landing'
+import { MealRecipe } from './screens/MealRecipe'
 import { Cook } from './screens/Cook'
 import { List } from './screens/List'
 import { NewPlan } from './screens/NewPlan'
@@ -40,8 +41,9 @@ function App() {
   // no plan on this phone. Everyone else goes straight to home (What's cooking?). /about always shows it.
   const isNew = !account.user && !prefs.done && !saved
   const route: Route = routeInAddress === 'tonight' && isNew ? 'about' : routeInAddress
-  // Making a plan, shopping, cooking and getting started hide the tab bar, so the whole screen is for the task.
-  const showTabBar = !['new-plan', 'first-plan', 'shop', 'cook', 'welcome'].includes(route)
+  // Making a plan, shopping, a meal's recipe page, cooking and getting started hide the tab bar, so the
+  // whole screen is for the task (the recipe page keeps Start cooking at the bottom instead).
+  const showTabBar = !['new-plan', 'first-plan', 'shop', 'meal', 'cook', 'welcome'].includes(route)
   const locked = account.available && !account.user && needsSignIn.includes(route)
 
   if (route === 'about') return <Landing />
@@ -70,6 +72,8 @@ function App() {
         <List plan={loadPlan()} />
       ) : route === 'pantry' ? (
         <Pantry />
+      ) : route === 'meal' ? (
+        <MealRecipe recipeId={mealKeyFromPath(pathname) ?? ''} plan={loadPlan()} />
       ) : route === 'cook' ? (
         // /cook on its own cooks tonight's dinner.
         <Cook recipeId={cookKeyFromPath(pathname) ?? loadTonight()?.meal?.recipeId ?? ''} plan={loadPlan()} />

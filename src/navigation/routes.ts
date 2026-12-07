@@ -2,7 +2,7 @@
 // so the phone's back button works. Cloudflare already sends every address to the app.
 
 // 'tonight' is home: What's cooking? with tonight's meal and the rest of the plan below it.
-export type Route = 'tonight' | 'recipes' | 'list' | 'pantry' | 'account' | 'cook' | 'new-plan' | 'shop' | 'welcome' | 'first-plan' | 'about'
+export type Route = 'tonight' | 'recipes' | 'list' | 'pantry' | 'account' | 'meal' | 'cook' | 'new-plan' | 'shop' | 'welcome' | 'first-plan' | 'about'
 
 const paths: Record<Route, string> = {
   tonight: '/',
@@ -10,6 +10,7 @@ const paths: Record<Route, string> = {
   list: '/list',
   pantry: '/pantry',
   account: '/account',
+  meal: '/meal',
   cook: '/cook',
   'new-plan': '/new-plan',
   shop: '/shopping',
@@ -26,6 +27,8 @@ export function routeFromPath(pathname: string): Route {
   const clean = pathname.replace(/\/+$/, '') || '/'
   // One recipe, like /recipes/716429, belongs to the Recipes tab.
   if (recipeKeyFromPath(clean) !== null) return 'recipes'
+  // A meal from your plan, like /meal/curry: its recipe, with Start cooking.
+  if (mealKeyFromPath(clean) !== null) return 'meal'
   // Cooking one recipe, like /cook/curry.
   if (cookKeyFromPath(clean) !== null) return 'cook'
   // Older addresses: the plan is part of home now, and Settings lives in Account.
@@ -49,6 +52,17 @@ export function recipeKeyFromPath(pathname: string): string | null {
 export function cookKeyFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/cook\/([a-z0-9:-]+)\/?$/)
   return match ? match[1] : null
+}
+
+/** A meal from your plan, from an address like /meal/curry, or null. */
+export function mealKeyFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/meal\/([a-z0-9:-]+)\/?$/)
+  return match ? match[1] : null
+}
+
+/** The recipe page for a meal in your plan: the card with what you need, then Start cooking. */
+export function mealPath(recipeId: string) {
+  return `/meal/${recipeId}`
 }
 
 /** Cook mode for one recipe, on its own address so leaving and coming back returns to it. */

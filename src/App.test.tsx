@@ -14,7 +14,7 @@ describe('App', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('heading', { name: 'The rest of your plan' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Coming up' })).toBeInTheDocument()
   })
 
   it('has Recipes, List, home, Pantry and Account in the tab bar, in that order', () => {

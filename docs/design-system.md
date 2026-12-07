@@ -145,6 +145,7 @@ Fonts (Google Fonts): Kalam 400/700, DM Sans 400/500/600/700.
 
 | Token | Value | Use |
 | --- | --- | --- |
+| `shadow-home` | `0 4px 12px rgba(30,40,70,0.22)` | The gingham home button in the tab bar. |
 | `shadow-card` | `0 6px 18px rgba(80,50,20,0.10)` | The recipe card on Tonight. Most cards have a border and no shadow. |
 | `shadow-note` | `0 3px 8px rgba(80,50,20,0.12)` | Sticky notes. |
 | `shadow-sheet` | `0 -6px 24px rgba(58,36,22,0.18)` | Bottom sheets. |
@@ -257,10 +258,10 @@ On or off settings: reminders, Keep this stocked.
 
 The main places, in this order: Recipes, List, home, Pantry, Account. Always at the bottom, 80px tall, white with a `--line` top border (changed 7 December 2026: Tonight and Plan became one home screen).
 
-- **Home** is in the middle: a bigger coral circle (72px, `--coral` with an `--on-coral` bowl, `--shadow-home`) sitting in a round bump in the bar. No words under it; it's called "Home" for screen readers. It's always coral, selected or not.
+- **Home** is in the middle: a round gingham "plate" (86px, 12px `--gingham` checks, 2px white rim, `--shadow-home`) in a round bump in the bar, with a 56px white centre holding the bowl. The bowl is coral on home and `--muted` on the other tabs. No words under it; it's called "Home" for screen readers. (Chosen design E, 8 December 2026.)
 - **Account** uses a little person icon. It holds Settings (people, diet, kitchen) and who you're signed in as. There's no settings gear anywhere else.
 - The selected tab is blue (`--blue`, bold). The others are `--muted`.
-- Hidden in shopping mode, while cooking, while making a plan and in Getting started, so the whole screen is for the task.
+- Hidden in shopping mode, while cooking, on a meal's recipe page, while making a plan and in Getting started, so the whole screen is for the task.
 
 ### SectionTabs
 

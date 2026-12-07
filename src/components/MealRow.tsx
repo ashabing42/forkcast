@@ -13,12 +13,12 @@ type MealRowProps = {
   children?: ReactNode
   /** Opens what you can do with the meal: swap it, move it to another day, or skip it. */
   onChange?: () => void
-  /** Where tapping the dish goes: its recipe in cook mode (/cook/curry). */
-  cookPath?: string
+  /** Where tapping the dish goes: its recipe page (/meal/curry). */
+  recipePath?: string
 }
 
 /** One meal in Your plan: thumbnail, meal and time, dish name, an optional prep note and a button to change it. */
-export function MealRow({ kicker, name, prep, children, onChange, cookPath }: MealRowProps) {
+export function MealRow({ kicker, name, prep, children, onChange, recipePath }: MealRowProps) {
   return (
     <li className="meal-row">
       <div className="meal-row__thumb" role="img" aria-label="Photo of the dish">
@@ -27,8 +27,8 @@ export function MealRow({ kicker, name, prep, children, onChange, cookPath }: Me
       <div className="meal-row__text">
         <span className="meal-row__kicker">{kicker}</span>
         <h3 className="meal-row__name">
-          {cookPath ? (
-            <Link to="cook" path={cookPath} className="meal-row__open">
+          {recipePath ? (
+            <Link to="meal" path={recipePath} className="meal-row__open">
               {name}
             </Link>
           ) : (

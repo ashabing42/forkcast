@@ -17,7 +17,8 @@ const right: Tab[] = [
 
 /**
  * The main places, always at the bottom: Recipes, List, home in the middle, Pantry, Account.
- * Home is a big coral bowl in a round bump, with no words under it. The selected tab is blue.
+ * Home is a round gingham plate in a bump in the middle, with no words under it: its bowl is coral
+ * on home and brown elsewhere. The selected tab is blue.
  */
 export function TabBar({ current }: { current: Route }) {
   const tab = ({ route, label, Icon }: Tab) => {
@@ -46,7 +47,9 @@ export function TabBar({ current }: { current: Route }) {
           aria-label="Home"
           aria-current={home ? 'page' : undefined}
         >
-          <BowlIcon size={36} strokeWidth={2} />
+          <span className="tab-bar__plate">
+            <BowlIcon size={36} strokeWidth={2.2} />
+          </span>
         </Link>
       </div>
       {right.map(tab)}

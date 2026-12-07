@@ -64,7 +64,7 @@
   --shadow-card: 0 6px 18px rgba(80, 50, 20, 0.1);
   --shadow-note: 0 3px 8px rgba(80, 50, 20, 0.12);
   --shadow-sheet: 0 -6px 24px rgba(58, 36, 22, 0.18);
-  --shadow-home: 0 4px 12px rgba(169, 69, 42, 0.3);
+  --shadow-home: 0 4px 12px rgba(30, 40, 70, 0.22);
   /* The dimmed screen behind a bottom sheet */
   --scrim: rgba(58, 36, 22, 0.35);
 }
