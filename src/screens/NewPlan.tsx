@@ -103,7 +103,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
     }
     const choices = { days: length, meals, mix }
     saveChoices(choices)
-    savePlan(buildPlan(start, choices, offInRange, people))
+    // The first plan uses our starter recipes (they're "your recipes" until you add your own).
+    savePlan(buildPlan(start, first ? { ...choices, mix: 'mine' } : choices, offInRange, people))
     navigate('plan')
   }
 
