@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { AmountField } from '../components/AmountField'
+import { BottomSheet } from '../components/BottomSheet'
 import { Button, ButtonLink } from '../components/Button'
+import { Confirmation } from '../components/Confirmation'
 import { BackIcon, TickIcon } from '../components/icons'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
@@ -320,23 +322,16 @@ function Steps({
       </div>
 
       {showIngredients && (
-        <div className="sheet-backdrop" onClick={() => setShowIngredients(false)}>
-          <div
-            className="sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Ingredients"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span className="sheet__handle" aria-hidden="true" />
-            <h2 className="sheet__title">Ingredients</h2>
-            <p className="small muted">
-              For {recipe.people} {recipe.people === 1 ? 'person' : 'people'}
-            </p>
-            <IngredientList recipe={recipe} />
-            <Button onClick={() => setShowIngredients(false)}>Back to step {step + 1}</Button>
-          </div>
-        </div>
+        <BottomSheet
+          title="Ingredients"
+          onClose={() => setShowIngredients(false)}
+          actions={<Button onClick={() => setShowIngredients(false)}>Back to step {step + 1}</Button>}
+        >
+          <p className="small muted">
+            For {recipe.people} {recipe.people === 1 ? 'person' : 'people'}
+          </p>
+          <IngredientList recipe={recipe} />
+        </BottomSheet>
       )}
     </main>
   )
@@ -421,19 +416,11 @@ function Done({ recipe, progress }: { recipe: CookRecipe; progress: CookProgress
         <h1 className="page-title">Enjoy your {recipe.name.charAt(0).toLowerCase() + recipe.name.slice(1)}</h1>
       </header>
 
-      <div className="confirmation" role="status">
-        <span className="confirmation__tick" aria-hidden="true">
-          <TickIcon size={18} strokeWidth={2.8} />
-        </span>
-        <div>
-          <p className="item">Marked as cooked.</p>
-          <p className="small">
-            {progress.results.length || !toCheck(recipe).length
-              ? 'Your pantry is up to date.'
-              : "Next time you open Pantry, it'll ask how much is left."}
-          </p>
-        </div>
-      </div>
+      <Confirmation title="Marked as cooked.">
+        {progress.results.length || !toCheck(recipe).length
+          ? 'Your pantry is up to date.'
+          : "Next time you open Pantry, it'll ask how much is left."}
+      </Confirmation>
 
       {progress.results.length > 0 && (
         <ul className="cook__card cook__ingredients" aria-label="What's left">

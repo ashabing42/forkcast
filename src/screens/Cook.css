@@ -132,28 +132,3 @@
   align-self: center;
 }
 
-/* Confirmation: coral border on coral tint, with a round tick. */
-.confirmation {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 2px solid var(--coral);
-  border-radius: var(--radius-lg);
-  background: var(--coral-tint);
-  color: var(--coral-text);
-}
-.confirmation .item {
-  color: var(--ink);
-}
-.confirmation__tick {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--coral);
-  color: var(--on-coral);
-}
