@@ -153,8 +153,11 @@ export function food(name: string): Food {
 
 /** "onion" → "onions", "tomato" → "tomatoes". */
 export function plural(name: string) {
-  const known = foods[foodKey(name)]?.plural
+  const key = foodKey(name)
+  const known = foods[key]?.plural
   if (known) return known
+  // Already plural: recipes often say "2 garlic cloves" or "3 eggs", filed as "garlic clove" and "egg".
+  if (!foods[key] && (foods[key.replace(/es$/, '')] || foods[key.replace(/s$/, '')])) return name
   if (/(s|sh|ch|x)$/.test(name)) return `${name}es`
   return `${name}s`
 }
