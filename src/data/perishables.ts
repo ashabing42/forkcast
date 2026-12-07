@@ -5,7 +5,6 @@
 // The numbers are a first guess, to be agreed with Aisling (PRD open question 4).
 import { foodKey } from './foods'
 import { addDays, fromDayKey, recipeById, type DayKey, type MealType, type Plan, dayKey } from './planner'
-import { sampleIngredients } from './sampleIngredients'
 
 /** How many days each fresh food keeps, counting the plan's first day as day 1. */
 export const keepsForDays: Record<string, number> = {
@@ -45,7 +44,7 @@ export type UseBy = { food: string; day: DayKey }
 
 /** The fresh food in a recipe that goes off first, and the last day it's good, or null if nothing goes off. */
 export function lastGoodDay(recipeId: string, plan: Plan): UseBy | null {
-  const ingredients = sampleIngredients[recipeId]?.ingredients ?? []
+  const ingredients = recipeById(recipeId)?.ingredients ?? []
   let first: { food: string; days: number } | null = null
   for (const ingredient of ingredients) {
     const key = foodKey(ingredient.name)

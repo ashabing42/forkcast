@@ -39,7 +39,7 @@ export function Welcome({ today }: { today?: Date }) {
       equipment: equipment.length ? equipment : defaultEquipment,
       done: true,
     })
-    savePlan(buildPlan(addDays(today ?? new Date(), 1), defaultChoices, [], people))
+    savePlan(buildPlan(addDays(today ?? new Date(), 1), { ...defaultChoices, mix: 'mine' }, [], people))
     navigate('plan')
   }
 

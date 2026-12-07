@@ -50,4 +50,46 @@ describe('our recipe server', () => {
   it("doesn't know other addresses", async () => {
     expect((await get('/api/nope'))?.status).toBe(404)
   })
+
+  it('passes your diet and foods to avoid on to the search', async () => {
+    const fetchMock = spoonacularAnswers(200, { results: [] })
+    await get('/api/recipes?q=curry&diet=Vegan,Gluten%20free&avoid=nuts,mushrooms')
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0 as never]))
+    expect(url.searchParams.get('diet')).toBe('vegan')
+    expect(url.searchParams.get('intolerances')).toBe('gluten,peanut,tree nut')
+    expect(url.searchParams.get('excludeIngredients')).toBe('nuts,mushrooms')
+  })
+
+  it('finds recipes for a plan, with protein and equipment, for one meal', async () => {
+    const fetchMock = spoonacularAnswers(200, {
+      results: [
+        {
+          id: 5, title: 'Tofu bowl', readyInMinutes: 25, servings: 2, vegan: true,
+          nutrition: { nutrients: [{ name: 'Protein', amount: 31.4, unit: 'g' }] },
+          analyzedInstructions: [{ steps: [{ step: 'Fry.', equipment: [{ name: 'frying pan' }] }] }],
+        },
+      ],
+    })
+    const response = await get('/api/plan-recipes?meal=dinner&diet=Vegan&minProtein=25')
+    expect(await response?.json()).toEqual([
+      { id: 5, title: 'Tofu bowl', image: null, minutes: 25, serves: 2, diet: ['Vegan'], protein: 31, equipment: ['frying pan'] },
+    ])
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0 as never]))
+    expect(url.searchParams.get('type')).toBe('main course')
+    expect(url.searchParams.get('minProtein')).toBe('25')
+    expect(url.searchParams.get('diet')).toBe('vegan')
+  })
+
+  it('refuses plan recipes for a meal it does not know', async () => {
+    expect((await get('/api/plan-recipes?meal=elevenses'))?.status).toBe(404)
+  })
+
+  it('fetches several recipes at once for a plan', async () => {
+    const fetchMock = spoonacularAnswers(200, [{ id: 1, title: 'A' }, { id: 2, title: 'B' }])
+    const response = await get('/api/recipes/bulk?ids=1,2,2,x')
+    expect(((await response!.json()) as { id: number }[]).map((r: { id: number }) => r.id)).toEqual([1, 2])
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0 as never]))
+    expect(url.pathname).toBe('/recipes/informationBulk')
+    expect(url.searchParams.get('ids')).toBe('1,2')
+  })
 })

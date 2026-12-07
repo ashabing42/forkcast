@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { freshProgress, saveProgress } from '../data/cook'
-import { buildPlan, readSavedPlan, savePlan } from '../data/planner'
+import { readSavedPlan, savePlan } from '../data/planner'
+import { dinnersFrom } from '../test/plans'
 import { sampleTonight, tonightFrom } from '../data/tonight'
 import { Tonight } from './Tonight'
 
@@ -56,7 +57,7 @@ describe('Tonight', () => {
 
   describe('from your plan', () => {
     // Dinners from Wednesday: curry, stir-fry, bolognese.
-    const plan = buildPlan(wednesday, { days: 3, meals: ['dinner'], mix: 'mix' })
+    const plan = dinnersFrom(wednesday, ['curry', 'stir-fry', 'bolognese'])
 
     it("shows tonight's dinner and tonight's prep for tomorrow", () => {
       render(<Tonight plan={tonightFrom(plan, wednesday)} today={wednesday} />)

@@ -12,6 +12,7 @@ import {
 } from './planner'
 import { loadPreferences } from './preferences'
 import { whereItWent } from './skip'
+import { isOnline } from './onlineRecipes'
 
 export type TonightMeal = {
   /** The recipe in the planner, so Start cooking knows what to cook. */
@@ -91,13 +92,15 @@ export function tonightFrom(plan: Plan, today: Date): TonightPlan | null {
 
   const planned = tonightOrder.map((t) => day.meals.find((m) => m.meal === t)).find(Boolean)
   const recipe = planned && recipeById(planned.recipeId)
-  if (planned && recipe) {
+  // A Spoonacular recipe that hasn't arrived yet: show the meal while it loads.
+  const loading = planned && !recipe && isOnline(planned.recipeId)
+  if (planned && (recipe || loading)) {
     return {
       meal: {
-        recipeId: recipe.id,
-        name: recipe.name,
+        recipeId: planned.recipeId,
+        name: recipe ? recipe.name : "Getting tonight's recipe…",
         time: times[planned.meal],
-        minutes: recipe.minutes,
+        minutes: recipe ? recipe.minutes : 0,
         serves: plan.people ?? loadPreferences().people,
         diet: [],
         meal: planned.meal,

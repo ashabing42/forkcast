@@ -3,7 +3,8 @@ import { GinghamStrip } from './components/Gingham'
 import { SignInScreen } from './components/SignIn'
 import { TabBar } from './components/TabBar'
 import { useAccount } from './data/account'
-import { loadPlan, readSavedPlan } from './data/planner'
+import { useOnlineRecipes } from './data/onlineRecipes'
+import { loadPlan, readSavedPlan, recipeIdsIn } from './data/planner'
 import { usePreferences } from './data/preferences'
 import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
@@ -31,9 +32,13 @@ function App() {
   const pathname = usePathname()
   const account = useAccount()
   const prefs = usePreferences()
+  // Spoonacular recipes in your plan are fetched again when the app opens (they're kept for an hour),
+  // and every screen draws again when they arrive.
+  const saved = readSavedPlan()
+  useOnlineRecipes(saved ? recipeIdsIn(saved) : [])
   // The main address shows the landing page to someone new: not signed in, no questions answered,
   // no plan on this phone. Everyone else goes straight to Tonight. /about always shows it.
-  const isNew = !account.user && !prefs.done && !readSavedPlan()
+  const isNew = !account.user && !prefs.done && !saved
   const route: Route = routeInAddress === 'tonight' && isNew ? 'about' : routeInAddress
   // Making a plan, shopping, cooking, getting started and Settings hide the tab bar, so the whole screen is for the task.
   const showTabBar = !['new-plan', 'shop', 'cook', 'welcome', 'settings'].includes(route)

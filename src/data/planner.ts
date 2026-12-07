@@ -1,6 +1,12 @@
-// The week planner: the choices you make on "New plan" and the sample plan Forkcast builds from them.
-// Recipes here are made up so we can see the screens working. Real recipes and saved plans come
-// later with Supabase and Spoonacular.
+// The week planner: the choices you make on "New plan" and the plan Forkcast builds from them.
+// Recipes come from recipeBook.ts (yours and Forkcast's own) and, for new recipes, from Spoonacular
+// (onlineRecipes.ts). Which recipes may be picked follows your settings (recipeRules.ts).
+import { myRecipes, recipeById, suggestedRecipes, type PlanRecipe } from './recipeBook'
+import { breaksRules, isHighProtein, rulesFrom, wantsHighProtein, type Rules } from './recipeRules'
+import { loadPreferences } from './preferences'
+
+export { recipeById } from './recipeBook'
+export type { PlanRecipe as Recipe } from './recipeBook'
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snacks'
 export type RecipeMix = 'mine' | 'new' | 'mix'
@@ -109,63 +115,6 @@ export function saveChoices(choices: PlanChoices) {
   }
 }
 
-// --- Sample recipes ------------------------------------------------------------
-
-export type Recipe = {
-  id: string
-  name: string
-  meal: MealType
-  minutes: number
-  /** mine = saved in My recipes. new = a suggestion you haven't cooked yet. */
-  source: 'mine' | 'new'
-  /** Something to do ahead, like "Soak the chickpeas the night before". */
-  prep?: string
-}
-
-export const sampleRecipes: Recipe[] = [
-  { id: 'porridge', name: 'Apple & cinnamon porridge', meal: 'breakfast', minutes: 10, source: 'mine' },
-  { id: 'overnight-oats', name: 'Overnight oats with berries', meal: 'breakfast', minutes: 5, source: 'new', prep: 'Make it the night before' },
-  { id: 'eggs-toast', name: 'Scrambled eggs on toast', meal: 'breakfast', minutes: 10, source: 'mine' },
-  { id: 'yogurt-bowl', name: 'Yogurt, banana & granola', meal: 'breakfast', minutes: 5, source: 'new' },
-  { id: 'shakshuka', name: 'Quick shakshuka', meal: 'breakfast', minutes: 20, source: 'new' },
-
-  { id: 'lentil-soup', name: 'Red lentil soup', meal: 'lunch', minutes: 30, source: 'mine' },
-  { id: 'chicken-wrap', name: 'Chicken & salad wraps', meal: 'lunch', minutes: 15, source: 'new' },
-  { id: 'tuna-pasta', name: 'Tuna pasta salad', meal: 'lunch', minutes: 20, source: 'mine' },
-  { id: 'halloumi-bowl', name: 'Halloumi & couscous bowl', meal: 'lunch', minutes: 20, source: 'new' },
-  { id: 'cheese-toastie', name: 'Cheese & onion toastie', meal: 'lunch', minutes: 10, source: 'mine' },
-
-  { id: 'hummus', name: 'Hummus & carrot sticks', meal: 'snacks', minutes: 5, source: 'mine' },
-  { id: 'energy-balls', name: 'Oat & date energy balls', meal: 'snacks', minutes: 15, source: 'new' },
-  { id: 'apple-pb', name: 'Apple & peanut butter', meal: 'snacks', minutes: 5, source: 'mine' },
-  { id: 'banana-bread', name: 'Easy banana bread', meal: 'snacks', minutes: 60, source: 'new' },
-
-  { id: 'curry', name: 'Chickpea & spinach curry', meal: 'dinner', minutes: 35, source: 'mine', prep: 'Soak the chickpeas the night before' },
-  { id: 'stir-fry', name: 'Beef & broccoli stir-fry', meal: 'dinner', minutes: 25, source: 'new', prep: 'Move the beef to the fridge the night before' },
-  { id: 'bolognese', name: 'Spaghetti bolognese', meal: 'dinner', minutes: 40, source: 'mine' },
-  { id: 'salmon', name: 'Lemon salmon with potatoes', meal: 'dinner', minutes: 30, source: 'new' },
-  { id: 'chicken-tray', name: 'Chicken & veg traybake', meal: 'dinner', minutes: 45, source: 'mine' },
-  { id: 'risotto', name: 'Mushroom risotto', meal: 'dinner', minutes: 35, source: 'new' },
-  { id: 'fajitas', name: 'Chicken fajitas', meal: 'dinner', minutes: 25, source: 'mine' },
-  { id: 'dal', name: 'Spinach dal with rice', meal: 'dinner', minutes: 30, source: 'new' },
-]
-
-function recipesFor(meal: MealType, mix: RecipeMix) {
-  const forMeal = sampleRecipes.filter((r) => r.meal === meal)
-  if (mix === 'mix') {
-    // Take turns: one of yours, one new, so a mixed plan really is mixed.
-    const mine = forMeal.filter((r) => r.source === 'mine')
-    const fresh = forMeal.filter((r) => r.source === 'new')
-    const out: Recipe[] = []
-    for (let i = 0; i < Math.max(mine.length, fresh.length); i++) {
-      if (mine[i]) out.push(mine[i])
-      if (fresh[i]) out.push(fresh[i])
-    }
-    return out
-  }
-  return forMeal.filter((r) => r.source === mix)
-}
-
 // --- The plan --------------------------------------------------------------------
 
 export type PlannedMeal = {
@@ -182,6 +131,16 @@ export type PlanDay = {
   /** Meals skipped on this day, and which recipe it was. The recipes moved on to later days (PRD 3.8). */
   skipped?: { meal: MealType; recipeId: string }[]
 }
+
+/**
+ * Something to tell you about how the plan was filled, for one meal:
+ * - none: no recipe fits, so that meal isn't in the plan.
+ * - repeats: not enough recipes fit for a different one every day, so some repeat.
+ * - few-high-protein: not enough high-protein recipes, so some others are in too.
+ * - offline: Spoonacular couldn't be reached, so new recipes came from Forkcast's own.
+ */
+export type PlanNote = { meal: MealType; kind: 'none' | 'repeats' | 'few-high-protein' | 'offline' }
+
 export type Plan = {
   start: DayKey
   /** How many days the plan covers now, including any added by skipping. */
@@ -193,33 +152,110 @@ export type Plan = {
   days: PlanDay[]
   /** How many people to cook for. Plans made before we asked use the number in Settings. */
   people?: number
+  /** Your diet, foods to avoid and equipment when the plan was made. Swaps follow these. */
+  rules?: Rules
+  /** Every recipe that fitted, for each meal, in the order they're offered. Swaps pick from these. */
+  pools?: Partial<Record<MealType, string[]>>
+  notes?: PlanNote[]
 }
 
-export function recipeById(id: string): Recipe | undefined {
-  return sampleRecipes.find((r) => r.id === id)
+/** The least a planner needs to know about a recipe to pick it. Spoonacular results have no ingredients yet. */
+export type Pickable = Pick<PlanRecipe, 'id' | 'name' | 'source' | 'protein' | 'diet' | 'needs' | 'ingredients'>
+
+/** One of yours, one new, in turn, so a mixed plan really is mixed. */
+function takeTurns<T>(a: T[], b: T[]): T[] {
+  const out: T[] = []
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (a[i]) out.push(a[i])
+    if (b[i]) out.push(b[i])
+  }
+  return out
 }
 
-/** Builds a sample plan: one recipe per chosen meal on every day that's switched on. No repeats until we run out. */
-export function buildPlan(start: Date, choices: PlanChoices, daysOff: DayKey[] = [], people?: number): Plan {
-  const pools = Object.fromEntries(mealTypes.map((m) => [m, recipesFor(m, choices.mix)])) as Record<MealType, Recipe[]>
-  const meals = mealTypes.filter((m) => choices.meals.includes(m))
+export type PlanOptions = {
+  /** Defaults to what's in Settings now. */
+  rules?: Rules
+  /** New recipes for each meal from Spoonacular. Without them, new recipes are Forkcast's own. */
+  online?: Partial<Record<MealType, Pickable[]>>
+  /** Meals Spoonacular was asked about but didn't answer. */
+  onlineFailed?: MealType[]
+}
+
+/**
+ * The recipes a meal can be filled from, best first, with what to tell you about them.
+ * Recipes that break your rules are never in it. High-protein ones come first when you asked for
+ * that, and the rest only join if there aren't enough for every day.
+ */
+export function recipesFor(meal: MealType, mix: RecipeMix, needed: number, options: PlanOptions = {}) {
+  const rules = options.rules ?? rulesFrom(loadPreferences())
+  const fits = (r: Pickable) => breaksRules(r as PlanRecipe, rules) === null
+  const mine: Pickable[] = mix === 'new' ? [] : myRecipes().filter((r) => r.meals.includes(meal) && fits(r))
+  const fromOnline = options.online?.[meal]
+  // A new suggestion with the same name as one of yours isn't new.
+  const yours = new Set(myRecipes().map((r) => r.name.toLowerCase()))
+  const fresh: Pickable[] =
+    mix === 'mine'
+      ? []
+      : (fromOnline ?? suggestedRecipes.filter((r) => r.meals.includes(meal))).filter((r) => fits(r) && !yours.has(r.name.toLowerCase()))
+  let pool = mix === 'mix' ? takeTurns(mine, fresh) : [...mine, ...fresh]
+  const notes: PlanNote['kind'][] = []
+  if (mix !== 'mine' && options.onlineFailed?.includes(meal)) notes.push('offline')
+  if (wantsHighProtein(rules)) {
+    const high = pool.filter((r) => isHighProtein(r, meal))
+    const rest = pool.filter((r) => !isHighProtein(r, meal))
+    if (high.length >= needed) pool = high
+    else {
+      pool = [...high, ...rest]
+      if (rest.length && needed > 0) notes.push('few-high-protein')
+    }
+  }
+  if (!pool.length) notes.push('none')
+  else if (pool.length < needed) notes.push('repeats')
+  return { pool: pool.map((r) => r.id), notes }
+}
+
+/**
+ * Builds a plan: one recipe per chosen meal on every day that's switched on, following your
+ * settings. No repeats until we run out; if we do, recipes repeat and the plan says so.
+ */
+export function buildPlan(
+  start: Date,
+  choices: PlanChoices,
+  daysOff: DayKey[] = [],
+  people?: number,
+  options: PlanOptions = {},
+): Plan {
+  const rules = options.rules ?? rulesFrom(loadPreferences())
+  const dayKeys = planDays(start, choices.days)
+  const daysOn = dayKeys.filter((d) => !daysOff.includes(d)).length
+  const pools: Partial<Record<MealType, string[]>> = {}
+  const notes: PlanNote[] = []
+  for (const meal of mealTypes.filter((m) => choices.meals.includes(m))) {
+    const found = recipesFor(meal, choices.mix, daysOn, { ...options, rules })
+    found.notes.forEach((kind) => notes.push({ meal, kind }))
+    if (found.pool.length) pools[meal] = found.pool
+  }
+  const meals = mealTypes.filter((m) => pools[m])
   let onDay = 0
-  const days = planDays(start, choices.days).map((day): PlanDay => {
+  const days = dayKeys.map((day): PlanDay => {
     if (daysOff.includes(day)) return { day, off: true, meals: [] }
     const planned = meals.map((meal) => {
-      const pool = pools[meal]
-      return { meal, recipeId: pool[onDay % pool.length].id }
+      const pool = pools[meal]!
+      return { meal, recipeId: pool[onDay % pool.length] }
     })
     onDay++
     return { day, off: false, meals: planned }
   })
-  const plan: Plan = { start: dayKey(start), length: choices.days, mix: choices.mix, mealTypes: meals, days }
+  const plan: Plan = { start: dayKey(start), length: choices.days, mix: choices.mix, mealTypes: meals, days, rules, pools }
+  if (notes.length) plan.notes = notes
   return people === undefined ? plan : { ...plan, people }
 }
 
 /** Swaps one meal for the next suggestion that isn't already in the plan (or the next one at all, if every recipe is used). */
 export function swapMeal(plan: Plan, day: DayKey, meal: MealType): Plan {
-  const pool = recipesFor(meal, plan.mix)
+  // Plans made before we kept the recipes that fitted: work them out again from the plan's rules.
+  const pool = plan.pools?.[meal] ?? recipesFor(meal, plan.mix, 0, { rules: plan.rules }).pool
+  if (!pool.length) return plan
   const inPlan = new Set(plan.days.flatMap((d) => d.meals.map((m) => m.recipeId)))
   return {
     ...plan,
@@ -229,14 +265,29 @@ export function swapMeal(plan: Plan, day: DayKey, meal: MealType): Plan {
         ...d,
         meals: d.meals.map((m) => {
           if (m.meal !== meal) return m
-          const at = pool.findIndex((r) => r.id === m.recipeId)
+          const at = pool.indexOf(m.recipeId)
           const after = [...pool.slice(at + 1), ...pool.slice(0, at + 1)]
-          const next = after.find((r) => !inPlan.has(r.id)) ?? after[0]
-          return { meal, recipeId: next.id, swapped: true }
+          // Never "swap" for the same dish under another name (a starter recipe and its older copy).
+          const name = recipeById(m.recipeId)?.name
+          const other = after.filter((id) => id !== m.recipeId && (!name || recipeById(id)?.name !== name))
+          const next = other.find((id) => !inPlan.has(id)) ?? other[0]
+          if (!next) return m
+          return { meal, recipeId: next, swapped: true }
         }),
       }
     }),
   }
+}
+
+/** Can this meal be swapped for something else at all? */
+export function canSwap(plan: Plan, meal: MealType) {
+  const pool = plan.pools?.[meal] ?? recipesFor(meal, plan.mix, 0, { rules: plan.rules }).pool
+  return pool.length > 1
+}
+
+/** Every recipe the plan uses, by id. */
+export function recipeIdsIn(plan: Plan): string[] {
+  return [...new Set(plan.days.flatMap((d) => [...d.meals.map((m) => m.recipeId), ...(d.skipped ?? []).map((s) => s.recipeId)]))]
 }
 
 /** Announced whenever the plan changes, so a signed-in account can keep a copy. */

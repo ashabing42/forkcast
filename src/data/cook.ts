@@ -6,10 +6,10 @@
 import { foodKey, plural } from './foods'
 import { addToPantry, amountInWords, pantryItem, runOut, setAmount, type PantryAmount } from './pantry'
 import { dayKey, recipeById } from './planner'
+import { cleanUnit, inMetric, isCounted, tinyUnits } from './shoppingList'
 import { loadPreferences } from './preferences'
 import { changedOnPhone, savedThings } from './saved'
-import { sampleIngredients, type ListIngredient } from './sampleIngredients'
-import { sampleSteps } from './sampleSteps'
+import type { ListIngredient } from './sampleIngredients'
 
 export type CookIngredient = {
   /** The food it's filed under ("basmati rice"), which is how the pantry knows it. */
@@ -36,13 +36,6 @@ export type CookRecipe = {
 
 // --- Amounts, scaled to the number of people -----------------------------------------------
 
-const metricUnits: Record<string, { unit: 'g' | 'ml'; times: number }> = {
-  g: { unit: 'g', times: 1 },
-  kg: { unit: 'g', times: 1000 },
-  ml: { unit: 'ml', times: 1 },
-  l: { unit: 'ml', times: 1000 },
-}
-
 function halves(n: number) {
   const rounded = Math.round(n * 2) / 2
   const whole = Math.floor(rounded)
@@ -64,22 +57,30 @@ function scaleIngredient(i: ListIngredient, scale: number): CookIngredient {
   const base = { food: key, name: capital(i.name) }
   if (i.amount === null || !(i.amount > 0)) return { ...base, amount: 'to taste', used: null, ask: false }
   const value = i.amount * scale
-  const unit = i.unit.trim().toLowerCase()
-  const metric = metricUnits[unit]
+  const unit = cleanUnit(i.unit)
+  // Grams and millilitres, whatever the recipe used: ounces, pounds, litres and cups are converted
+  // the same way as on the shopping list (PRD 3.10).
+  const metric = inMetric({ ...i, amount: value })
   if (metric) {
-    const v = nearest5(value * metric.times)
+    const v = nearest5(metric.value)
     const amount = v >= 1000 ? `${Math.round(v / 100) / 10} ${metric.unit === 'g' ? 'kg' : 'litres'}` : `${v} ${metric.unit}`
     // Weighed food comes in bags and cartons, so there may well be some left.
     return { ...base, amount, used: { value: v, unit: metric.unit }, ask: true }
   }
-  if (unit === '') {
+  if (isCounted(i.unit)) {
     // Counted things: you bought what the recipe needs, so they're used up.
     const n = halves(value)
     return { ...base, name: value > 1 ? capital(plural(i.name)) : base.name, amount: n, used: { value, unit: 'count' }, ask: false }
   }
-  if (unit === 'tsp' || unit === 'tbsp') {
+  if (unit === 'tsp' || unit === 'teaspoon' || unit === 'tbsp' || unit === 'tablespoon') {
     // A spoonful from a jar or bottle: the pantry assumes there's still some (PRD 3.4).
-    return { ...base, amount: `${halves(value)} ${unit}`, used: null, ask: false }
+    const short = unit === 'teaspoon' ? 'tsp' : unit === 'tablespoon' ? 'tbsp' : unit
+    return { ...base, amount: `${halves(value)} ${short}`, used: null, ask: false }
+  }
+  if (tinyUnits.has(unit)) {
+    // A pinch or a dash stays as it is, and nobody needs asking what's left of it.
+    const n = halves(value)
+    return { ...base, amount: `${n === '0' ? '½' : n} ${value > 1 ? plural(unit) : unit}`, used: null, ask: false }
   }
   const n = halves(value)
   const many = value > 1
@@ -91,18 +92,16 @@ function scaleIngredient(i: ListIngredient, scale: number): CookIngredient {
 /** A planner recipe, ready to cook for this many people. undefined if we don't know how to cook it. */
 export function cookRecipe(id: string, people: number = loadPreferences().people): CookRecipe | undefined {
   const recipe = recipeById(id)
-  const ingredients = sampleIngredients[id]
-  const method = sampleSteps[id]
-  if (!recipe || !ingredients || !method) return undefined
-  const scale = people / ingredients.serves
+  if (!recipe) return undefined
+  const scale = people / recipe.serves
   return {
     id,
     name: recipe.name,
     minutes: recipe.minutes,
     people,
-    ingredients: ingredients.ingredients.map((i) => scaleIngredient(i, scale)),
-    equipment: method.equipment,
-    steps: method.steps,
+    ingredients: recipe.ingredients.map((i) => scaleIngredient(i, scale)),
+    equipment: recipe.equipment,
+    steps: recipe.steps,
   }
 }
 

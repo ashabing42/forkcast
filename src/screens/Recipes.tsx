@@ -26,6 +26,8 @@ import {
   type RecipeProblem,
   type RecipeSummary,
 } from '../data/recipes'
+import { loadPreferences } from '../data/preferences'
+import { filtersFor, rulesFrom } from '../data/recipeRules'
 import { deleteSample, restoreAllSamples, restoreSample, useDeletedSamples } from '../data/myRecipes'
 import { starterRecipe, starterRecipes, type StarterRecipe } from '../data/starterRecipes'
 import { CHANGE, navigate, openRecipe, recipeKeyFromPath } from '../navigation/routes'
@@ -64,7 +66,8 @@ export function Recipes() {
   const runSearch = (words: string) => {
     setSearched(words)
     setResults({ state: 'loading' })
-    searchRecipes(words).then((r) => setResults(fromResult(r)))
+    // Only recipes that fit your diet and leave out the foods you avoid (Settings).
+    searchRecipes(words, filtersFor(rulesFrom(loadPreferences()))).then((r) => setResults(fromResult(r)))
   }
 
   if (key === 'add') return <AddRecipe />

@@ -112,7 +112,7 @@ function MenuCard({ meal, today, onSkip }: { meal: TonightMeal; today: Date; onS
       <RecipeCard kicker={`On the menu tonight · ${meal.time}`} title={meal.name}>
         <div className="tonight__facts">
           {cooked && <Tag tone="coral">Cooked</Tag>}
-          <Tag>{meal.minutes} min</Tag>
+          {meal.minutes > 0 && <Tag>{meal.minutes} min</Tag>}
           <span>Serves {meal.serves}</span>
           {meal.diet.map((d) => (
             <span key={d}>· {d}</span>

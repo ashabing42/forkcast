@@ -68,7 +68,7 @@ All onboarding answers can be changed later in Settings, where changes save stra
 **Also built (December 2026):**
 - **New plan** asks "How many people?" (step 4 of 5), starting from the Settings number. The plan keeps its own number, so changing Settings later doesn't change a plan you've made; the shopping list and cook mode use the plan's number. Plans made before this use the Settings number.
 - The answers, and which sample recipes were deleted, are kept on the phone and in the account once signed in, like the pantry and list (needs `supabase/migrations/0003_answers_and_samples.sql` run once).
-- **Not yet:** leaving recipes out of plans for diet and equipment. The sample recipes don't say what diet they fit or what they need yet, so that comes with real recipes.
+- **Settings decide which recipes you're offered (decided 7 December 2026).** See "How Forkcast picks meals" in 3.3. Vegetarian, vegan, gluten free, dairy free, foods to leave out and equipment are hard rules; high protein is a strong preference. They apply to new plans, swaps and recipe search.
 
 ---
 
@@ -93,7 +93,7 @@ Search is marked with a **Premium** tag. **For now there is no paywall:** Forkca
 The Recipes tab doesn't search Spoonacular until the user types something, so just opening the tab uses no points.
 
 1. User searches by name, ingredient or type (e.g. "chicken traybake").
-2. Results come from Spoonacular, filtered by the user's dietary needs and equipment.
+2. Results come from Spoonacular, filtered by the user's dietary needs and foods to leave out (built December 2026). Equipment isn't filtered in search yet.
 3. User opens a recipe to see ingredients, quantities, steps, time and rough nutrition.
 4. User can **Save to My Recipes** or **Add to plan**.
 
@@ -143,6 +143,15 @@ The user's own collection. A recipe gets here in three ways:
 4. User reviews it day by day and can **swap** any single meal for another suggestion, or pick one themselves.
 5. User taps **Make shopping list**.
 
+**Where recipes come from and which ones fit (decided and built 7 December 2026):**
+- **My recipes:** only recipes in My recipes (for now, the starter recipes you haven't deleted). The first plan after getting started uses these.
+- **New ones (Premium):** searched from Spoonacular for each meal, already filtered by diet and foods to leave out. Spoonacular's free plan only lets us keep its recipes for an hour, so **a plan keeps just each recipe's number** and the recipe is fetched again when it's needed (the plan, the list, cook mode). Our server keeps them for an hour too, so this uses little of the daily allowance. Once the shopping list has been worked out it's kept on the phone, so it still works in the shop without signal; cook mode needs signal for these recipes. If Spoonacular can't be reached, new recipes come from Forkcast's own collection and the plan says so.
+- **A mix:** one of yours, one new, in turn.
+- **Hard rules, never broken:** vegetarian, vegan, gluten free, dairy free, foods to leave out ("nuts" also leaves out peanut butter and almonds), and equipment you don't have (a recipe that needs an oven is left out if you have no oven). A recipe that breaks one is never suggested, in a plan or a swap.
+- **High protein is a preference:** high-protein recipes are picked first (about 25 g of protein a portion for lunch and dinner, 15 g for breakfast, 10 g for snacks). If there aren't enough for every day, others fill in and the plan says so.
+- **Not enough recipes:** recipes repeat, and the plan shows a note: "Some dinner recipes repeat because you don't have enough saved ones for a different recipe every day." If nothing fits a meal at all, that meal is left out of the plan with a note suggesting New ones or A mix, or changing Settings. If nothing fits any meal, New plan says so and doesn't make an empty plan.
+- The plan keeps the rules it was made with and every recipe that fitted, so swaps follow the same rules and cost nothing. Changing Settings applies to the next plan.
+
 **How Forkcast picks meals, in order of priority:**
 1. **Fits the rules:** dietary needs and available equipment.
 2. **Balanced nutrition, in general terms:** each meal has a sensible mix of the main macros (protein, carbs and fat), with vegetables, judged roughly. Not calorie counting or exact targets.
@@ -172,16 +181,15 @@ For each ingredient the plan needs:
 
 | What the pantry says | What the shopping list does |
 |---|---|
-| Have it, with enough (e.g. about 500 g rice, plan needs 300 g) | Left off. Shown under **"Using from your pantry"** so the user can see the plan is counting on it. |
+| Have it, with enough (e.g. about 500 g rice, plan needs 300 g) | Left off the list. Shown under **"Check you have these"** at the top: "In your pantry: about 500 g · This plan needs 300 g". |
 | Have it, but not enough (e.g. about 100 g rice, plan needs 300 g) | On the list, with a note: "You have about 100 g". |
-| Have it, no amount, and the plan uses a little (spices, oils) | Left off. Assume there's enough. Shown under "Using from your pantry". |
-| Have it, no amount, and the plan uses a lot (rice, pasta, flour) | Under **"Check you have enough"** at the top: **Enough** or **Add to list**. |
+| Have it, no amount (spices, oils, rice) | Left off the list. Shown under **"Check you have these"** at the top: "In your pantry: some · This plan needs 1 tsp". |
 | Marked Run out | Straight onto the list. No need to ask. |
 | Never asked about | Under **"Check if you have these at home"** at the top: **Have it** (moves to Pantry) or **Add to list**. |
 
 **First shop:** the app knows nothing yet, so "Check if you have these at home" is longer. Items there are grouped (oils and sauces, herbs and spices, rice and pasta), each group with a **Have all of these** button.
 
-**"Using from your pantry"** sits at the bottom of the list. Each item has **"I'm actually out"**, which marks it Run out and moves it onto the list. This is how the user fixes a wrong pantry while in the shop.
+**"Check you have these" (decided 7 December 2026, replaces "Check you have enough" and "Using from your pantry"):** everything the plan needs that the pantry says you have sits at the very top of the list, each with how much the pantry has and how much the plan needs. Each has **Enough** (it stays there, marked "Checked") and **Add to list** (it goes on the list for this plan). They aren't on the list unless you add them.
 
 **In the shop:**
 - Tap an item to **tick it off** as bought. It moves to **This week's shop**.
@@ -249,7 +257,7 @@ Forkcast tracks food in two places:
   - **Enter amount:** the same "how much" field as Pantry. Leftovers, fresh ones too (spinach), go into Pantry with that amount.
 - **Skip these questions (decided, December 2026):** what you used is taken off where Pantry knows roughly how much you had (Ran out if that's all of it), as a first guess. Then, the next time you open Pantry, a **Check what's left** card at the top lists those ingredients ("After cooking chickpea & spinach curry. How much is left?"), showing the guess ("About 350 g?"). Each has **Finished** (Ran out, or nothing if Pantry never had it) and **Some left** (the same "how much" sheet; left empty, it's "some"). Each answer takes it off the card. The last cooking screen says "Next time you open Pantry, it'll ask how much is left."
 - **Last screen:** "Enjoy your …", a confirmation, what's left of each thing, and **Back to tonight**.
-- Sample recipes in the planner now have made-up steps and equipment, like their made-up ingredients, until real recipes arrive.
+- Amounts are scaled to the plan's number of people for every recipe: yours, Forkcast's own and Spoonacular's. Ounces, pounds, litres and cups are converted to grams or millilitres (as on the list); spoons, pinches and dashes stay as they are, and aren't asked about after cooking.
 
 ---
 
@@ -332,13 +340,13 @@ Needed by link import, the shopping list and cook mode.
 | **Several skipped meals in a row** | Same rules; if food will clearly go off, the nudge suggests cooking it anyway, freezing it, or letting it go. |
 | **Ingredient forgotten while shopping** | It stays on the list, unticked. In cook mode Forkcast shows it as "not bought yet" so the user isn't surprised. |
 | **Already have something on the list** | "Actually, I have this at home" moves it to Pantry. |
-| **Pantry is wrong** (says rice is there, it isn't) | In the shop: "I'm actually out" under "Using from your pantry" moves it onto the list. At home: mark it **Run out**. |
+| **Pantry is wrong** (says rice is there, it isn't) | On the list: **Add to list** under "Check you have these" moves it onto the list. At home: mark it **Ran out**. |
 | **Something runs out and no plan needs it** | Nothing is added to the list. It stays under Run out in Pantry, so the user can still see it in the shop and tap **Add to list** if they want. |
 | **A Keep stocked item runs out** (milk, coffee) | Goes on the next shopping list straight away, plan or no plan. |
 | **Pantry amount is too small for the plan** | Goes on the list with "You have about X". |
 | **Some used for an off-plan meal** | Amounts are rough estimates and never shown as exact. User fixes with Run out or "I'm actually out". |
 | **Plan for a different number of people than the recipe** | All quantities scale from per-person amounts. Counted items round up (you can't buy half an egg). |
-| **Not enough suitable recipes** (strict diet, little equipment, small My Recipes) | Fill with new search results and say so. If still not enough, offer fewer days or repeats. |
+| **Not enough suitable recipes** (strict diet, little equipment, small My Recipes) | Repeat the recipes that fit and say so on the plan. If none fit a meal, leave it out and suggest New ones, A mix or changing Settings (decided 7 December 2026). |
 | **Recipe needs equipment the user doesn't have** | Left out of plans; marked in search. |
 | **User changes diet or equipment mid-plan** | Current plan stays as it is; new settings apply to the next plan. |
 | **Planned meal is no longer wanted after shopping** | Plan is locked, but the user can move it to another day or skip it. |

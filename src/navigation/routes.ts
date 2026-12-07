@@ -44,7 +44,7 @@ export function recipeKeyFromPath(pathname: string): string | null {
 
 /** The recipe being cooked, from an address like /cook/curry, or null. */
 export function cookKeyFromPath(pathname: string): string | null {
-  const match = pathname.match(/^\/cook\/([a-z0-9-]+)\/?$/)
+  const match = pathname.match(/^\/cook\/([a-z0-9:-]+)\/?$/)
   return match ? match[1] : null
 }
 

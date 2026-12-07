@@ -9,7 +9,6 @@ import { shopSections } from '../data/foods'
 import { fromDayKey, rangeInWords, type Plan } from '../data/planner'
 import { checkGroup, lineDetail } from '../data/shoppingList'
 import { useShoppingList } from '../data/useShoppingList'
-import { Link } from '../navigation/Link'
 import './List.css'
 
 /** The shopping list: everything the plan needs, added together and grouped by part of the shop. */
@@ -24,12 +23,13 @@ function ShoppingList({ plan }: { plan: Plan }) {
     toAsk,
     toCheck,
     toBuy,
-    fromPantryShelf,
+    waiting,
+    isChecked,
+    checkDetail,
     pantryNote,
     isTicked: ticked,
     toggle,
     haveIt,
-    actuallyOut,
     answer,
     addExtra,
     removeExtra,
@@ -61,6 +61,41 @@ function ShoppingList({ plan }: { plan: Plan }) {
           {got > 0 && ` ${got} ticked off.`}
         </p>
       </header>
+
+      {waiting && (
+        <StickyNote title={waiting === 'loading' ? 'Getting your recipes…' : "Some recipes didn't load"} tilt="right">
+          {waiting === 'loading'
+            ? 'Some recipes in your plan come from our recipe library. The list fills in as soon as they arrive.'
+            : "Some recipes in your plan come from our recipe library, and we couldn't reach it. Check your signal, then open the list again."}
+        </StickyNote>
+      )}
+
+      {toCheck.length > 0 && (
+        <section className="list__check" aria-label="Check you have these">
+          <StickyNote title="Check you have these" tilt="right">
+            Your pantry says you have these, so they're not on the list. Have a quick look that there's enough.
+          </StickyNote>
+          <ul className="list__rows list__card">
+            {toCheck.map((line) => (
+              <ShoppingRow
+                key={line.key}
+                name={line.name}
+                detail={checkDetail(line)}
+                note={isChecked(line) ? 'Checked: you have enough' : undefined}
+              >
+                {!isChecked(line) && (
+                  <Button variant="small" onClick={() => answer([line.key], 'have')} aria-label={`Enough ${line.name}`}>
+                    Enough
+                  </Button>
+                )}
+                <Button variant="small" onClick={() => answer([line.key], 'buy')} aria-label={`Add ${line.name} to list`}>
+                  Add to list
+                </Button>
+              </ShoppingRow>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {toAsk.length > 0 && (
         <section className="list__check" aria-label="Check if you have these at home">
@@ -96,26 +131,6 @@ function ShoppingList({ plan }: { plan: Plan }) {
               </div>
             )
           })}
-        </section>
-      )}
-
-      {toCheck.length > 0 && (
-        <section className="list__check" aria-label="Check you have enough">
-          <StickyNote title="Check you have enough" tilt="right">
-            Your pantry has these, but this plan uses quite a bit. Have a quick look.
-          </StickyNote>
-          <ul className="list__rows list__card">
-            {toCheck.map((line) => (
-              <ShoppingRow key={line.key} name={line.name} detail={`Plan needs ${lineDetail(line)}`}>
-                <Button variant="small" onClick={() => answer([line.key], 'have')} aria-label={`Enough ${line.name}`}>
-                  Enough
-                </Button>
-                <Button variant="small" onClick={() => answer([line.key], 'buy')} aria-label={`Add ${line.name} to list`}>
-                  Add to list
-                </Button>
-              </ShoppingRow>
-            ))}
-          </ul>
         </section>
       )}
 
@@ -172,24 +187,6 @@ function ShoppingList({ plan }: { plan: Plan }) {
           </form>
         </div>
       </section>
-
-      {fromPantryShelf.length > 0 && (
-        <section className="list__group" aria-label="Using from your pantry">
-          <h2 className="label">Using from your pantry</h2>
-          <p className="small muted">
-            Not on the list: your <Link to="pantry">pantry</Link> says you have these. If you're out of one, tap I'm actually out.
-          </p>
-          <ul className="list__rows list__card">
-            {fromPantryShelf.map((line) => (
-              <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)} note={pantryNote(line)}>
-                <Button variant="small" onClick={() => actuallyOut(line)} aria-label={`I'm actually out of ${line.name}`}>
-                  I'm actually out
-                </Button>
-              </ShoppingRow>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {askToSignIn && (
         <SignInCard

@@ -2,13 +2,18 @@
 // list and shopping mode. Every change is saved on the phone straight away.
 // The pantry decides what's left off (PRD 3.4, "Pantry rules"), and ticking cupboard food puts it
 // back in the pantry, so next week's list knows you have it.
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { food, foodKey } from './foods'
 import { haveIt, pantryKey, readPantry, restore, runOut, usePantry, wantedFromPantry } from './pantry'
-import type { Plan } from './planner'
+import { onlineStatus, useOnlineVersion, type OnlineStatus } from './onlineRecipes'
+import { recipeIdsIn, type Plan } from './planner'
 import { CAME_FROM_ACCOUNT } from './saved'
 import {
   buildShoppingList,
+  checkDetail,
+  keepLines,
+  keptLines,
+  listId,
   loadListState,
   pantryAmountNote,
   pantryLine,
@@ -22,7 +27,24 @@ import {
 } from './shoppingList'
 
 export function useShoppingList(plan: Plan) {
-  const [planLines] = useState(() => buildShoppingList(plan, planRecipe))
+  // Spoonacular recipes arrive a moment after the list opens (they're only kept for an hour), so the
+  // list is worked out again when they do. Once it's complete it's kept on the phone, so it still
+  // works in the shop without signal.
+  const version = useOnlineVersion()
+  const ids = recipeIdsIn(plan).join(',')
+  const status: OnlineStatus = onlineStatus(ids.split(','))
+  const list = listId(plan)
+  const { planLines, waiting } = useMemo(() => {
+    const built = buildShoppingList(plan, planRecipe)
+    if (status === 'ready') {
+      keepLines(plan, ids, built)
+      return { planLines: built, waiting: null }
+    }
+    const kept = keptLines(plan, ids)
+    return kept ? { planLines: kept, waiting: null } : { planLines: built, waiting: status }
+    // The plan is read from the phone on every screen draw; it only matters when its recipes change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version, ids, list, status])
   const [state, setState] = useState(() => loadListState(plan))
   const pantry = usePantry()
 
@@ -80,11 +102,19 @@ export function useShoppingList(plan: Plan) {
   }
 
   return {
+    /** Recipes still on their way ('loading'), or why they couldn't come. null once the list is complete. */
+    waiting,
     state,
     toAsk: lines.filter((l) => place(l) === 'ask'),
-    toCheck: lines.filter((l) => place(l) === 'enough'),
+    /** "Check you have these": in your pantry, so not on the list. Not yet checked first. */
+    toCheck: lines
+      .filter((l) => place(l) === 'check')
+      .sort((a, b) => Number(state.answers[a.key] === 'have') - Number(state.answers[b.key] === 'have')),
     toBuy: lines.filter((l) => place(l) === 'buy'),
-    fromPantryShelf: lines.filter((l) => place(l) === 'have'),
+    /** You've said there's enough of this one. */
+    isChecked: (line: ListLine) => state.answers[line.key] === 'have',
+    /** "In your pantry: about 500 g · This plan needs 300 g" */
+    checkDetail: (line: ListLine) => checkDetail(line, pantry[pantryKey(line.food)]),
     /** "You marked this as run out", for lines on the list because the pantry says so. */
     pantryNote: (line: ListLine) => {
       if (isTicked(line.key) || !line.recipes.length) return undefined

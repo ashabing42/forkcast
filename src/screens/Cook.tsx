@@ -25,6 +25,7 @@ import { loadPreferences } from '../data/preferences'
 import { useShoppingList } from '../data/useShoppingList'
 import { Link } from '../navigation/Link'
 import { navigate } from '../navigation/routes'
+import { isOnline, useOnlineRecipes } from '../data/onlineRecipes'
 import './Cook.css'
 
 type CookProps = {
@@ -37,7 +38,23 @@ type CookProps = {
 /** Cook mode: what you need, then one step per screen, then what's left. No tab bar. */
 export function Cook({ recipeId, plan }: CookProps) {
   // The plan's number of people, or the number in Settings if the plan doesn't say.
+  // A Spoonacular recipe is fetched again when you cook it: we may only keep it for an hour.
+  const online = useOnlineRecipes([recipeId])
   const recipe = cookRecipe(recipeId, plan?.people ?? loadPreferences().people)
+  if (!recipe && isOnline(recipeId)) {
+    return (
+      <main className="screen cook">
+        {online === 'loading' ? (
+          <StickyNote title="Getting your recipe…">Just a moment.</StickyNote>
+        ) : (
+          <StickyNote title="We couldn't get this recipe">
+            It comes from our recipe library, which needs a signal. Check your connection and try again.
+          </StickyNote>
+        )}
+        <ButtonLink to="tonight">Back to tonight</ButtonLink>
+      </main>
+    )
+  }
   if (!recipe) {
     return (
       <main className="screen cook">
