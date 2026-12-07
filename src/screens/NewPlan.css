@@ -171,3 +171,27 @@
   color: var(--muted);
   text-align: center;
 }
+
+/* "Skip for now" pop-up: a sticky note in the middle of the dimmed screen, with the main button under it. */
+.new-plan__popup {
+  align-items: center;
+  padding: var(--space-5);
+}
+.new-plan__popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: calc(var(--phone-width) - 2 * var(--space-5));
+}
+.new-plan__popup-note {
+  padding: var(--space-5);
+  gap: var(--space-2);
+}
+.new-plan__popup-note .sticky-note__title {
+  font-size: 26px;
+}
+.new-plan__popup-note .sticky-note__body {
+  font-size: 16px;
+  line-height: 1.5;
+}

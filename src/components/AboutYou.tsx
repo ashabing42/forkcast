@@ -28,7 +28,7 @@ export function AvoidField({ value, onChange }: { value: string; onChange: (text
   return (
     <div className="about-you__field">
       <label htmlFor={id} className="about-you__field-label">
-        Anything else to leave out?
+        Anything to leave out?
       </label>
       <input
         id={id}
