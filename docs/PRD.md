@@ -47,12 +47,15 @@ No other technical choices are made in this document.
 
 **The first-run journey (decided 4 December 2026, replaces the earlier "sign in at the end of the plan"):**
 1. **Landing page** at the main address, for anyone new (not signed in, no answers, no plan on this phone). Its one main button is **Get started**. A small **Sign in** link at the top is for people coming back on a new phone. The page is always at `/about`.
-2. **Getting started**, 8 steps counted as one flow ("Step 1 of 8" to "Step 8 of 8"), one per screen, no sign-in needed (order decided 7 December 2026):
-   - **Step 1, dietary needs:** "Anything you don't eat?" Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything else to leave out?" for allergies and dislikes. Can skip.
-   - **Step 2, kitchen equipment:** "What's in your kitchen?" Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
-   - **Step 3, number of people:** "How many people do you cook for?" 1 to 12, starts at 2.
-   - **Steps 4 to 7, the plan questions**, the same as New plan (3.3): when to start, how many days, which days, which meals. The number of people isn't asked again.
-   - **Step 8, "Want to add your own recipes?"** Two buttons: **Show me a plan from starter recipes** (the main one) and **Add my own recipes**. Adding your own isn't built yet, so it says it's nearly here and offers **Use starter recipes for now**.
+2. **Getting started**, 8 steps counted as one flow ("Step 1 of 8" to "Step 8 of 8"), one per screen, no sign-in needed (order decided by Aisling, 7 December 2026):
+   1. **What do you like to eat?** Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything to leave out?" (placeholder: "Allergies or foods you don't eat, like peanuts"). Can skip.
+   2. **How many people do you cook for?** 1 to 12, starts at 2.
+   3. **When do you want to start?** (as New plan, 3.3)
+   4. **How many days are you planning for?**
+   5. **Which days?**
+   6. **Which meals?** (no recipe chips: the recipes question comes last)
+   7. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
+   8. **Add your own recipes.** The main button is **Add my own recipes**, since a plan built from your own dishes is the point of Forkcast. Adding them isn't built yet, so for now it says it's nearly here and offers **Use starter recipes for now**. The other button, **Skip for now**, opens a sticky-note pop-up: "Forkcast has some preloaded simple recipes that we'll use to make your plan, but the real value of this app is adding your own recipes. You can add them any time from My recipes." with **Make my plan** and **Go back**.
 3. **First plan** from the starter recipes. They land on Your plan and can swap any meal.
 4. **Shopping list**, with the cupboard questions ("Check if you have these at home").
 5. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.

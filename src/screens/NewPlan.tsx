@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
+import { EquipmentChips } from '../components/AboutYou'
 import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
 import { StickyNote } from '../components/StickyNote'
@@ -22,7 +23,7 @@ import {
   type MealType,
   type RecipeMix,
 } from '../data/planner'
-import { loadPreferences } from '../data/preferences'
+import { defaultEquipment, loadPreferences, updatePreferences, type Equipment } from '../data/preferences'
 import { navigate } from '../navigation/routes'
 import { BACK_TO_PEOPLE, GETTING_STARTED_STEPS } from './Welcome'
 import './NewPlan.css'
@@ -43,9 +44,9 @@ const STEPS = 5
  * New plan, one question per step: when it starts, how many days, which days, how many people, which meals.
  * Every step has a back button. The last step makes the plan.
  *
- * `first`: your first plan, steps 4 to 8 of getting started. It skips "How many people?" (step 3 just
- * asked it), puts the recipe choice in a step of its own at the end ("your own recipes, or our starter
- * recipes?"), and counts on from getting started: Step 4 of 8 to Step 8 of 8.
+ * `first`: your first plan, steps 3 to 8 of getting started (Welcome asks steps 1 and 2). It skips
+ * "How many people?" (step 2 just asked it) and the recipe chips, then adds two steps at the end:
+ * what's in your kitchen, and "Add your own recipes" (with Skip for now).
  */
 export function NewPlan({ today, first = false }: { today?: Date; first?: boolean }) {
   const [now] = useState(() => today ?? new Date())
@@ -62,8 +63,12 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
   const [mix, setMix] = useState<RecipeMix>(remembered.mix)
   // Starts from the number in Settings (your getting-started answer), just for this plan.
   const [people, setPeople] = useState(() => loadPreferences().people)
+  // First plan only: what's in your kitchen (step 6).
+  const [equipment, setEquipment] = useState<Equipment[]>(() => loadPreferences().equipment)
   // First plan, last step: tapped "Add my own recipes", which isn't built yet.
   const [ownRecipes, setOwnRecipes] = useState(false)
+  // First plan, last step: tapped "Skip for now", so the sticky-note pop-up shows.
+  const [skipNote, setSkipNote] = useState(false)
 
   const start =
     startChoice === 'after' ? addDays(now, 2) : startChoice === 'date' && pickedDate ? fromDayKey(pickedDate) : tomorrow
@@ -85,11 +90,11 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
           ? 'Pick at least one meal.'
           : null
 
-  // The first plan has no people step (step 4 is skipped both ways) and one more at the end: step 6,
-  // where recipes come from. It's numbered on from getting started's 3 questions.
+  // The first plan has no people step (step 4 is skipped both ways) and two more at the end: step 6,
+  // your kitchen, and step 7, your own recipes. It's numbered on from getting started's 2 questions.
   const skipped = first ? 4 : 0
-  const lastStep = first ? STEPS + 1 : STEPS
-  const shownStep = first ? (step > 4 ? step - 1 : step) + 3 : step
+  const lastStep = first ? STEPS + 2 : STEPS
+  const shownStep = first ? (step > 4 ? step - 1 : step) + 2 : step
   const shownSteps = first ? GETTING_STARTED_STEPS : STEPS
 
   const goBack = () => {
@@ -117,6 +122,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
 
   const goNext = () => {
     if (problem) return
+    // Leaving the kitchen step: keep the answer. Nothing picked means an oven and a hob.
+    if (first && step === 6) updatePreferences({ equipment: equipment.length ? equipment : defaultEquipment })
     if (step < lastStep) {
       setStep(step + 1 === skipped ? step + 2 : step + 1)
       document.scrollingElement?.scrollTo?.(0, 0)
@@ -238,14 +245,22 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
         <p className="new-plan__help">Just for this plan. Recipes and your shopping list are sized to fit.</p>
       </>
     )
-  } else if (step === 6 && !ownRecipes) {
-    question = 'Want to add your own recipes?'
+  } else if (step === 6) {
+    question = "What's in your kitchen?"
+    body = (
+      <>
+        <p className="new-plan__help">Pick what you have. If you skip, we'll assume an oven and a hob.</p>
+        <EquipmentChips value={equipment} onChange={setEquipment} label="Kitchen equipment" />
+      </>
+    )
+  } else if (step === 7 && !ownRecipes) {
+    question = 'Add your own recipes'
     body = (
       <p className="new-plan__help">
-        Or we'll make your first plan from our starter recipes for now. You can swap in your own later.
+        Forkcast works best with the dishes you already cook. Paste a link, type one in, or add it step by step.
       </p>
     )
-  } else if (step === 6) {
+  } else if (step === 7) {
     question = 'Adding your own recipes is nearly here'
     body = (
       <StickyNote title="Coming soon">
@@ -312,19 +327,66 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
             {problem}
           </p>
         )}
-        {step === 6 ? (
-          <>
+        {first && step === 7 ? (
+          ownRecipes ? (
             <Button variant="primary" onClick={goNext}>
-              {ownRecipes ? 'Use starter recipes for now' : 'Show me a plan from starter recipes'}
+              Use starter recipes for now
             </Button>
-            {!ownRecipes && <Button onClick={() => setOwnRecipes(true)}>Add my own recipes</Button>}
-          </>
+          ) : (
+            <>
+              <Button variant="primary" onClick={() => setOwnRecipes(true)}>
+                Add my own recipes
+              </Button>
+              <Button onClick={() => setSkipNote(true)}>Skip for now</Button>
+            </>
+          )
         ) : (
-          <Button variant="primary" onClick={goNext} disabled={problem !== null}>
-            {step < lastStep ? 'Next' : 'Make my plan'}
-          </Button>
+          <>
+            <Button variant="primary" onClick={goNext} disabled={problem !== null}>
+              {step < lastStep ? 'Next' : 'Make my plan'}
+            </Button>
+            {first && step === 6 && (
+              <button
+                type="button"
+                className="text-link welcome__skip"
+                onClick={() => {
+                  setEquipment(defaultEquipment)
+                  updatePreferences({ equipment: defaultEquipment })
+                  setStep(7)
+                }}
+              >
+                Skip this question
+              </button>
+            )}
+          </>
         )}
       </div>
+
+      {skipNote && (
+        <div className="sheet-backdrop new-plan__popup" onClick={() => setSkipNote(false)}>
+          <div
+            className="new-plan__popup-body"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="skip-note-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <aside className="sticky-note sticky-note--left new-plan__popup-note">
+              <h2 className="sticky-note__title" id="skip-note-title">
+                Good to know
+              </h2>
+              <p className="sticky-note__body">
+                Forkcast has some preloaded simple recipes that we'll use to make your plan, but the real value of this
+                app is adding your own recipes. You can add them any time from My recipes.
+              </p>
+            </aside>
+            <Button variant="primary" onClick={goNext}>
+              Make my plan
+            </Button>
+            <Button onClick={() => setSkipNote(false)}>Go back</Button>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

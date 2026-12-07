@@ -1,24 +1,24 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
-import { AvoidField, DietChips, EquipmentChips } from '../components/AboutYou'
+import { AvoidField, DietChips } from '../components/AboutYou'
 import { Button } from '../components/Button'
 import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
-import { defaultEquipment, loadPreferences, savePreferences, type Diet, type Equipment } from '../data/preferences'
+import { loadPreferences, savePreferences, type Diet } from '../data/preferences'
 import { navigate } from '../navigation/routes'
 import './NewPlan.css'
 import './Welcome.css'
 
-// Getting started is one flow of 8 steps: these 3 questions, then the plan questions on NewPlan (steps 4 to 8).
+// Getting started is one flow of 8 steps: these 2 questions, then the rest on NewPlan (steps 3 to 8).
 export const GETTING_STARTED_STEPS = 8
-const STEPS = 3
+const STEPS = 2
 /** Set when you press Back on the first plan question, so getting started opens on its last question. */
 export const BACK_TO_PEOPLE = 'forkcast:back-to-people'
 
 /**
  * Getting started (PRD 3.1), from "Get started" on the landing page. No sign-in needed.
- * Steps 1 to 3: what you eat, what's in your kitchen, how many people. The first two can be skipped and
- * all of them can be changed later in Settings. Steps 4 to 8 are the plan questions (NewPlan, `first`),
- * ending with "your own recipes or our starter recipes?". Then the plan, the list, and only then sign-in.
+ * Step 1: what you like to eat (can be skipped). Step 2: how many people. Steps 3 to 8 are on NewPlan
+ * (`first`): when to start, how many days, which days, which meals, your kitchen, and adding your own
+ * recipes. Everything can be changed later in Settings. Then the plan, the list, and only then sign-in.
  */
 export function Welcome() {
   const [start] = useState(loadPreferences)
@@ -35,7 +35,6 @@ export function Welcome() {
   })
   const [diet, setDiet] = useState<Diet[]>(start.diet)
   const [avoid, setAvoid] = useState(start.avoid)
-  const [equipment, setEquipment] = useState<Equipment[]>(start.equipment)
   const [people, setPeople] = useState(start.people)
   // Saves the answers, then on to the plan questions (step 4).
   const toPlanQuestions = () => {
@@ -43,8 +42,8 @@ export function Welcome() {
       people,
       diet,
       avoid: avoid.trim(),
-      // Nothing picked counts as skipping: we assume an oven and a hob.
-      equipment: equipment.length ? equipment : defaultEquipment,
+      // Asked later, on step 7.
+      equipment: start.equipment,
       done: true,
     })
     navigate('first-plan')
@@ -59,12 +58,10 @@ export function Welcome() {
 
   const goBack = () => setStep(step - 1)
 
-  // Skipping a question leaves its answer at the start: no diet needs, or an oven and a hob.
+  // Skipping the diet question leaves it empty: no diet needs.
   const skip = () => {
-    if (step === 1) {
-      setDiet([])
-      setAvoid('')
-    } else if (step === 2) setEquipment(defaultEquipment)
+    setDiet([])
+    setAvoid('')
     goNext()
   }
 
@@ -72,7 +69,7 @@ export function Welcome() {
   let help: string
   let body: ReactNode
   if (step === 1) {
-    question = "Anything you don't eat?"
+    question = 'What do you like to eat?'
     help = 'Pick any that apply, or skip if none do.'
     body = (
       <>
@@ -80,10 +77,6 @@ export function Welcome() {
         <AvoidField value={avoid} onChange={setAvoid} />
       </>
     )
-  } else if (step === 2) {
-    question = "What's in your kitchen?"
-    help = "Pick what you have. If you skip, we'll assume an oven and a hob."
-    body = <EquipmentChips value={equipment} onChange={setEquipment} label="Kitchen equipment" />
   } else {
     question = 'How many people do you cook for?'
     help = 'Your plans, shopping list and recipes are sized for this. You can change it for any plan.'
