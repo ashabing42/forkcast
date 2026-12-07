@@ -84,3 +84,8 @@
   text-align: left;
   cursor: pointer;
 }
+
+/* How the plan was filled: recipes repeat, nothing fitted, and so on. */
+.plan__notes {
+  margin-bottom: var(--space-4);
+}

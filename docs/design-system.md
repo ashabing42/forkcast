@@ -78,7 +78,7 @@ Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Pl
 | `gingham` | `rgba(47,93,168,0.35)` | The gingham check in the 18px strip at the top of every screen, and in the logo tile. Decoration only. |
 | `warn-bg` | `#FFF1F0` | Background of real warnings only: food going off, something not bought, a page we could not read. |
 | `warn` | `#B23A48` | Text and icon on warn-bg. Pinky red. Never used for anything that is not a warning. |
-| `note` | `#FFF3B8` | Sticky notes: reminders and tips (Prep ahead, Before bed, Check you have enough). |
+| `note` | `#FFF3B8` | Sticky notes: reminders and tips (Prep ahead, Before bed, Check you have these). |
 | `on-note` | `#3B2A1E` | Text on a sticky note. |
 | `surface` | `#FFFFFF` | Page background. Plain white, always. |
 | `card` | `#FFFDF6` | Recipe cards, plan days, list sections, settings groups. A warm off-white. |
@@ -183,7 +183,7 @@ A small label of information. Never tappable.
 
 ### StickyNote
 
-A yellow post-it for reminders and tips: Prep ahead, Before bed, Check you have enough, "This is how it shows up".
+A yellow post-it for reminders and tips: Prep ahead, Before bed, Check you have these, "This is how it shows up".
 
 - `--note` background, `--on-note` text, `--shadow-note`, 4px corners.
 - Tilted very slightly (about 0.6 to 0.8 degrees, either way).

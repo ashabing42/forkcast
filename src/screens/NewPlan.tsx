@@ -5,7 +5,6 @@ import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
 import {
   addDays,
-  buildPlan,
   dayKey,
   fromDayKey,
   lengthOptions,
@@ -21,6 +20,7 @@ import {
   type MealType,
   type RecipeMix,
 } from '../data/planner'
+import { isEmptyPlan, makePlan } from '../data/makePlan'
 import { loadPreferences } from '../data/preferences'
 import { navigate } from '../navigation/routes'
 import './NewPlan.css'
@@ -56,6 +56,9 @@ export function NewPlan({ today }: { today?: Date }) {
   const [mix, setMix] = useState<RecipeMix>(remembered.mix)
   // Starts from the number in Settings (your getting-started answer), just for this plan.
   const [people, setPeople] = useState(() => loadPreferences().people)
+  const [making, setMaking] = useState(false)
+  // Nothing in your recipes fits your settings: say so, rather than make an empty plan.
+  const [nothingFits, setNothingFits] = useState(false)
 
   const start =
     startChoice === 'after' ? addDays(now, 2) : startChoice === 'date' && pickedDate ? fromDayKey(pickedDate) : tomorrow
@@ -75,7 +78,11 @@ export function NewPlan({ today }: { today?: Date }) {
         ? 'Switch on at least one day.'
         : step === 5 && meals.length === 0
           ? 'Pick at least one meal.'
-          : null
+          : step === 5 && nothingFits
+            ? mix === 'mine'
+              ? 'None of your recipes fit these meals with your diet, foods to avoid and kitchen. Try New ones or A mix, or change your answers in Settings.'
+              : 'No recipes fit these meals with your diet, foods to avoid and kitchen. Try changing your answers in Settings.'
+            : null
 
   const goBack = () => {
     if (step > 1) {
@@ -86,8 +93,8 @@ export function NewPlan({ today }: { today?: Date }) {
     else navigate('tonight')
   }
 
-  const goNext = () => {
-    if (problem) return
+  const goNext = async () => {
+    if (problem || making) return
     if (step < STEPS) {
       setStep(step + 1)
       document.scrollingElement?.scrollTo?.(0, 0)
@@ -95,7 +102,14 @@ export function NewPlan({ today }: { today?: Date }) {
     }
     const choices = { days: length, meals, mix }
     saveChoices(choices)
-    savePlan(buildPlan(start, choices, offInRange, people))
+    setMaking(true)
+    const plan = await makePlan(start, choices, offInRange, people)
+    setMaking(false)
+    if (isEmptyPlan(plan)) {
+      setNothingFits(true)
+      return
+    }
+    savePlan(plan)
     navigate('plan')
   }
 
@@ -214,7 +228,14 @@ export function NewPlan({ today }: { today?: Date }) {
       <>
         <div className="new-plan__chips">
           {mealTypes.map((meal) => (
-            <Chip key={meal} picked={meals.includes(meal)} onClick={() => toggleMeal(meal)}>
+            <Chip
+              key={meal}
+              picked={meals.includes(meal)}
+              onClick={() => {
+                setNothingFits(false)
+                toggleMeal(meal)
+              }}
+            >
               {mealNames[meal]}
             </Chip>
           ))}
@@ -224,12 +245,22 @@ export function NewPlan({ today }: { today?: Date }) {
         </h3>
         <div className="new-plan__chips" role="group" aria-labelledby="mix-label">
           {mixOptions.map((o) => (
-            <Chip key={o.value} picked={mix === o.value} onClick={() => setMix(o.value)}>
+            <Chip
+              key={o.value}
+              picked={mix === o.value}
+              onClick={() => {
+                setNothingFits(false)
+                setMix(o.value)
+              }}
+            >
               {o.label}
             </Chip>
           ))}
         </div>
-        <p className="new-plan__help">We'll remember these for next time.</p>
+        <p className="new-plan__help">
+          We'll remember these for next time. Recipes follow your diet, foods to avoid and kitchen from Settings. New ones
+          come from our recipe library (Premium).
+        </p>
       </>
     )
   }
@@ -263,8 +294,8 @@ export function NewPlan({ today }: { today?: Date }) {
             {problem}
           </p>
         )}
-        <Button variant="primary" onClick={goNext} disabled={problem !== null}>
-          {step < STEPS ? 'Next' : 'Make my plan'}
+        <Button variant="primary" onClick={() => void goNext()} disabled={problem !== null || making}>
+          {step < STEPS ? 'Next' : making ? 'Finding recipes…' : 'Make my plan'}
         </Button>
       </div>
     </main>

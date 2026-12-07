@@ -8,7 +8,7 @@ import { amountInWords, type PantryAmount, type PantryItem } from './pantry'
 import { recipeById, type Plan } from './planner'
 import { loadPreferences } from './preferences'
 import { changedOnPhone, savedThings } from './saved'
-import { sampleIngredients, type ListIngredient, type RecipeIngredients } from './sampleIngredients'
+import type { ListIngredient, RecipeIngredients } from './sampleIngredients'
 
 /** One thing to buy, made from every recipe in the plan that needs it. */
 export type ListLine = {
@@ -38,8 +38,7 @@ export type RecipeForList = RecipeIngredients & { name: string }
 /** A recipe from the planner, with what goes into it. */
 export function planRecipe(recipeId: string): RecipeForList | undefined {
   const recipe = recipeById(recipeId)
-  const ingredients = sampleIngredients[recipeId]
-  return recipe && ingredients ? { name: recipe.name, ...ingredients } : undefined
+  return recipe ? { name: recipe.name, serves: recipe.serves, ingredients: recipe.ingredients } : undefined
 }
 
 // --- Amounts -------------------------------------------------------------------------
@@ -53,8 +52,13 @@ const grams: Record<string, number> = { g: 1, gram: 1, kg: 1000, kilo: 1000, oz:
 const millilitres: Record<string, number> = { ml: 1, millilitre: 1, l: 1000, litre: 1000, liter: 1000 }
 const spoons: Record<string, number> = { tsp: 5, teaspoon: 5, tbsp: 15, tablespoon: 15 }
 
+/** Sizes, not units: "2 large eggs" is 2 eggs. */
+const sizes = new Set(['large', 'medium', 'small', 'whole', 'piece', 'item'])
+/** Amounts too small to measure. They stay as they are: "1 pinch". */
+export const tinyUnits = new Set(['pinch', 'dash', 'handful', 'sprinkle', 'splash', 'drop', 'sprig'])
+
 /** "Tbsp." → "tbsp", "slices" → "slice" */
-function cleanUnit(unit: string) {
+export function cleanUnit(unit: string) {
   const u = unit.trim().toLowerCase().replace(/\.$/, '')
   if (u.length > 3 && u.endsWith('es') && /(ch|sh)es$/.test(u)) return u.slice(0, -2)
   if (u.length > 2 && u.endsWith('s') && !u.endsWith('ss')) return u.slice(0, -1)
@@ -64,7 +68,7 @@ function cleanUnit(unit: string) {
 function measure({ name, amount, unit }: ListIngredient): Measured {
   if (amount === null || !(amount > 0)) return { kind: 'vague', value: 0, spoons: false }
   const u = cleanUnit(unit)
-  if (u === '') return { kind: 'count', value: amount, spoons: false }
+  if (u === '' || sizes.has(u)) return { kind: 'count', value: amount, spoons: false }
   if (u in grams) return { kind: 'g', value: amount * grams[u], spoons: false }
   if (u in millilitres) return { kind: 'ml', value: amount * millilitres[u], spoons: false }
   if (u in spoons) return { kind: 'ml', value: amount * spoons[u], spoons: true }
@@ -74,6 +78,18 @@ function measure({ name, amount, unit }: ListIngredient): Measured {
     return perCup ? { kind: 'g', value: amount * perCup, spoons: false } : { kind: 'ml', value: amount * 240, spoons: false }
   }
   return { kind: `per:${u}`, value: amount, spoons: false }
+}
+
+/** Grams or millilitres, when the amount can be weighed or measured (not spoons or pinches). */
+export function inMetric(i: ListIngredient): { value: number; unit: 'g' | 'ml' } | null {
+  const m = measure(i)
+  return (m.kind === 'g' || m.kind === 'ml') && !m.spoons ? { value: m.value, unit: m.kind } : null
+}
+
+/** "2 large" eggs, or no unit at all: counted, not weighed. */
+export function isCounted(unit: string) {
+  const u = cleanUnit(unit)
+  return u === '' || sizes.has(u)
 }
 
 /** Round up to a sensible amount to buy: 5 g steps under 100 g, then 10 g steps. */
@@ -237,17 +253,19 @@ export type Place =
   | 'buy'
   /** "Check if you have these at home": the pantry has never heard of it. */
   | 'ask'
-  /** "Check you have enough": it's in the pantry, but the plan uses a lot. */
-  | 'enough'
-  /** "Using from your pantry": left off the list. */
-  | 'have'
+  /**
+   * "Check you have these", at the top: the pantry says you have it, so it's not on the list, but
+   * it's shown with how much the pantry has and how much the plan needs (decided 7 December 2026).
+   */
+  | 'check'
 
 /**
  * The Pantry rules (PRD 3.4), in order:
  * - Ticked things stay where they are, ticked.
- * - Marked Run out: straight onto the list.
- * - Your answer on this list ("Add to list", "Enough").
- * - In the pantry: left off if the plan only uses a little; if it uses a lot, check you have enough.
+ * - Marked Ran out: straight onto the list.
+ * - "Add to list" on this list.
+ * - In the pantry: if it knows how much you have and that's too little, on the list.
+ *   Otherwise under "Check you have these" at the top, with both amounts.
  * - Never asked about: cupboard food and anything "to taste" is asked about. Fresh food goes on the list.
  */
 export function whereItGoes(
@@ -260,12 +278,10 @@ export function whereItGoes(
   if (pantry?.status === 'out') return 'buy'
   if (answer === 'buy') return 'buy'
   if (pantry?.status === 'have') {
-    // You said how much you have: compare it with what the plan needs.
-    const enough = hasEnough(line, pantry)
-    if (enough !== null) return enough ? 'have' : 'buy'
-    return line.lots && answer !== 'have' ? 'enough' : 'have'
+    // You said how much you have: too little goes on the list (with "You have about…").
+    return hasEnough(line, pantry) === false ? 'buy' : 'check'
   }
-  if (answer === 'have') return 'have'
+  if (answer === 'have') return 'check'
   return line.cupboard || line.amount === null ? 'ask' : 'buy'
 }
 
@@ -279,6 +295,13 @@ export function hasEnough(line: ListLine, pantry: PantryItem | undefined): boole
 /** "You have about 100 g", when the pantry knows how much is left. */
 export function pantryAmountNote(pantry: PantryItem | undefined) {
   return pantry?.status === 'have' && pantry.amount ? `You have about ${amountInWords(pantry.amount)}` : undefined
+}
+
+/** "In your pantry: about 500 g · This plan needs 300 g", for "Check you have these". */
+export function checkDetail(line: ListLine, pantry: PantryItem | undefined) {
+  const have = pantry?.status === 'have' && pantry.amount ? `about ${amountInWords(pantry.amount)}` : 'some'
+  const need = line.amount ?? 'a little'
+  return `In your pantry: ${have} · This plan needs ${need}`
 }
 
 /** A line for something the pantry wants bought anyway: Keep stocked, or "Add to list" on a Run out item. */
@@ -355,6 +378,29 @@ export function saveListState(state: ListState) {
     return
   }
   changedOnPhone('list')
+}
+
+const LINES_KEY = 'forkcast:list-lines'
+
+/**
+ * Keeps the worked-out list (our own totals, not the recipes) on the phone, so it still shows
+ * in the shop without signal, when Spoonacular recipes can't be fetched.
+ */
+export function keepLines(plan: Plan, ids: string, lines: ListLine[]) {
+  try {
+    window.localStorage.setItem(LINES_KEY, JSON.stringify({ plan: listId(plan), ids, lines }))
+  } catch {
+    // Not kept: the list is worked out again next time.
+  }
+}
+
+export function keptLines(plan: Plan, ids: string): ListLine[] | null {
+  try {
+    const kept = JSON.parse(window.localStorage.getItem(LINES_KEY) ?? 'null') as { plan: string; ids: string; lines: ListLine[] } | null
+    return kept && kept.plan === listId(plan) && kept.ids === ids && Array.isArray(kept.lines) ? kept.lines : null
+  } catch {
+    return null
+  }
 }
 
 /** The groups in "Check if you have these at home", as in PRD 3.4 ("First shop"). */

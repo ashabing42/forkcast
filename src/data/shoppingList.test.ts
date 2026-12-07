@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { sampleRecipes, type Plan } from './planner'
-import { sampleIngredients } from './sampleIngredients'
+import type { Plan } from './planner'
+import { myRecipes, suggestedRecipes } from './recipeBook'
 import { buildShoppingList, loadListState, planRecipe, saveListState, whereItGoes, type RecipeForList } from './shoppingList'
 
 /** A plan with these dinners, one a day from Thu 3 Dec. */
@@ -21,8 +21,8 @@ const line = (lines: ReturnType<typeof buildShoppingList>, name: string) => line
 afterEach(() => window.localStorage.clear())
 
 describe('shopping list', () => {
-  it('knows what goes into every sample recipe', () => {
-    expect(sampleRecipes.filter((r) => !sampleIngredients[r.id]).map((r) => r.id)).toEqual([])
+  it('knows what goes into every recipe', () => {
+    expect([...suggestedRecipes, ...myRecipes()].filter((r) => !r.ingredients.length || !r.steps.length).map((r) => r.id)).toEqual([])
   })
 
   it('adds the same food together across the plan', () => {
@@ -98,7 +98,7 @@ describe('shopping list', () => {
   it('asks about cupboard food first, and puts fresh food straight on the list', () => {
     const lines = buildShoppingList(planOf(['curry']), planRecipe)
     expect(whereItGoes(line(lines, 'Basmati rice')!, undefined)).toBe('ask')
-    expect(whereItGoes(line(lines, 'Basmati rice')!, 'have')).toBe('have')
+    expect(whereItGoes(line(lines, 'Basmati rice')!, 'have')).toBe('check')
     expect(whereItGoes(line(lines, 'Baby spinach')!, undefined)).toBe('buy')
   })
 

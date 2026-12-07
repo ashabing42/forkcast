@@ -13,11 +13,15 @@ import {
   recipeById,
   savePlan,
   swapMeal,
+  canSwap,
   type DayKey,
   type MealType,
   type Plan as PlanData,
+  type PlanNote,
   type PlannedMeal,
+  recipeIdsIn,
 } from '../data/planner'
+import { isOnline, useOnlineRecipes } from '../data/onlineRecipes'
 import { daysToMoveTo, mealOn, moveMeal, shoppingStarted, skipMeal } from '../data/skip'
 import { peopleInWords, usePreferences } from '../data/preferences'
 import { wasCooked } from '../data/cook'
@@ -40,6 +44,8 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
   // What just changed, and the plan from before it, for Undo.
   const [done, setDone] = useState<{ title: string; text: string; before: PlanData } | null>(null)
   const prefs = usePreferences()
+  // Spoonacular recipes are fetched again when needed: they're only kept for an hour.
+  const online = useOnlineRecipes(plan ? recipeIdsIn(plan) : [])
 
   if (!plan) return <NoPlan />
 
@@ -92,6 +98,8 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
         </p>
       </header>
 
+      {plan.notes && plan.notes.length > 0 && <PlanNotes notes={plan.notes} mix={plan.mix} />}
+
       {done && (
         <Confirmation
           title={done.title}
@@ -116,7 +124,15 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
                 const skipped = d.skipped?.find((x) => x.meal === type)
                 if (!m) return <EmptySlot key={type} meal={type} skippedRecipe={skipped?.recipeId} />
                 const recipe = recipeById(m.recipeId)
-                if (!recipe) return null
+                if (!recipe) {
+                  if (!isOnline(m.recipeId)) return null
+                  return (
+                    <li key={m.meal} className="plan__empty">
+                      <span className="meal-row__kicker">{mealNames[m.meal]}</span>
+                      <span>{online === 'loading' ? 'Getting this recipe…' : "We couldn't get this recipe just now. Check your signal and try again."}</span>
+                    </li>
+                  )
+                }
                 const cooked = wasCooked(m.recipeId, d.day)
                 // Meals on days gone by, or already cooked, stay as they are.
                 const canChange = d.day >= todayKey && !cooked
@@ -163,6 +179,40 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
   )
 }
 
+const kindOrder: PlanNote['kind'][] = ['none', 'offline', 'repeats', 'few-high-protein']
+
+function mealList(meals: MealType[]) {
+  const words = meals.map((m) => mealNames[m].toLowerCase())
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
+}
+
+/** How the plan was filled, when it's worth knowing: nothing fitted, recipes repeat, and so on. */
+function PlanNotes({ notes, mix }: { notes: PlanNote[]; mix: PlanData['mix'] }) {
+  const lines = kindOrder.flatMap((kind) => {
+    const meals = notes.filter((n) => n.kind === kind).map((n) => n.meal)
+    if (!meals.length) return []
+    const which = mealList(meals)
+    if (kind === 'none')
+      return mix === 'mine'
+        ? [`None of your recipes fit ${which} with your settings, so it's not in this plan. Try New ones or A mix next time, or change your answers in Settings.`]
+        : [`No recipes fit ${which} with your settings, so it's not in this plan.`]
+    if (kind === 'offline')
+      return [`We couldn't reach our recipe library, so new ${which} recipes come from Forkcast's own collection.`]
+    if (kind === 'repeats')
+      return mix === 'mine'
+        ? [`Some ${which} recipes repeat because you don't have enough saved ones for a different recipe every day.`]
+        : [`Some ${which} recipes repeat: not enough fit your settings for a different one every day.`]
+    return [`There aren't enough high-protein ${which} recipes, so a few others are in too.`]
+  })
+  return (
+    <div className="plan__notes">
+      <StickyNote title="About this plan" tilt="right">
+        {lines.join(' ')}
+      </StickyNote>
+    </div>
+  )
+}
+
 function lower(text: string) {
   return text.charAt(0).toLowerCase() + text.slice(1)
 }
@@ -206,7 +256,7 @@ function MealSheet({ plan, open, meal, locked, today, onSwap, onSkip, onMove, on
               {when}.{locked && " You've started shopping for this plan, so meals can move or be skipped, but not swapped."}
             </p>
             <div className="sheet__actions">
-              {!locked && <Button onClick={onSwap}>Swap for another meal</Button>}
+              {!locked && canSwap(plan, open.meal) && <Button onClick={onSwap}>Swap for another meal</Button>}
               <Button onClick={() => onStep('move')}>Move to another day</Button>
               <Button onClick={onSkip}>Skip this meal</Button>
               <button type="button" className="text-link" onClick={onClose}>

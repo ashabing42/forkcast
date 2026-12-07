@@ -1,10 +1,18 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetOnline } from '../data/onlineRecipes'
 import { NewPlan } from './NewPlan'
 
 const wednesday = new Date(2026, 11, 2)
 
+// Spoonacular can't be reached in tests unless a test says otherwise.
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{"problem":"unavailable"}', { status: 502 })))
+})
+
 afterEach(() => {
+  vi.unstubAllGlobals()
+  forgetOnline()
   window.localStorage.clear()
   window.history.replaceState(null, '', '/')
 })
@@ -75,7 +83,7 @@ describe('NewPlan', () => {
     expect(screen.getByRole('button', { name: 'Make my plan' })).toBeDisabled()
   })
 
-  it('remembers your choices for next time and opens your plan', () => {
+  it('remembers your choices for next time and opens your plan', async () => {
     render(<NewPlan today={wednesday} />)
     next()
     fireEvent.change(screen.getByLabelText('Number of days'), { target: { value: '4' } })
@@ -84,10 +92,8 @@ describe('NewPlan', () => {
     next()
     fireEvent.click(screen.getByRole('button', { name: 'Snacks' }))
     fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
-    })
-    expect(window.location.pathname).toBe('/plan')
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
     expect(JSON.parse(window.localStorage.getItem('forkcast:plan-choices')!)).toEqual({
       days: 4,
       meals: ['dinner', 'snacks'],
@@ -95,7 +101,7 @@ describe('NewPlan', () => {
     })
   })
 
-  it('asks how many people, starting from your settings, and keeps it with the plan', () => {
+  it('asks how many people, starting from your settings, and keeps it with the plan', async () => {
     window.localStorage.setItem('forkcast:preferences', JSON.stringify({ people: 3, done: true }))
     render(<NewPlan today={wednesday} />)
     next()
@@ -106,10 +112,8 @@ describe('NewPlan', () => {
     fireEvent.click(screen.getByRole('button', { name: 'One more person' }))
     expect(screen.getByText('4 people')).toBeInTheDocument()
     next()
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
-    })
-    expect(JSON.parse(window.localStorage.getItem('forkcast:plan')!).people).toBe(4)
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    await waitFor(() => expect(JSON.parse(window.localStorage.getItem('forkcast:plan')!).people).toBe(4))
     // Changing it for one plan doesn't change your settings.
     expect(JSON.parse(window.localStorage.getItem('forkcast:preferences')!).people).toBe(3)
   })
@@ -117,5 +121,48 @@ describe('NewPlan', () => {
   it('has exactly one coral main action', () => {
     render(<NewPlan today={wednesday} />)
     expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
+  })
+
+  it("says so when none of your recipes fit, instead of making an empty plan", async () => {
+    window.localStorage.setItem('forkcast:preferences', JSON.stringify({ diet: ['Vegan'], done: true }))
+    render(<NewPlan today={wednesday} />)
+    next()
+    next()
+    next()
+    next()
+    fireEvent.click(screen.getByRole('button', { name: 'Dinner' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Breakfast' }))
+    fireEvent.click(screen.getByRole('button', { name: 'My recipes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    expect(await screen.findByText(/None of your recipes fit these meals/)).toBeInTheDocument()
+    expect(window.localStorage.getItem('forkcast:plan')).toBeNull()
+  })
+
+  it('fills new recipes from Spoonacular, asking only for ones that fit your diet', async () => {
+    window.localStorage.setItem('forkcast:preferences', JSON.stringify({ diet: ['Vegetarian', 'High protein'], avoid: 'peanuts', done: true }))
+    const results = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({
+      id, title: `Veggie dish ${id}`, image: null, minutes: 30, serves: 4, diet: ['Vegetarian'], protein: 30, equipment: ['frying pan'],
+    }))
+    const fetchMock = vi.fn(async (url: string) =>
+      url.startsWith('/api/plan-recipes') ? new Response(JSON.stringify(results)) : new Response('[]'),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(<NewPlan today={wednesday} />)
+    next()
+    next()
+    next()
+    next()
+    fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    const plan = JSON.parse(window.localStorage.getItem('forkcast:plan')!)
+    expect(plan.days.map((d: { meals: { recipeId: string }[] }) => d.meals[0].recipeId)).toEqual(
+      ['sp:1', 'sp:2', 'sp:3', 'sp:4', 'sp:5', 'sp:6', 'sp:7'],
+    )
+    const asked = String(fetchMock.mock.calls[0][0])
+    expect(asked).toContain('meal=dinner')
+    expect(asked).toContain('diet=Vegetarian')
+    expect(asked).toContain('avoid=peanuts')
+    expect(asked).toContain('minProtein=25')
   })
 })
