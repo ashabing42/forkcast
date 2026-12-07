@@ -52,7 +52,7 @@ No other technical choices are made in this document.
    - **Kitchen equipment:** "What's in your kitchen?" Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
    - **Number of people:** "How many people do you cook for?" 1 to 12, starts at 2.
 3. **"Want to add your own recipes?"** Two buttons: **Show me a plan from starter recipes** (the main one) and **Add my own recipes**. Adding your own isn't built yet, so it says it's nearly here and offers **Use starter recipes for now**.
-4. **First plan**, made straight away from the starter recipes: dinners for 7 days from tomorrow, for the number of people they gave. They land on Your plan and can swap any meal.
+4. **First plan questions** ("Your first plan", 4 steps): when to start, how many days, which days, and which meals, the same as New plan (3.3). It doesn't ask the number of people or where recipes come from again: those were just answered. Then they land on Your plan, from the starter recipes, and can swap any meal.
 5. **Shopping list**, with the cupboard questions ("Check if you have these at home").
 6. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
 7. After that, the main address goes straight to **Tonight**. Signed-in people coming back always go to Tonight.

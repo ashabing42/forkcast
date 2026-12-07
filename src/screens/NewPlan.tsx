@@ -40,8 +40,11 @@ const STEPS = 5
 /**
  * New plan, one question per step: when it starts, how many days, which days, how many people, which meals.
  * Every step has a back button. The last step makes the plan.
+ *
+ * `first`: your first plan, at the end of getting started. It skips "How many people?" (you've just
+ * answered it) and the recipe choice (you've just picked our starter recipes), so it's 4 steps.
  */
-export function NewPlan({ today }: { today?: Date }) {
+export function NewPlan({ today, first = false }: { today?: Date; first?: boolean }) {
   const [now] = useState(() => today ?? new Date())
   const tomorrow = addDays(now, 1)
   const [remembered] = useState(loadChoices)
@@ -77,9 +80,14 @@ export function NewPlan({ today }: { today?: Date }) {
           ? 'Pick at least one meal.'
           : null
 
+  // The first plan has no people step: step 4 is skipped both ways.
+  const skipped = first ? 4 : 0
+  const shownStep = first && step > 4 ? step - 1 : step
+  const shownSteps = first ? STEPS - 1 : STEPS
+
   const goBack = () => {
     if (step > 1) {
-      setStep(step - 1)
+      setStep(step - 1 === skipped ? step - 2 : step - 1)
       return
     }
     if (window.history.length > 1) window.history.back()
@@ -89,7 +97,7 @@ export function NewPlan({ today }: { today?: Date }) {
   const goNext = () => {
     if (problem) return
     if (step < STEPS) {
-      setStep(step + 1)
+      setStep(step + 1 === skipped ? step + 2 : step + 1)
       document.scrollingElement?.scrollTo?.(0, 0)
       return
     }
@@ -219,6 +227,10 @@ export function NewPlan({ today }: { today?: Date }) {
             </Chip>
           ))}
         </div>
+        {first ? (
+          <p className="new-plan__help">From our starter recipes. You can swap any meal on the next screen.</p>
+        ) : (
+          <>
         <h3 className="label new-plan__sublabel" id="mix-label">
           Recipes
         </h3>
@@ -229,6 +241,8 @@ export function NewPlan({ today }: { today?: Date }) {
             </Chip>
           ))}
         </div>
+          </>
+        )}
         <p className="new-plan__help">We'll remember these for next time.</p>
       </>
     )
@@ -241,11 +255,11 @@ export function NewPlan({ today }: { today?: Date }) {
           <BackIcon />
         </button>
         <p className="new-plan__step">
-          New plan · Step {step} of {STEPS}
+          {first ? 'Your first plan' : 'New plan'} · Step {shownStep} of {shownSteps}
         </p>
-        <div className="new-plan__progress" style={{ '--steps': STEPS } as CSSProperties} aria-hidden="true">
-          {Array.from({ length: STEPS }, (_, i) => (
-            <span key={i} className={i < step ? 'new-plan__progress--done' : ''} />
+        <div className="new-plan__progress" style={{ '--steps': shownSteps } as CSSProperties} aria-hidden="true">
+          {Array.from({ length: shownSteps }, (_, i) => (
+            <span key={i} className={i < shownStep ? 'new-plan__progress--done' : ''} />
           ))}
         </div>
       </header>

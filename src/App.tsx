@@ -36,7 +36,7 @@ function App() {
   const isNew = !account.user && !prefs.done && !readSavedPlan()
   const route: Route = routeInAddress === 'tonight' && isNew ? 'about' : routeInAddress
   // Making a plan, shopping, cooking, getting started and Settings hide the tab bar, so the whole screen is for the task.
-  const showTabBar = !['new-plan', 'shop', 'cook', 'welcome', 'settings'].includes(route)
+  const showTabBar = !['new-plan', 'first-plan', 'shop', 'cook', 'welcome', 'settings'].includes(route)
   const locked = account.available && !account.user && needsSignIn.includes(route)
 
   if (route === 'about') return <Landing />
@@ -58,6 +58,9 @@ function App() {
         <Plan plan={loadPlan()} />
       ) : route === 'new-plan' ? (
         <NewPlan />
+      ) : route === 'first-plan' ? (
+        // The end of getting started: when, how many days and which meals, for your first plan.
+        <NewPlan first />
       ) : route === 'recipes' ? (
         <Recipes />
       ) : route === 'list' ? (

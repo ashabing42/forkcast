@@ -4,7 +4,6 @@ import { Button } from '../components/Button'
 import { StickyNote } from '../components/StickyNote'
 import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
-import { addDays, buildPlan, defaultChoices, savePlan } from '../data/planner'
 import { defaultEquipment, loadPreferences, savePreferences, type Diet, type Equipment } from '../data/preferences'
 import { navigate } from '../navigation/routes'
 import './NewPlan.css'
@@ -16,10 +15,10 @@ const STEPS = 4
  * Getting started (PRD 3.1), from "Get started" on the landing page. No sign-in needed.
  * Three basic questions (what you eat, what's in your kitchen, how many people), one per step;
  * the first two can be skipped and all of them can be changed later in Settings. Then: your own
- * recipes, or a plan from our starter recipes for now? Either way you get a first plan straight
- * away (adding your own recipes isn't built yet), then the shopping list, and only then sign-in.
+ * recipes, or a plan from our starter recipes for now? Either way the plan questions come next
+ * (adding your own recipes isn't built yet), then the plan, the shopping list, and only then sign-in.
  */
-export function Welcome({ today }: { today?: Date }) {
+export function Welcome() {
   const [start] = useState(loadPreferences)
   const [step, setStep] = useState(1)
   const [diet, setDiet] = useState<Diet[]>(start.diet)
@@ -29,7 +28,7 @@ export function Welcome({ today }: { today?: Date }) {
   // On the last step: tapped "Add my own recipes", which isn't built yet.
   const [ownRecipes, setOwnRecipes] = useState(false)
 
-  // Saves the answers and makes a first plan from the starter recipes: a week of dinners from tomorrow.
+  // Saves the answers, then asks the plan questions for a first plan from the starter recipes.
   const makeFirstPlan = () => {
     savePreferences({
       people,
@@ -39,8 +38,8 @@ export function Welcome({ today }: { today?: Date }) {
       equipment: equipment.length ? equipment : defaultEquipment,
       done: true,
     })
-    savePlan(buildPlan(addDays(today ?? new Date(), 1), defaultChoices, [], people))
-    navigate('plan')
+    // Then the plan questions: when to start, how many days, which days and which meals.
+    navigate('first-plan')
   }
 
   const goNext = () => {
