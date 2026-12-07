@@ -55,13 +55,13 @@ No other technical choices are made in this document.
    5. **Which days?**
    6. **Which meals?** (no recipe chips: the recipes question comes last)
    7. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
-   8. **Add your own recipes.** The main button is **Add my own recipes**, since a plan built from your own dishes is the point of Forkcast. Adding them isn't built yet, so for now it says it's nearly here and offers **Use starter recipes for now**. The other button, **Skip for now**, opens a sticky-note pop-up: "Forkcast has some preloaded simple recipes that we'll use to make your plan, but the real value of this app is adding your own recipes. You can add them any time from My recipes." with **Make my plan** and **Go back**.
+   8. **Add your own recipes.** The main button is **Add my own recipes**, since a plan built from your own dishes is the point of Forkcast. It goes straight to **Add a recipe** (3.2.2), signed out or not; the answers so far are kept. After saving, the recipe page offers **Make my plan** (back to this step) and **Add another recipe**. Back on this step, it lists the recipes added, with **Make my plan** and **Add another recipe**; the first plan uses yours first and the starter recipes fill any gaps (built 7 December 2026). The other button, **Skip for now**, opens a sticky-note pop-up: "Forkcast is designed to work with all of your recipes. You can add them easily from the My recipes tab: paste a link, type one in, or add one step by step. We have some preloaded simple recipes that we can use now, so you can see what your plan will look like." with **Make my plan** and **Go back**.
 3. **First plan** from the starter recipes. They land on Your plan and can swap any meal.
 4. **Shopping list**, with the cupboard questions ("Check if you have these at home").
 5. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
 6. After that, the main address goes straight to **Tonight**. Signed-in people coming back always go to Tonight.
 
-Signed out, people can use the landing page, the questions, Tonight, the plan, the shopping list and shopping mode. Recipes, Pantry and Settings show a friendly "Sign in to see…" card.
+Signed out, people can use the landing page, the questions, Tonight, the plan, the shopping list and shopping mode, and add their own recipes (kept on the phone until they sign in). Recipes, Pantry and Settings show a friendly "Sign in to see…" card.
 
 All onboarding answers can be changed later in Settings, where changes save straight away.
 
@@ -119,6 +119,15 @@ The user's own collection. A recipe gets here in three ways:
 - **Guided add:** a friendly question-and-answer flow, one question at a time:
   "What's it called?", "How many people does it serve?", "What's the first ingredient and how much?" (repeat), "What's the first step?" (repeat), "Any equipment needed?", "Roughly how long does it take?", "Does anything need doing ahead, like soaking or defrosting?"
 - **Voice input:** shown with a "Coming soon" label. Not built in phase 1.
+
+**How adding works (built 7 December 2026):**
+- All three ways end on one **Check your recipe** screen: name, serves, minutes, ingredients (each line shows how it will be counted, like "400 g · kidney beans"), steps, which meals, which diets, kitchen equipment, and anything to do ahead. **Save to My recipes** is the one main button.
+- Amounts are read from the text: kg, pounds and ounces become grams; litres, pints and cups become millilitres (cups of foods we know, like rice or flour, become grams); spoons and pinches stay as they are; "2 x 400g tins" becomes 800 g; "to taste" has no amount. The recipe keeps its own number of people, and plans scale from it.
+- **Diets and equipment are guessed and you confirm them.** Diets are guessed from the ingredients and equipment from the steps, shown ticked for you to check, because plans treat them as hard rules. Meals are guessed from the title or the page's category (dinner if unsure). Protein isn't known, so your recipes don't count as high protein.
+- **Link import** is done by our own server at `/api/import`. It only opens ordinary web addresses (not this computer or a home network) and keeps nothing. If a page can't be read it says why and offers **Paste the recipe instead** or **Add it step by step**, keeping the link with the recipe.
+- If servings aren't found, the check screen asks just that ("We couldn't find this on the recipe").
+- Your recipes go first in My recipes and in plans, before the samples. **Change this recipe** and **Delete this recipe** (with Undo) are on each one. Deleting hides it, so a plan that uses it keeps working.
+- They're kept on the phone and in the account (`saved_data`, as "recipes"), which needs `supabase/migrations/0004_my_recipes.sql` run once. Until then they stay on the phone only, and go up the next time the app opens after it's run.
 
 **Requirements:**
 - Recipes in My Recipes (imported, typed or guided) belong to the user and are kept for as long as they want them. Spoonacular recipes can't be kept long-term under its free plan, so "Save to My Recipes" from search may need to keep just a link back to Spoonacular, or ask the user to check and keep their own copy. To decide when we build saving.

@@ -3,7 +3,8 @@
 // what goes into it. Plans, the shopping list, cook mode and Tonight all look recipes up here.
 //
 // Two kinds of recipe live here for now:
-// - My recipes: the starter recipes (starterRecipes.ts), minus any you've deleted (myRecipes.ts).
+// - My recipes: the ones you added yourself (ownRecipes.ts), then the starter recipes
+//   (starterRecipes.ts) minus any you've deleted (myRecipes.ts).
 // - Forkcast's own suggestions: the made-up recipes we've had since the first sample plan. They're
 //   what "New ones" picks from until plans can use Spoonacular.
 import type { Equipment } from './preferences'
@@ -11,6 +12,7 @@ import type { DietLabel } from './recipeRules'
 import type { MealType } from './planner'
 import { deletedSamples } from './myRecipes'
 import { isOnline, onlineRecipe } from './onlineRecipes'
+import { allOwnRecipes, ownRecipe, type OwnRecipe } from './ownRecipes'
 import { fullDiet, needsFrom } from './recipeRules'
 import { sampleIngredients, type ListIngredient } from './sampleIngredients'
 import { sampleSteps } from './sampleSteps'
@@ -133,10 +135,40 @@ function fromStarter(r: StarterRecipe): PlanRecipe {
 
 const starters: PlanRecipe[] = starterRecipes.map(fromStarter)
 
-/** Your recipes: the starter recipes you haven't deleted. Saved and imported recipes join these later. */
+// --- Recipes you added (in My recipes) -----------------------------------------------------------
+
+/** Plans refer to a recipe you added as "own-…", the same as its web address. */
+export const OWN = 'own-'
+
+function fromOwn(r: OwnRecipe): PlanRecipe {
+  return {
+    id: r.id,
+    name: r.title,
+    meals: r.meals,
+    minutes: r.minutes ?? 30,
+    serves: r.serves,
+    source: 'mine',
+    diet: fullDiet(r.diet),
+    protein: null,
+    needs: r.needs,
+    ingredients: r.ingredients.map(({ name, amount, unit }) => ({ name, amount, unit })),
+    equipment: [],
+    steps: r.steps,
+    ...(r.prep ? { prep: r.prep } : {}),
+  }
+}
+
+/**
+ * Your recipes: the ones you added, newest first, then the starter recipes you haven't deleted.
+ * Yours come first, so a plan uses them before the samples.
+ */
 export function myRecipes(): PlanRecipe[] {
   const deleted = deletedSamples()
-  return starters.filter((r) => !deleted.includes(r.id.slice(STARTER.length)))
+  const own = allOwnRecipes()
+    .filter((r) => !r.deleted)
+    .sort((a, b) => b.added - a.added)
+    .map(fromOwn)
+  return [...own, ...starters.filter((r) => !deleted.includes(r.id.slice(STARTER.length)))]
 }
 
 // --- Looking recipes up -----------------------------------------------------------------------
@@ -148,6 +180,10 @@ const everything = new Map([...suggestedRecipes, ...starters].map((r) => [r.id, 
  * you deleted it keeps working.
  */
 export function recipeById(id: string): PlanRecipe | undefined {
+  if (id.startsWith(OWN)) {
+    const own = ownRecipe(id)
+    return own ? fromOwn(own) : undefined
+  }
   return isOnline(id) ? onlineRecipe(id) : everything.get(id)
 }
 

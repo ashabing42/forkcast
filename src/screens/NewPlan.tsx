@@ -4,7 +4,6 @@ import { Chip } from '../components/Chip'
 import { EquipmentChips } from '../components/AboutYou'
 import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
-import { StickyNote } from '../components/StickyNote'
 import {
   addDays,
   dayKey,
@@ -24,7 +23,8 @@ import {
 } from '../data/planner'
 import { isEmptyPlan, makePlan } from '../data/makePlan'
 import { defaultEquipment, loadPreferences, updatePreferences, type Equipment } from '../data/preferences'
-import { navigate } from '../navigation/routes'
+import { navigate, openRecipe } from '../navigation/routes'
+import { addingFromGettingStarted, doneAddingFromGettingStarted, startAddingFromGettingStarted, useOwnRecipes } from '../data/ownRecipes'
 import { BACK_TO_PEOPLE, GETTING_STARTED_STEPS } from './Welcome'
 import './NewPlan.css'
 
@@ -38,6 +38,22 @@ const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
 const fullDate = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 type StartChoice = 'tomorrow' | 'after' | 'date'
+
+/** Your first-plan answers, kept while you go off to add your own recipes, so you come back to them. */
+type KeptAnswers = {
+  startChoice: StartChoice
+  pickedDate: DayKey
+  length: number
+  someDays: boolean
+  daysOff: DayKey[]
+  meals: MealType[]
+  equipment: Equipment[]
+}
+
+function keptAnswers(): KeptAnswers | null {
+  const kept = addingFromGettingStarted() as Partial<KeptAnswers> | null
+  return kept && typeof kept === 'object' && Array.isArray(kept.meals) ? (kept as KeptAnswers) : null
+}
 const STEPS = 5
 
 /**
@@ -52,21 +68,23 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
   const [now] = useState(() => today ?? new Date())
   const tomorrow = addDays(now, 1)
   const [remembered] = useState(loadChoices)
+  // Back from adding your own recipes: pick up on the last question, with every answer as it was.
+  const [kept] = useState(() => (first ? keptAnswers() : null))
 
-  const [step, setStep] = useState(1)
-  const [startChoice, setStartChoice] = useState<StartChoice>('tomorrow')
-  const [pickedDate, setPickedDate] = useState<DayKey>('')
-  const [length, setLength] = useState(remembered.days)
-  const [someDays, setSomeDays] = useState(false)
-  const [daysOff, setDaysOff] = useState<DayKey[]>([])
-  const [meals, setMeals] = useState<MealType[]>(remembered.meals)
+  const [step, setStep] = useState(kept ? STEPS + 2 : 1)
+  const [startChoice, setStartChoice] = useState<StartChoice>(kept?.startChoice ?? 'tomorrow')
+  const [pickedDate, setPickedDate] = useState<DayKey>(kept?.pickedDate ?? '')
+  const [length, setLength] = useState(kept?.length ?? remembered.days)
+  const [someDays, setSomeDays] = useState(kept?.someDays ?? false)
+  const [daysOff, setDaysOff] = useState<DayKey[]>(kept?.daysOff ?? [])
+  const [meals, setMeals] = useState<MealType[]>(kept?.meals ?? remembered.meals)
   const [mix, setMix] = useState<RecipeMix>(remembered.mix)
   // Starts from the number in Settings (your getting-started answer), just for this plan.
   const [people, setPeople] = useState(() => loadPreferences().people)
   // First plan only: what's in your kitchen (step 6).
-  const [equipment, setEquipment] = useState<Equipment[]>(() => loadPreferences().equipment)
-  // First plan, last step: tapped "Add my own recipes", which isn't built yet.
-  const [ownRecipes, setOwnRecipes] = useState(false)
+  const [equipment, setEquipment] = useState<Equipment[]>(() => kept?.equipment ?? loadPreferences().equipment)
+  // First plan, last step: the recipes you've added so far (from "Add my own recipes").
+  const own = useOwnRecipes()
   // First plan, last step: tapped "Skip for now", so the sticky-note pop-up shows.
   const [skipNote, setSkipNote] = useState(false)
   const [making, setMaking] = useState(false)
@@ -108,10 +126,6 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
 
   const goBack = () => {
     setNothingFits(false)
-    if (ownRecipes) {
-      setOwnRecipes(false)
-      return
-    }
     if (step > 1) {
       setStep(step - 1 === skipped ? step - 2 : step - 1)
       return
@@ -150,8 +164,16 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
       setNothingFits(true)
       return
     }
+    if (first) doneAddingFromGettingStarted()
     savePlan(plan)
     navigate('plan')
+  }
+
+  // "Add my own recipes": keep these answers, add a recipe, then come back here to make the plan.
+  const addOwnRecipe = () => {
+    const answers: KeptAnswers = { startChoice, pickedDate, length, someDays, daysOff, meals, equipment }
+    startAddingFromGettingStarted(answers)
+    openRecipe('add')
   }
 
   let question: string
@@ -271,7 +293,7 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
         <EquipmentChips value={equipment} onChange={setEquipment} label="Kitchen equipment" />
       </>
     )
-  } else if (step === 7 && !ownRecipes) {
+  } else if (step === 7 && own.length === 0) {
     question = 'Add your own recipes'
     body = (
       <p className="new-plan__help">
@@ -279,12 +301,14 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
       </p>
     )
   } else if (step === 7) {
-    question = 'Adding your own recipes is nearly here'
+    question = 'Add your own recipes'
     body = (
-      <StickyNote title="Coming soon">
-        Soon you'll paste a link, type a recipe in, or add one step by step. For now, start with our starter recipes
-        and swap any meal you don't fancy.
-      </StickyNote>
+      <>
+        <p className="new-plan__help">
+          You've added {own.length === 1 ? 'one recipe' : `${own.length} recipes`}: {own.map((r) => r.title).join(', ')}.
+          Your first plan uses yours first, and our simple recipes fill any gaps.
+        </p>
+      </>
     )
   } else {
     question = 'Which meals?'
@@ -363,13 +387,16 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
           </p>
         )}
         {first && step === 7 ? (
-          ownRecipes ? (
-            <Button variant="primary" onClick={() => void goNext()} disabled={making}>
-              {making ? 'Finding recipes…' : 'Use starter recipes for now'}
-            </Button>
+          own.length > 0 ? (
+            <>
+              <Button variant="primary" onClick={() => void goNext()} disabled={making}>
+                {making ? 'Finding recipes…' : 'Make my plan'}
+              </Button>
+              <Button onClick={addOwnRecipe}>Add another recipe</Button>
+            </>
           ) : (
             <>
-              <Button variant="primary" onClick={() => setOwnRecipes(true)}>
+              <Button variant="primary" onClick={addOwnRecipe}>
                 Add my own recipes
               </Button>
               <Button onClick={() => setSkipNote(true)}>Skip for now</Button>
@@ -411,8 +438,9 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
                 Good to know
               </h2>
               <p className="sticky-note__body">
-                Forkcast has some preloaded simple recipes that we'll use to make your plan, but the real value of this
-                app is adding your own recipes. You can add them any time from My recipes.
+                Forkcast is designed to work with all of your recipes. You can add them easily from the My recipes tab:
+                paste a link, type one in, or add one step by step. We have some preloaded simple recipes that we can
+                use now, so you can see what your plan will look like.
               </p>
             </aside>
             <Button variant="primary" onClick={() => void goNext()} disabled={making}>

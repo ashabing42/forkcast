@@ -1,0 +1,173 @@
+/* Adding your own recipe: the ways in, the link and paste screens, step by step, and "Check your recipe". */
+
+.add-recipe {
+  padding-bottom: calc(var(--tab-bar-height) + var(--space-6));
+}
+.add-recipe__back {
+  border: 0;
+  background: none;
+  color: var(--deep-coral);
+  font-family: var(--font-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The ways to add one are whole tappable cards. */
+.add-option--button {
+  width: 100%;
+  min-height: var(--touch-min);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.add-option--button:hover,
+.add-option--button:focus-visible {
+  border-color: var(--deep-coral);
+}
+.add-option--soon {
+  opacity: 0.85;
+}
+
+.add-recipe__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.add-recipe__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.add-recipe__label {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--muted);
+}
+.add-recipe__field input,
+.add-recipe__field textarea,
+.add-recipe__line input,
+.add-recipe__line textarea {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px var(--space-3);
+  border: 2px solid var(--field-line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.add-recipe__field textarea,
+.add-recipe__line textarea {
+  resize: vertical;
+}
+.add-recipe__field input:focus,
+.add-recipe__field textarea:focus,
+.add-recipe__line input:focus,
+.add-recipe__line textarea:focus {
+  border-color: var(--deep-coral);
+  outline: none;
+}
+.add-recipe__field ::placeholder,
+.add-recipe__line ::placeholder {
+  color: var(--muted);
+}
+
+.add-recipe__problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* What you've added so far, in step by step. */
+.add-recipe__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+.add-recipe__list--plain {
+  list-style: none;
+  padding-left: 0;
+}
+.add-recipe__list li::marker {
+  color: var(--deep-coral);
+  font-weight: 700;
+}
+.add-recipe__list-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Each ingredient and step on the check screen, with a remove button. */
+.add-recipe__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.add-recipe__lines--numbered {
+  padding-left: var(--space-5);
+  list-style: decimal;
+}
+.add-recipe__lines--numbered li::marker {
+  color: var(--deep-coral);
+  font-weight: 700;
+}
+.add-recipe__line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.add-recipe__line-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.add-recipe__counted {
+  padding-left: var(--space-1);
+}
+.add-recipe__remove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--deep-coral);
+  cursor: pointer;
+}
+.add-recipe__ask {
+  color: var(--coral-text);
+  font-weight: 600;
+}
+
+.add-recipe__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* Your own recipe's page: Change and Delete. */
+.own-recipe__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Steps keep their numbers: a flex list item loses its marker. */
+.add-recipe__lines--numbered .add-recipe__line {
+  display: list-item;
+}

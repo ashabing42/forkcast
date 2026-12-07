@@ -85,7 +85,7 @@ describe('Getting started', () => {
     expect(step()).toBe('Getting started · Step 8 of 8')
     expect(screen.getByRole('button', { name: 'Add my own recipes' })).toHaveClass('button--primary')
     fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
-    expect(screen.getByRole('dialog', { name: 'Good to know' })).toHaveTextContent('the real value of this app is adding your own recipes')
+    expect(screen.getByRole('dialog', { name: 'Good to know' })).toHaveTextContent('Forkcast is designed to work with all of your recipes')
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/plan'))
@@ -109,13 +109,43 @@ describe('Getting started', () => {
     expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
   })
 
-  it('says adding your own recipes is nearly here, and still makes a plan', async () => {
+  it('goes from "Add my own recipes" to adding one, then back to make a plan that uses it', async () => {
+    act(() => setAccountForTests(signedOut))
     open('/start/plan')
     for (let i = 0; i < 5; i++) next()
-    fireEvent.click(screen.getByRole('button', { name: 'Add my own recipes' }))
-    expect(question()).toBe('Adding your own recipes is nearly here')
-    fireEvent.click(screen.getByRole('button', { name: 'Use starter recipes for now' }))
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Add my own recipes' }))
+    })
+    // Adding a recipe works signed out: it's kept on the phone.
+    expect(window.location.pathname).toBe('/recipes/add')
+    expect(question()).toBe('Add a recipe')
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Paste or type it/ }))
+    })
+    fireEvent.change(screen.getByLabelText('The recipe'), {
+      target: { value: 'Nan’s stew\nServes 4\n\nIngredients\n500 g beef\n2 carrots\n\nMethod\nBrown the beef in a pan.\nAdd the carrots and simmer for an hour.' },
+    })
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Sort it out' }))
+    })
+    expect(question()).toBe('Check your recipe')
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save to My recipes' }))
+    })
+    expect(screen.getByText('Saved to My recipes.')).toBeInTheDocument()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    })
+    // Back on the last question, with the recipe counted.
+    expect(window.location.pathname).toBe('/start/plan')
+    expect(step()).toBe('Getting started · Step 8 of 8')
+    expect(screen.getByText(/You've added one recipe: Nan’s stew/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add another recipe' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
     await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    const saved = JSON.parse(window.localStorage.getItem('forkcast:plan')!)
+    expect(saved.days[0].meals[0].recipeId).toMatch(/^own-/)
+    expect(window.sessionStorage.getItem('forkcast:adding-from-start')).toBeNull()
   })
 
   it('goes back from the first plan question to the people question', () => {

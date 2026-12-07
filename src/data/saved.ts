@@ -1,6 +1,6 @@
 // Things saved on the phone that a signed-in account keeps a copy of too: the pantry, the shopping
-// list (ticks, answers, extras), cooking progress, your getting-started answers and the sample recipes
-// you deleted. The phone copy always comes first, so the list
+// list (ticks, answers, extras), cooking progress, your getting-started answers, the sample recipes
+// you deleted and the recipes you added. The phone copy always comes first, so the list
 // works without signal in the shop; the account copy catches up when there's a connection (account.ts).
 //
 // Each one remembers when it last changed on this phone, so when two phones disagree the newest wins.
@@ -13,6 +13,7 @@ export const savedThings = {
   cooked: 'forkcast:cooked',
   preferences: 'forkcast:preferences',
   samples: 'forkcast:deleted-samples',
+  recipes: 'forkcast:my-recipes',
 } as const
 
 export type SavedThing = keyof typeof savedThings

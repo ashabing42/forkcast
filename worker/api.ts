@@ -4,8 +4,10 @@
 //   GET /api/recipes/123      one recipe, with ingredients and steps
 //   GET /api/recipes/bulk?ids=1,2,3            several recipes at once (for a plan)
 //   GET /api/plan-recipes?meal=dinner&diet=…   recipes that could go in a plan
+//   GET /api/import?url=https://…              reads a recipe from a recipe website (no Spoonacular)
 // Search and plan recipes take diet=Vegan,Gluten free and avoid=peanuts,mushrooms.
 import { filtersFromParams, type RecipeProblem } from '../src/data/recipes.ts'
+import { importRecipe, ImportError, type ImportProblem } from './importRecipe.ts'
 import { planCandidates, recipe, recipes, search, SpoonacularError } from './spoonacular.ts'
 
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks']
@@ -51,6 +53,9 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
   if (!url.pathname.startsWith('/api/')) return null
   if (request.method !== 'GET') return json({ problem: 'not-found' }, 405)
 
+  // Reading a recipe from a link needs no Spoonacular key, and uses none of its points.
+  if (url.pathname.replace(/\/$/, '') === '/api/import') return importFromLink(url.searchParams.get('url') ?? '')
+
   const match = url.pathname.match(/^\/api\/(recipes|plan-recipes)(?:\/(\d+|bulk))?\/?$/)
   if (!match || (match[1] === 'plan-recipes' && match[2])) return problem('not-found')
   const meal = url.searchParams.get('meal') ?? ''
@@ -85,5 +90,17 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
   } catch (error) {
     if (error instanceof SpoonacularError) return problem(error.problem, error.detail)
     return problem('unavailable')
+  }
+}
+
+const importStatus: Record<ImportProblem, number> = { 'bad-link': 400, unreachable: 502, 'not-a-recipe': 422 }
+
+async function importFromLink(link: string): Promise<Response> {
+  if (!link || link.length > 2000) return json({ problem: 'bad-link' }, 400)
+  try {
+    return json(await importRecipe(link))
+  } catch (error) {
+    const p: ImportProblem = error instanceof ImportError ? error.problem : 'unreachable'
+    return json({ problem: p }, importStatus[p])
   }
 }
