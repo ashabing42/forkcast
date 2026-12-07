@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BottomSheet } from '../components/BottomSheet'
 import { Button, ButtonLink } from '../components/Button'
 import { Confirmation } from '../components/Confirmation'
 import { MealRow } from '../components/MealRow'
@@ -246,50 +247,50 @@ function MealSheet({ plan, open, meal, locked, today, onSwap, onSkip, onMove, on
   const name = recipeById(meal.recipeId)?.name ?? ''
   const when = `${mealNames[open.meal]} on ${longDate(fromDayKey(open.day))}`
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={name} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet__handle" aria-hidden="true" />
-        <h2 className="sheet__title">{name}</h2>
-        {open.step === 'choose' ? (
+    <BottomSheet
+      title={name}
+      onClose={onClose}
+      actions={
+        open.step === 'choose' ? (
           <>
-            <p className="small muted">
-              {when}.{locked && " You've started shopping for this plan, so meals can move or be skipped, but not swapped."}
-            </p>
-            <div className="sheet__actions">
-              {!locked && canSwap(plan, open.meal) && <Button onClick={onSwap}>Swap for another meal</Button>}
-              <Button onClick={() => onStep('move')}>Move to another day</Button>
-              <Button onClick={onSkip}>Skip this meal</Button>
-              <button type="button" className="text-link" onClick={onClose}>
-                Cancel
-              </button>
-            </div>
+            {!locked && canSwap(plan, open.meal) && <Button onClick={onSwap}>Swap for another meal</Button>}
+            <Button onClick={() => onStep('move')}>Move to another day</Button>
+            <Button onClick={onSkip}>Skip this meal</Button>
+            <button type="button" className="text-link" onClick={onClose}>
+              Cancel
+            </button>
           </>
         ) : (
-          <>
-            <p className="small muted">Now {lower(when)}. Which day instead?</p>
-            <ul className="plan__move-days">
-              {daysToMoveTo(plan, open.day, today).map((d) => {
-                const there = d.meals.find((m) => m.meal === open.meal)
-                const thereName = there && recipeById(there.recipeId)?.name
-                return (
-                  <li key={d.day}>
-                    <button type="button" className="plan__move-day" onClick={() => onMove(d.day)}>
-                      <span className="item">{longDate(fromDayKey(d.day))}</span>
-                      <span className="small muted">{thereName ? `Swaps places with the ${lower(thereName)}` : 'Nothing planned'}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-            <div className="sheet__actions">
-              <button type="button" className="text-link" onClick={() => onStep('choose')}>
-                Back
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+          <button type="button" className="text-link" onClick={() => onStep('choose')}>
+            Back
+          </button>
+        )
+      }
+    >
+      {open.step === 'choose' ? (
+        <p className="small muted">
+          {when}.{locked && " You've started shopping for this plan, so meals can move or be skipped, but not swapped."}
+        </p>
+      ) : (
+        <>
+          <p className="small muted">Now {lower(when)}. Which day instead?</p>
+          <ul className="plan__move-days">
+            {daysToMoveTo(plan, open.day, today).map((d) => {
+              const there = d.meals.find((m) => m.meal === open.meal)
+              const thereName = there && recipeById(there.recipeId)?.name
+              return (
+                <li key={d.day}>
+                  <button type="button" className="plan__move-day" onClick={() => onMove(d.day)}>
+                    <span className="item">{longDate(fromDayKey(d.day))}</span>
+                    <span className="small muted">{thereName ? `Swaps places with the ${lower(thereName)}` : 'Nothing planned'}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+    </BottomSheet>
   )
 }
 
