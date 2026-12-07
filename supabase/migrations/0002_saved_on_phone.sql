@@ -32,3 +32,6 @@ create policy "Change my own saved data" on public.saved_data
 drop policy if exists "Delete my own saved data" on public.saved_data;
 create policy "Delete my own saved data" on public.saved_data
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Let signed-in people use it (Supabase no longer does this by itself for new tables). See 0005.
+grant select, insert, update, delete on public.saved_data to authenticated;
