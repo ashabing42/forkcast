@@ -325,7 +325,7 @@ function FillIn({ onDone }: { onDone: () => void }) {
   return (
     <main className="screen pantry has-tab-bar">
       <header className="pantry__header">
-        <h1 className="screen-title">What's in your cupboards right now?</h1>
+        <h1 className="screen-title">What's in your kitchen right now?</h1>
         <p className="pantry__summary">Tap what you've got. You can say roughly how much, or just that you have some.</p>
       </header>
       {usualThings.map(({ group, names }) => (

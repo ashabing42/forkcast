@@ -41,7 +41,7 @@ describe('Pantry', () => {
     render(<Pantry />)
     expect(screen.getByText('Your pantry fills itself in')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: "Note what's in your cupboards" }))
-    expect(screen.getByRole('heading', { name: "What's in your cupboards right now?" })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: "What's in your kitchen right now?" })).toBeInTheDocument()
 
     // Each tap asks roughly how much.
     fireEvent.click(screen.getByRole('button', { name: 'Olive oil' }))
