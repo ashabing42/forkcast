@@ -37,12 +37,14 @@ describe('List', () => {
     expect(screen.getByRole('region', { name: 'Rice, pasta and dry food' })).toHaveTextContent('Basmati rice')
 
     fireEvent.click(screen.getByRole('button', { name: 'Have Red lentils' }))
-    // Red lentils go in the pantry. The plan uses 150 g, so the list asks if there's enough.
+    // Red lentils go in the pantry, so they move up to "Check you have these", with how much the plan needs.
     expect(readPantry()['red lentils']).toMatchObject({ status: 'have' })
-    const enough = screen.getByRole('region', { name: 'Check you have enough' })
-    expect(enough).toHaveTextContent('Red lentils')
-    fireEvent.click(within(enough).getByRole('button', { name: 'Enough Red lentils' }))
-    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('Red lentils')
+    const pantryCheck = screen.getByRole('region', { name: 'Check you have these' })
+    expect(pantryCheck).toHaveTextContent('Red lentils')
+    expect(pantryCheck).toHaveTextContent('In your pantry: some · This plan needs 150 g')
+    fireEvent.click(within(pantryCheck).getByRole('button', { name: 'Enough Red lentils' }))
+    expect(pantryCheck).toHaveTextContent('Checked: you have enough')
+    expect(within(pantryCheck).queryByRole('button', { name: 'Enough Red lentils' })).not.toBeInTheDocument()
   })
 
   it('says yes to a whole group at once', () => {
@@ -50,27 +52,27 @@ describe('List', () => {
     const spices = screen.getByRole('group', { name: 'Herbs and spices' })
     fireEvent.click(within(spices).getByRole('button', { name: 'Have all of these' }))
     expect(screen.queryByRole('group', { name: 'Herbs and spices' })).not.toBeInTheDocument()
-    // A teaspoon of cumin: if it's in the pantry, there's enough. No need to ask.
-    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('Ground cumin')
+    // In the pantry now: shown at the top, with how much the plan needs.
+    expect(screen.getByRole('region', { name: 'Check you have these' })).toHaveTextContent('Ground cumin')
+    expect(screen.getByRole('region', { name: 'Check you have these' })).toHaveTextContent('This plan needs 1 tsp')
   })
 
-  it('follows the pantry: run out goes on the list, have it stays off', () => {
+  it('follows the pantry: run out goes on the list, have it goes at the top to check', () => {
     haveIt('ground cumin')
     runOut('basmati rice')
     render(<List plan={plan} />)
     expect(screen.queryByRole('group', { name: 'Herbs and spices' })).not.toHaveTextContent('Ground cumin')
-    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('Ground cumin')
+    expect(screen.getByRole('region', { name: 'Check you have these' })).toHaveTextContent('Ground cumin')
     const rice = screen.getByRole('region', { name: 'Rice, pasta and dry food' })
     expect(rice).toHaveTextContent('Basmati rice')
     expect(rice).toHaveTextContent('You marked this as ran out')
   })
 
-  it("moves something onto the list with I'm actually out", () => {
+  it('moves something from the pantry check onto the list with Add to list', () => {
     haveIt('ground cumin')
     render(<List plan={plan} />)
-    fireEvent.click(screen.getByRole('button', { name: "I'm actually out of Ground cumin" }))
+    fireEvent.click(within(screen.getByRole('region', { name: 'Check you have these' })).getByRole('button', { name: 'Add Ground cumin to list' }))
     expect(screen.getByRole('region', { name: 'Herbs, spices and stock' })).toHaveTextContent('Ground cumin')
-    expect(readPantry()['ground cumin'].status).toBe('out')
   })
 
   it('puts cupboard food back in the pantry when you tick it', () => {
@@ -97,15 +99,23 @@ describe('List', () => {
     expect(within(dairy).getByRole('checkbox', { name: /^Milk/ })).toBeChecked()
   })
 
-  it('uses the amount you have: enough stays off, too little goes on the list', () => {
+  it('uses the amount you have: enough is shown at the top with both amounts, too little goes on the list', () => {
     addToPantry('red lentils', { value: 500, unit: 'g' })
     addToPantry('basmati rice', { value: 100, unit: 'g' })
     render(<List plan={plan} />)
-    expect(screen.getByRole('region', { name: 'Using from your pantry' })).toHaveTextContent('You have about 500 g')
+    expect(screen.getByRole('region', { name: 'Check you have these' })).toHaveTextContent(
+      'In your pantry: about 500 g · This plan needs 150 g',
+    )
     const dry = screen.getByRole('region', { name: 'Rice, pasta and dry food' })
     expect(dry).toHaveTextContent('Basmati rice')
     expect(dry).toHaveTextContent('You have about 100 g')
-    expect(screen.queryByRole('region', { name: 'Check you have enough' })).not.toBeInTheDocument()
+  })
+
+  it('puts the pantry check above everything else', () => {
+    haveIt('ground cumin')
+    render(<List plan={plan} />)
+    const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
+    expect(regions[0]).toBe('Check you have these')
   })
 
   it('leaves ran out things off unless a plan needs them', () => {

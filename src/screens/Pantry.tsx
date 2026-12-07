@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { AmountField } from '../components/AmountField'
 import { answerLeftToCheck, leftToCheck, type LeftToCheck } from '../data/cook'
+import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
+import { Confirmation } from '../components/Confirmation'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
 import {
   addToPantry,
   amountInWords,
-  haveIt,
   setAmount,
   type PantryAmount,
   pantryGroup,
@@ -109,34 +110,26 @@ export function Pantry() {
       )}
 
       {undo && (
-        <div className="pantry__done" role="status">
-          <div>
-            <p className="pantry__done-title">{undo.item.name}: ran out</p>
-            <p className="small">
-              {undo.onList
-                ? "It's off your pantry and on your shopping list now."
-                : "It's off your pantry. It goes on your shopping list when a plan needs it."}
-            </p>
-          </div>
-          <Button
-            variant="small"
-            onClick={() => {
-              restore(undo.item.key, undo.item)
-              setUndo(null)
-            }}
-          >
-            Undo
-          </Button>
-        </div>
+        <Confirmation
+          title={`${undo.item.name}: ran out`}
+          onUndo={() => {
+            restore(undo.item.key, undo.item)
+            setUndo(null)
+          }}
+        >
+          {undo.onList
+            ? "It's off your pantry and on your shopping list now."
+            : "It's off your pantry. It goes on your shopping list when a plan needs it."}
+        </Confirmation>
       )}
 
       {have.length === 0 && (
         <>
           <StickyNote title="Your pantry fills itself in" tilt="left">
-            When your shopping list asks about rice or spices, tap Have it and they land here. Or add what you usually have now.
+            When your shopping list asks about rice or spices, tap Have it and they land here. Or note what's in your cupboards now.
           </StickyNote>
           <Button variant="primary" onClick={() => setFilling(true)}>
-            Fill in lots at once
+            Note what's in your cupboards
           </Button>
         </>
       )}
@@ -153,7 +146,7 @@ export function Pantry() {
                   <button type="button" className="pantry-row__name" onClick={() => setOpen(item.key)} aria-label={`More about ${item.name}`}>
                     <span className="pantry-row__text">
                       <span className="item">{item.name}</span>
-                      {item.amount && <span className="small muted">About {amountInWords(item.amount)}</span>}
+                      <span className="small muted">{item.amount ? `About ${amountInWords(item.amount)}` : 'Some'}</span>
                     </span>
                     {item.keepStocked && <Tag>Keep stocked</Tag>}
                   </button>
@@ -185,7 +178,7 @@ export function Pantry() {
             </Button>
           </form>
           <button type="button" className="text-link pantry__fill" onClick={() => setFilling(true)}>
-            Fill in lots at once
+            Note what's in your cupboards
           </button>
         </section>
       )}
@@ -222,28 +215,11 @@ export function Pantry() {
 /** Tap an item's name: Keep this stocked, or take it out of the pantry. */
 function ItemSheet({ item, onClose }: { item: PantryItem; onClose: () => void }) {
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={item.name} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet__handle" aria-hidden="true" />
-        <h2 className="sheet__title">{item.name}</h2>
-        <p className="small muted">
-          {item.status === 'out' ? 'Ran out.' : item.amount ? `About ${amountInWords(item.amount)} at home.` : 'At home.'}
-        </p>
-        {item.status === 'have' && <AmountField name={item.name} amount={item.amount} onChange={(a) => setAmount(item.key, a)} />}
-        <label className="switch-row">
-          <span className="switch-row__text">
-            <span className="item">Keep this stocked</span>
-            <span className="small muted">When it runs out, it goes straight on your next list, plan or no plan.</span>
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            className="switch"
-            checked={item.keepStocked}
-            onChange={(e) => setKeepStocked(item.key, e.target.checked)}
-          />
-        </label>
-        <div className="sheet__actions">
+    <BottomSheet
+      title={item.name}
+      onClose={onClose}
+      actions={
+        <>
           <Button onClick={onClose}>Done</Button>
           <button
             type="button"
@@ -255,21 +231,39 @@ function ItemSheet({ item, onClose }: { item: PantryItem; onClose: () => void })
           >
             Remove from pantry
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p className="small muted">
+        {item.status === 'out' ? 'Ran out.' : item.amount ? `About ${amountInWords(item.amount)} at home.` : 'Some at home.'}
+      </p>
+      {item.status === 'have' && <AmountField name={item.name} amount={item.amount} onChange={(a) => setAmount(item.key, a)} />}
+      <label className="switch-row">
+        <span className="switch-row__text">
+          <span className="item">Keep this stocked</span>
+          <span className="small muted">When it runs out, it goes straight on your next list, plan or no plan.</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          checked={item.keepStocked}
+          onChange={(e) => setKeepStocked(item.key, e.target.checked)}
+        />
+      </label>
+    </BottomSheet>
   )
 }
 
 /** Tapping Ran out asks when to buy it: now, or when a plan needs it. */
 function RanOutSheet({ item, onPick, onClose }: { item: PantryItem; onPick: (onList: boolean) => void; onClose: () => void }) {
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={`Ran out of ${item.name}`} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet__handle" aria-hidden="true" />
-        <h2 className="sheet__title">Ran out of {item.name.toLowerCase()}?</h2>
-        <p className="small muted">When do you want to buy more?</p>
-        <div className="sheet__actions">
+    <BottomSheet
+      title={`Ran out of ${item.name.toLowerCase()}?`}
+      label={`Ran out of ${item.name}`}
+      onClose={onClose}
+      actions={
+        <>
           <Button variant="primary" onClick={() => onPick(true)}>
             Add to list now
           </Button>
@@ -277,13 +271,15 @@ function RanOutSheet({ item, onPick, onClose }: { item: PantryItem; onPick: (onL
           <button type="button" className="text-link" onClick={onClose}>
             Cancel
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p className="small muted">When do you want to buy more?</p>
+    </BottomSheet>
   )
 }
 
-/** Adding by hand: asks roughly how much, or you can skip it. */
+/** Adding by hand or from the cupboard chips: asks roughly how much. Left empty, it's saved as "some". */
 function AmountSheet({
   name,
   label,
@@ -299,35 +295,38 @@ function AmountSheet({
 }) {
   const [amount, setAmountHere] = useState<PantryAmount | undefined>()
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={`How much ${name}?`} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet__handle" aria-hidden="true" />
-        <h2 className="sheet__title">{name.charAt(0).toUpperCase() + name.slice(1)}</h2>
-        <AmountField name={name} label={label} onChange={setAmountHere} />
-        <p className="small muted">Roughly is fine. The list uses it to see if you have enough.</p>
-        <div className="sheet__actions">
-          <Button variant="primary" onClick={() => onSave(amount)} disabled={!amount}>
+    <BottomSheet
+      title={name.charAt(0).toUpperCase() + name.slice(1)}
+      label={`How much ${name}?`}
+      onClose={onClose}
+      actions={
+        <>
+          <Button variant="primary" onClick={() => onSave(amount)}>
             {action}
           </Button>
-          <button type="button" className="text-link" onClick={() => onSave(undefined)}>
-            Skip, I just have some
+          <button type="button" className="text-link" onClick={onClose}>
+            Cancel
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <AmountField name={name} label={label} onChange={setAmountHere} />
+      <p className="small muted">Roughly is fine. Leave it empty if you just have some.</p>
+    </BottomSheet>
   )
 }
 
-/** "Fill in lots at once": tap what you usually have. Optional, never part of getting started. */
+/** "Note what's in your cupboards": tap what's there now; each one asks roughly how much. Optional, never part of getting started. */
 function FillIn({ onDone }: { onDone: () => void }) {
   const pantry = usePantry()
   const has = (name: string) => pantry[pantryKey(name)]?.status === 'have'
+  const [asking, setAsking] = useState<string | null>(null)
 
   return (
     <main className="screen pantry has-tab-bar">
       <header className="pantry__header">
-        <h1 className="screen-title">What do you usually have?</h1>
-        <p className="pantry__summary">Tap everything in your kitchen right now. You can change it any time.</p>
+        <h1 className="screen-title">What's in your kitchen right now?</h1>
+        <p className="pantry__summary">Tap what you've got. You can say roughly how much, or just that you have some.</p>
       </header>
       {usualThings.map(({ group, names }) => (
         <section key={group} className="pantry__group" aria-label={group}>
@@ -337,7 +336,7 @@ function FillIn({ onDone }: { onDone: () => void }) {
               <Chip
                 key={name}
                 picked={has(name)}
-                onClick={() => (has(name) ? removeFromPantry(name) : haveIt(name))}
+                onClick={() => (has(name) ? removeFromPantry(name) : setAsking(name))}
               >
                 {name}
               </Chip>
@@ -350,6 +349,17 @@ function FillIn({ onDone }: { onDone: () => void }) {
           Done
         </Button>
       </div>
+      {asking && (
+        <AmountSheet
+          name={asking}
+          action="Add to pantry"
+          onSave={(amount) => {
+            addToPantry(asking, amount)
+            setAsking(null)
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </main>
   )
 }

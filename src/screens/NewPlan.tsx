@@ -7,7 +7,6 @@ import { PeopleStepper } from '../components/PeopleStepper'
 import { StickyNote } from '../components/StickyNote'
 import {
   addDays,
-  buildPlan,
   dayKey,
   fromDayKey,
   lengthOptions,
@@ -23,6 +22,7 @@ import {
   type MealType,
   type RecipeMix,
 } from '../data/planner'
+import { isEmptyPlan, makePlan } from '../data/makePlan'
 import { defaultEquipment, loadPreferences, updatePreferences, type Equipment } from '../data/preferences'
 import { navigate } from '../navigation/routes'
 import { BACK_TO_PEOPLE, GETTING_STARTED_STEPS } from './Welcome'
@@ -69,6 +69,9 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
   const [ownRecipes, setOwnRecipes] = useState(false)
   // First plan, last step: tapped "Skip for now", so the sticky-note pop-up shows.
   const [skipNote, setSkipNote] = useState(false)
+  const [making, setMaking] = useState(false)
+  // Nothing in your recipes fits your settings: say so, rather than make an empty plan.
+  const [nothingFits, setNothingFits] = useState(false)
 
   const start =
     startChoice === 'after' ? addDays(now, 2) : startChoice === 'date' && pickedDate ? fromDayKey(pickedDate) : tomorrow
@@ -88,7 +91,13 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
         ? 'Switch on at least one day.'
         : step === 5 && meals.length === 0
           ? 'Pick at least one meal.'
-          : null
+          : first && step === 7 && nothingFits
+            ? 'None of our starter recipes fit your diet, foods to avoid and kitchen. Go back and change your answers.'
+          : step === 5 && nothingFits
+            ? mix === 'mine'
+              ? 'None of your recipes fit these meals with your diet, foods to avoid and kitchen. Try New ones or A mix, or change your answers in Settings.'
+              : 'No recipes fit these meals with your diet, foods to avoid and kitchen. Try changing your answers in Settings.'
+            : null
 
   // The first plan has no people step (step 4 is skipped both ways) and two more at the end: step 6,
   // your kitchen, and step 7, your own recipes. It's numbered on from getting started's 2 questions.
@@ -98,6 +107,7 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
   const shownSteps = first ? GETTING_STARTED_STEPS : STEPS
 
   const goBack = () => {
+    setNothingFits(false)
     if (ownRecipes) {
       setOwnRecipes(false)
       return
@@ -120,8 +130,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
     else navigate('tonight')
   }
 
-  const goNext = () => {
-    if (problem) return
+  const goNext = async () => {
+    if (problem || making) return
     // Leaving the kitchen step: keep the answer. Nothing picked means an oven and a hob.
     if (first && step === 6) updatePreferences({ equipment: equipment.length ? equipment : defaultEquipment })
     if (step < lastStep) {
@@ -131,8 +141,16 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
     }
     const choices = { days: length, meals, mix }
     saveChoices(choices)
+    setMaking(true)
+    setSkipNote(false)
     // The first plan uses our starter recipes (they're "your recipes" until you add your own).
-    savePlan(buildPlan(start, first ? { ...choices, mix: 'mine' } : choices, offInRange, people))
+    const plan = await makePlan(start, first ? { ...choices, mix: 'mine' } : choices, offInRange, people)
+    setMaking(false)
+    if (isEmptyPlan(plan)) {
+      setNothingFits(true)
+      return
+    }
+    savePlan(plan)
     navigate('plan')
   }
 
@@ -274,7 +292,14 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
       <>
         <div className="new-plan__chips">
           {mealTypes.map((meal) => (
-            <Chip key={meal} picked={meals.includes(meal)} onClick={() => toggleMeal(meal)}>
+            <Chip
+              key={meal}
+              picked={meals.includes(meal)}
+              onClick={() => {
+                setNothingFits(false)
+                toggleMeal(meal)
+              }}
+            >
               {mealNames[meal]}
             </Chip>
           ))}
@@ -286,14 +311,24 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
         </h3>
         <div className="new-plan__chips" role="group" aria-labelledby="mix-label">
           {mixOptions.map((o) => (
-            <Chip key={o.value} picked={mix === o.value} onClick={() => setMix(o.value)}>
+            <Chip
+              key={o.value}
+              picked={mix === o.value}
+              onClick={() => {
+                setNothingFits(false)
+                setMix(o.value)
+              }}
+            >
               {o.label}
             </Chip>
           ))}
         </div>
           </>
         )}
-        <p className="new-plan__help">We'll remember these for next time.</p>
+        <p className="new-plan__help">
+          We'll remember these for next time. Recipes follow your diet, foods to avoid and kitchen
+          {first ? '.' : ' from Settings. New ones come from our recipe library (Premium).'}
+        </p>
       </>
     )
   }
@@ -329,8 +364,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
         )}
         {first && step === 7 ? (
           ownRecipes ? (
-            <Button variant="primary" onClick={goNext}>
-              Use starter recipes for now
+            <Button variant="primary" onClick={() => void goNext()} disabled={making}>
+              {making ? 'Finding recipes…' : 'Use starter recipes for now'}
             </Button>
           ) : (
             <>
@@ -342,8 +377,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
           )
         ) : (
           <>
-            <Button variant="primary" onClick={goNext} disabled={problem !== null}>
-              {step < lastStep ? 'Next' : 'Make my plan'}
+            <Button variant="primary" onClick={() => void goNext()} disabled={problem !== null || making}>
+              {step < lastStep ? 'Next' : making ? 'Finding recipes…' : 'Make my plan'}
             </Button>
             {first && step === 6 && (
               <button
@@ -380,8 +415,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
                 app is adding your own recipes. You can add them any time from My recipes.
               </p>
             </aside>
-            <Button variant="primary" onClick={goNext}>
-              Make my plan
+            <Button variant="primary" onClick={() => void goNext()} disabled={making}>
+              {making ? 'Finding recipes…' : 'Make my plan'}
             </Button>
             <Button onClick={() => setSkipNote(false)}>Go back</Button>
           </div>

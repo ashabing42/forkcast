@@ -4,6 +4,7 @@ import { cookRecipe, leftToCheck, toCheck, wasCooked } from '../data/cook'
 import { haveIt, addToPantry, readPantry, setKeepStocked } from '../data/pantry'
 import { dayKey, type Plan } from '../data/planner'
 import { emptyListState, saveListState } from '../data/shoppingList'
+import { forgetOnline, fromSpoonacular, keepOnline } from '../data/onlineRecipes'
 import { Cook } from './Cook'
 
 afterEach(() => window.localStorage.clear())
@@ -24,6 +25,32 @@ describe('Cook mode recipe', () => {
     expect(forFour.ingredients.find((i) => i.food === 'onion')).toMatchObject({ name: 'Onions', amount: '2' })
     expect(forFour.ingredients.find((i) => i.food === 'chopped tomatoes')?.amount).toBe('2 tins')
     expect(cookRecipe('dal')!.ingredients.find((i) => i.food === 'salt')?.amount).toBe('to taste')
+  })
+
+  it('converts ounces, pounds and cups to grams, and keeps pinches as they are', () => {
+    keepOnline([
+      {
+        ...fromSpoonacular({
+          id: 9, title: 'Online stew', image: null, minutes: 60, serves: 4, diet: [], equipment: ['pot'], steps: ['Cook it.'], source: null,
+          ingredients: [
+            { text: '', name: 'beef', amount: 1, unit: 'lb' },
+            { text: '', name: 'cheddar', amount: 4, unit: 'oz' },
+            { text: '', name: 'basmati rice', amount: 1, unit: 'cup' },
+            { text: '', name: 'salt', amount: 1, unit: 'pinch' },
+            { text: '', name: 'eggs', amount: 2, unit: 'large' },
+          ],
+        }),
+      },
+    ])
+    const forTwo = cookRecipe('sp:9', 2)!
+    const amount = (food: string) => forTwo.ingredients.find((i) => i.food === food)?.amount
+    expect(amount('beef')).toBe('225 g')
+    expect(amount('cheddar')).toBe('55 g')
+    expect(amount('basmati rice')).toBe('95 g')
+    expect(amount('salt')).toBe('½ pinch')
+    expect(amount('eggs')).toBe('1')
+    expect(forTwo.steps).toEqual(['Cook it.'])
+    forgetOnline()
   })
 
   it('only asks about things that might have some left (weighed food), not spoonfuls, tins or onions', () => {

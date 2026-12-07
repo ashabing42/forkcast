@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { buildPlan, readSavedPlan } from '../data/planner'
+import { readSavedPlan } from '../data/planner'
+import { dinnersFrom } from '../test/plans'
 import { emptyListState, saveListState } from '../data/shoppingList'
 import { Plan } from './Plan'
 
 const thursday = new Date(2026, 11, 3)
-const plan = buildPlan(thursday, { days: 4, meals: ['dinner'], mix: 'mix' }, ['2026-12-05'])
+const plan = dinnersFrom(thursday, ['curry', 'stir-fry', '', 'bolognese'])
 
 afterEach(() => window.localStorage.clear())
 

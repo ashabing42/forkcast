@@ -1,6 +1,6 @@
 // Talks to Spoonacular and turns its answers into Forkcast's own simpler recipe shape.
 // Runs on our server only, so the key never reaches the browser.
-import type { Ingredient, Recipe, RecipeProblem, RecipeSummary } from '../src/data/recipes.ts'
+import type { Filters, Ingredient, PlanCandidate, Recipe, RecipeProblem, RecipeSummary } from '../src/data/recipes.ts'
 
 const BASE = 'https://api.spoonacular.com'
 
@@ -32,6 +32,7 @@ type SpoonacularRecipe = {
   sourceUrl?: string | null
   extendedIngredients?: SpoonacularIngredient[]
   analyzedInstructions?: { steps?: SpoonacularStep[] }[]
+  nutrition?: { nutrients?: { name?: string; amount?: number; unit?: string }[] }
 }
 
 export class SpoonacularError extends Error {
@@ -57,17 +58,89 @@ async function call(path: string, params: Record<string, string>, apiKey: string
   throw new SpoonacularError('unavailable')
 }
 
-export async function search(query: string, apiKey: string): Promise<RecipeSummary[]> {
+const intoleranceFor: Record<string, string[]> = {
+  nuts: ['peanut', 'tree nut'],
+  nut: ['peanut', 'tree nut'],
+  peanut: ['peanut'],
+  peanuts: ['peanut'],
+  'tree nuts': ['tree nut'],
+  dairy: ['dairy'],
+  lactose: ['dairy'],
+  gluten: ['gluten'],
+  wheat: ['wheat'],
+  egg: ['egg'],
+  eggs: ['egg'],
+  fish: ['seafood'],
+  seafood: ['seafood', 'shellfish'],
+  shellfish: ['shellfish'],
+  soy: ['soy'],
+  soya: ['soy'],
+  sesame: ['sesame'],
+}
+
+/** Your diet and foods to avoid, in the words Spoonacular's search understands. */
+export function filterParams(f: Filters): Record<string, string> {
+  const params: Record<string, string> = {}
+  const diet = f.diet.map((d) => d.toLowerCase())
+  // Vegan already means vegetarian; Spoonacular reads a comma as "and".
+  if (diet.includes('vegan')) params.diet = 'vegan'
+  else if (diet.includes('vegetarian')) params.diet = 'vegetarian'
+  const intolerances = new Set<string>()
+  if (diet.includes('gluten free')) intolerances.add('gluten')
+  if (diet.includes('dairy free')) intolerances.add('dairy')
+  // Allergies Spoonacular knows by name are safer as intolerances: "nuts" leaves out peanut butter too.
+  for (const thing of f.avoid) for (const i of intoleranceFor[thing.toLowerCase()] ?? []) intolerances.add(i)
+  if (intolerances.size) params.intolerances = [...intolerances].join(',')
+  if (f.avoid.length) params.excludeIngredients = f.avoid.join(',')
+  return params
+}
+
+export async function search(query: string, apiKey: string, filters: Filters = { diet: [], avoid: [] }): Promise<RecipeSummary[]> {
   const params: Record<string, string> = {
     number: String(RESULTS_PER_SEARCH),
     addRecipeInformation: 'true',
     // Forkcast always shows exact steps, so skip recipes that don't have them.
     instructionsRequired: 'true',
+    ...filterParams(filters),
   }
   if (query) params.query = query
   else params.sort = 'popularity'
   const body = (await call('/recipes/complexSearch', params, apiKey)) as { results?: SpoonacularRecipe[] }
   return (body.results ?? []).map(toSummary)
+}
+
+/** How many recipes to look at when filling a plan: plenty to choose from, without using much of the allowance. */
+export const CANDIDATES_PER_MEAL = 20
+
+/** Spoonacular's names for our meals. */
+const mealTypes: Record<string, string> = { breakfast: 'breakfast', lunch: 'main course', dinner: 'main course', snacks: 'snack' }
+
+/**
+ * Recipes that could go in a plan for one meal: they already fit your diet and foods to avoid.
+ * Each comes with its protein and the equipment its steps use, so the app can pick.
+ * Only the summary: the full recipe is fetched when it's needed (see `recipes`).
+ */
+export async function planCandidates(meal: string, filters: Filters, apiKey: string): Promise<PlanCandidate[]> {
+  const params: Record<string, string> = {
+    number: String(CANDIDATES_PER_MEAL),
+    addRecipeInformation: 'true',
+    addRecipeInstructions: 'true',
+    addRecipeNutrition: 'true',
+    instructionsRequired: 'true',
+    sort: 'random',
+    ...filterParams(filters),
+  }
+  if (mealTypes[meal]) params.type = mealTypes[meal]
+  if (filters.minProtein) params.minProtein = String(filters.minProtein)
+  const body = (await call('/recipes/complexSearch', params, apiKey)) as { results?: SpoonacularRecipe[] }
+  return (body.results ?? []).map(toCandidate)
+}
+
+/** Several full recipes at once, which uses less of the daily allowance than one at a time. */
+export async function recipes(ids: number[], apiKey: string): Promise<Recipe[]> {
+  if (!ids.length) return []
+  const body = (await call('/recipes/informationBulk', { ids: ids.join(','), includeNutrition: 'false' }, apiKey)) as SpoonacularRecipe[]
+  return (Array.isArray(body) ? body : []).map(toRecipe)
 }
 
 export async function recipe(id: number, apiKey: string): Promise<Recipe> {
@@ -129,7 +202,7 @@ export function toIngredient(i: SpoonacularIngredient): Ingredient {
   return { text: (i.original ?? name).trim(), name, amount: i.amount ?? null, unit: (i.unit ?? '').trim() }
 }
 
-export function toRecipe(r: SpoonacularRecipe): Recipe {
+function stepsAndEquipment(r: SpoonacularRecipe) {
   const steps: string[] = []
   const equipment = new Set<string>()
   for (const part of r.analyzedInstructions ?? []) {
@@ -139,11 +212,26 @@ export function toRecipe(r: SpoonacularRecipe): Recipe {
       for (const e of s.equipment ?? []) if (e.name) equipment.add(e.name)
     }
   }
+  return { steps, equipment: [...equipment] }
+}
+
+/** Grams of protein in one portion, from Spoonacular's nutrition, or null when it doesn't say. */
+export function proteinOf(r: SpoonacularRecipe): number | null {
+  const p = r.nutrition?.nutrients?.find((n) => n.name?.toLowerCase() === 'protein')
+  return typeof p?.amount === 'number' ? Math.round(p.amount) : null
+}
+
+export function toCandidate(r: SpoonacularRecipe): PlanCandidate {
+  return { ...toSummary(r), protein: proteinOf(r), equipment: stepsAndEquipment(r).equipment }
+}
+
+export function toRecipe(r: SpoonacularRecipe): Recipe {
+  const { steps, equipment } = stepsAndEquipment(r)
   return {
     ...toSummary(r),
     ingredients: (r.extendedIngredients ?? []).map(toIngredient).filter((i) => i.text),
     steps,
-    equipment: [...equipment],
+    equipment,
     source: r.sourceUrl ? { name: r.sourceName || 'the original recipe', url: r.sourceUrl } : null,
   }
 }

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../App'
 import { setAccountForTests } from '../data/account'
@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 describe('Getting started', () => {
-  it('goes from the landing page through 8 steps to a first plan, with no sign-in', () => {
+  it('goes from the landing page through 8 steps to a first plan, with no sign-in', async () => {
     act(() => setAccountForTests(signedOut))
     open('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Healthy and homemade, without the homework.' })).toBeInTheDocument()
@@ -86,12 +86,10 @@ describe('Getting started', () => {
     expect(screen.getByRole('button', { name: 'Add my own recipes' })).toHaveClass('button--primary')
     fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }))
     expect(screen.getByRole('dialog', { name: 'Good to know' })).toHaveTextContent('the real value of this app is adding your own recipes')
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
 
-    expect(window.location.pathname).toBe('/plan')
-    expect(screen.getByRole('heading', { level: 1, name: 'Your plan' })).toBeInTheDocument()
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Your plan' })).toBeInTheDocument()
     expect(screen.getByText(/for 3 people/)).toBeInTheDocument()
     expect(loadPreferences()).toEqual({
       people: 3,
@@ -111,15 +109,13 @@ describe('Getting started', () => {
     expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
   })
 
-  it('says adding your own recipes is nearly here, and still makes a plan', () => {
+  it('says adding your own recipes is nearly here, and still makes a plan', async () => {
     open('/start/plan')
     for (let i = 0; i < 5; i++) next()
     fireEvent.click(screen.getByRole('button', { name: 'Add my own recipes' }))
     expect(question()).toBe('Adding your own recipes is nearly here')
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Use starter recipes for now' }))
-    })
-    expect(window.location.pathname).toBe('/plan')
+    fireEvent.click(screen.getByRole('button', { name: 'Use starter recipes for now' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
   })
 
   it('goes back from the first plan question to the people question', () => {

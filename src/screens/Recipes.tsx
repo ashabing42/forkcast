@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
+import { Confirmation } from '../components/Confirmation'
 import {
   BackIcon,
   ChatIcon,
@@ -12,7 +13,6 @@ import {
   SampleIcon,
   SearchIcon,
   StarIcon,
-  TickIcon,
 } from '../components/icons'
 import { RecipeCard } from '../components/RecipeCard'
 import { StickyNote } from '../components/StickyNote'
@@ -26,6 +26,8 @@ import {
   type RecipeProblem,
   type RecipeSummary,
 } from '../data/recipes'
+import { loadPreferences } from '../data/preferences'
+import { filtersFor, rulesFrom } from '../data/recipeRules'
 import { deleteSample, restoreAllSamples, restoreSample, useDeletedSamples } from '../data/myRecipes'
 import { starterRecipe, starterRecipes, type StarterRecipe } from '../data/starterRecipes'
 import { CHANGE, navigate, openRecipe, recipeKeyFromPath } from '../navigation/routes'
@@ -64,7 +66,8 @@ export function Recipes() {
   const runSearch = (words: string) => {
     setSearched(words)
     setResults({ state: 'loading' })
-    searchRecipes(words).then((r) => setResults(fromResult(r)))
+    // Only recipes that fit your diet and leave out the foods you avoid (Settings).
+    searchRecipes(words, filtersFor(rulesFrom(loadPreferences()))).then((r) => setResults(fromResult(r)))
   }
 
   if (key === 'add') return <AddRecipe />
@@ -154,24 +157,15 @@ export function Recipes() {
       ) : (
         <>
           {justDeleted && deleted.includes(justDeleted.slug) && (
-            <div className="recipes__confirm" role="status">
-              <span className="recipes__confirm-tick" aria-hidden="true">
-                <TickIcon size={18} strokeWidth={2.8} />
-              </span>
-              <div className="recipes__confirm-text">
-                <p className="item">Deleted {justDeleted.title}.</p>
-                <p className="small">It won't show here any more.</p>
-              </div>
-              <Button
-                variant="small"
-                onClick={() => {
-                  restoreSample(justDeleted.slug)
-                  setJustDeleted(null)
-                }}
-              >
-                Undo
-              </Button>
-            </div>
+            <Confirmation
+              title={`Deleted ${justDeleted.title}.`}
+              onUndo={() => {
+                restoreSample(justDeleted.slug)
+                setJustDeleted(null)
+              }}
+            >
+              It won't show here any more.
+            </Confirmation>
           )}
           {myRecipes.some((r) => r.sample) && (
             <p className="small muted recipes__sample-note">

@@ -2,8 +2,13 @@
 //   GET /api/recipes          popular recipes to start with
 //   GET /api/recipes?q=curry  search
 //   GET /api/recipes/123      one recipe, with ingredients and steps
-import type { RecipeProblem } from '../src/data/recipes.ts'
-import { recipe, search, SpoonacularError } from './spoonacular.ts'
+//   GET /api/recipes/bulk?ids=1,2,3            several recipes at once (for a plan)
+//   GET /api/plan-recipes?meal=dinner&diet=…   recipes that could go in a plan
+// Search and plan recipes take diet=Vegan,Gluten free and avoid=peanuts,mushrooms.
+import { filtersFromParams, type RecipeProblem } from '../src/data/recipes.ts'
+import { planCandidates, recipe, recipes, search, SpoonacularError } from './spoonacular.ts'
+
+const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks']
 
 export type Env = {
   /** Set in Cloudflare as a secret (see docs/deployment.md). Never in a file. */
@@ -46,8 +51,15 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
   if (!url.pathname.startsWith('/api/')) return null
   if (request.method !== 'GET') return json({ problem: 'not-found' }, 405)
 
-  const match = url.pathname.match(/^\/api\/recipes(?:\/(\d+))?\/?$/)
-  if (!match) return problem('not-found')
+  const match = url.pathname.match(/^\/api\/(recipes|plan-recipes)(?:\/(\d+|bulk))?\/?$/)
+  if (!match || (match[1] === 'plan-recipes' && match[2])) return problem('not-found')
+  const meal = url.searchParams.get('meal') ?? ''
+  if (match[1] === 'plan-recipes' && !MEALS.includes(meal)) return problem('not-found')
+  const ids =
+    match[2] === 'bulk'
+      ? [...new Set((url.searchParams.get('ids') ?? '').split(',').map(Number))].filter((n) => Number.isInteger(n) && n > 0).slice(0, 30)
+      : []
+  if (match[2] === 'bulk' && !ids.length) return problem('not-found')
 
   const apiKey = env.SPOONACULAR_API_KEY?.trim()
   if (!apiKey) return problem('not-set-up', 'key-missing')
@@ -58,9 +70,15 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
   if (cached) return cached
 
   try {
-    const data = match[1]
-      ? await recipe(Number(match[1]), apiKey)
-      : await search((url.searchParams.get('q') ?? '').trim().slice(0, 100), apiKey)
+    const filters = filtersFromParams(url.searchParams)
+    const data =
+      match[1] === 'plan-recipes'
+        ? await planCandidates(meal, filters, apiKey)
+        : match[2] === 'bulk'
+          ? await recipes(ids, apiKey)
+          : match[2]
+            ? await recipe(Number(match[2]), apiKey)
+            : await search((url.searchParams.get('q') ?? '').trim().slice(0, 100), apiKey, filters)
     const response = json(data, 200, KEEP_FOR_SECONDS)
     await cache?.put(cacheKey, response.clone())
     return response

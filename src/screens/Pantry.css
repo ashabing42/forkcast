@@ -100,24 +100,6 @@
 }
 
 /* Confirmation, with Undo. */
-.pantry__done {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--coral);
-  border-radius: var(--radius-lg);
-  background: var(--coral-tint);
-}
-.pantry__done > div {
-  flex: 1;
-}
-.pantry__done-title {
-  font-size: 15px;
-  line-height: 1.35;
-  font-weight: 700;
-}
-
 .pantry__add {
   display: flex;
   gap: var(--space-2);
@@ -204,10 +186,6 @@
 .pantry-row__text {
   display: flex;
   flex-direction: column;
-}
-
-.sheet__actions .button + .button {
-  margin-top: var(--space-1);
 }
 
 /* "Check what's left" rows: the name takes the space, two small buttons sit to the right. */

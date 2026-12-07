@@ -29,6 +29,24 @@ export type Recipe = RecipeSummary & {
   source: { name: string; url: string } | null
 }
 
+/** One recipe that could go in a plan: the summary, plus what the planner needs to pick. */
+export type PlanCandidate = RecipeSummary & {
+  /** Grams of protein in one portion, or null when Spoonacular doesn't say. */
+  protein: number | null
+  /** The equipment its steps use: "oven", "frying pan". */
+  equipment: string[]
+}
+
+/** Your diet and foods to avoid, as sent to our server. */
+export type Filters = {
+  /** "Vegetarian", "Gluten free"… */
+  diet: string[]
+  /** Foods to leave out: "peanuts", "mushrooms". */
+  avoid: string[]
+  /** Only for plans: the least protein a portion should have. */
+  minProtein?: number
+}
+
 /** Why recipes couldn't be fetched. Each one gets its own friendly message on screen. */
 export type RecipeProblem = 'not-set-up' | 'limit' | 'not-found' | 'unavailable'
 
@@ -47,10 +65,46 @@ async function getJson<T>(path: string): Promise<ApiResult<T>> {
   }
 }
 
-/** Search for recipes. With no words, returns popular recipes to start with. */
-export function searchRecipes(query: string): Promise<ApiResult<RecipeSummary[]>> {
+/** Diet, foods to avoid and protein as address parameters: "diet=Vegan&avoid=peanuts". */
+export function filtersToParams(filters: Filters, params = new URLSearchParams()) {
+  if (filters.diet.length) params.set('diet', filters.diet.join(','))
+  if (filters.avoid.length) params.set('avoid', filters.avoid.join(','))
+  if (filters.minProtein) params.set('minProtein', String(filters.minProtein))
+  return params
+}
+
+/** The other way round, for our server. Anything odd is dropped. */
+export function filtersFromParams(params: URLSearchParams): Filters {
+  const list = (key: string) =>
+    (params.get(key) ?? '')
+      .split(',')
+      .map((s) => s.trim().slice(0, 40))
+      .filter(Boolean)
+      .slice(0, 10)
+  const minProtein = Number(params.get('minProtein'))
+  const filters: Filters = { diet: list('diet'), avoid: list('avoid') }
+  return minProtein > 0 && minProtein < 200 ? { ...filters, minProtein: Math.round(minProtein) } : filters
+}
+
+/** Search for recipes that fit your diet. With no words, returns popular recipes to start with. */
+export function searchRecipes(query: string, filters: Filters = { diet: [], avoid: [] }): Promise<ApiResult<RecipeSummary[]>> {
+  const params = filtersToParams(filters)
   const words = query.trim()
-  return getJson(words ? `/api/recipes?q=${encodeURIComponent(words)}` : '/api/recipes')
+  if (words) params.set('q', words)
+  const qs = params.toString()
+  return getJson(qs ? `/api/recipes?${qs}` : '/api/recipes')
+}
+
+/** Spoonacular recipes that could go in a plan for one meal, already fitting your diet. */
+export function findPlanCandidates(meal: string, filters: Filters): Promise<ApiResult<PlanCandidate[]>> {
+  const params = filtersToParams(filters)
+  params.set('meal', meal)
+  return getJson(`/api/plan-recipes?${params}`)
+}
+
+/** Several full recipes at once, by number. */
+export function getRecipes(ids: number[]): Promise<ApiResult<Recipe[]>> {
+  return getJson(`/api/recipes/bulk?ids=${ids.join(',')}`)
 }
 
 export function getRecipe(id: number): Promise<ApiResult<Recipe>> {

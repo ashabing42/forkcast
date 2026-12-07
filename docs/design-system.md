@@ -78,7 +78,7 @@ Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Pl
 | `gingham` | `rgba(47,93,168,0.35)` | The gingham check in the 18px strip at the top of every screen, and in the logo tile. Decoration only. |
 | `warn-bg` | `#FFF1F0` | Background of real warnings only: food going off, something not bought, a page we could not read. |
 | `warn` | `#B23A48` | Text and icon on warn-bg. Pinky red. Never used for anything that is not a warning. |
-| `note` | `#FFF3B8` | Sticky notes: reminders and tips (Prep ahead, Before bed, Check you have enough). |
+| `note` | `#FFF3B8` | Sticky notes: reminders and tips (Prep ahead, Before bed, Check you have these). |
 | `on-note` | `#3B2A1E` | Text on a sticky note. |
 | `surface` | `#FFFFFF` | Page background. Plain white, always. |
 | `card` | `#FFFDF6` | Recipe cards, plan days, list sections, settings groups. A warm off-white. |
@@ -148,6 +148,7 @@ Fonts (Google Fonts): Kalam 400/700, DM Sans 400/500/600/700.
 | `shadow-card` | `0 6px 18px rgba(80,50,20,0.10)` | The recipe card on Tonight. Most cards have a border and no shadow. |
 | `shadow-note` | `0 3px 8px rgba(80,50,20,0.12)` | Sticky notes. |
 | `shadow-sheet` | `0 -6px 24px rgba(58,36,22,0.18)` | Bottom sheets. |
+| `scrim` | `rgba(58,36,22,0.35)` | The dimmed screen behind a bottom sheet. |
 
 ## Components
 
@@ -183,7 +184,7 @@ A small label of information. Never tappable.
 
 ### StickyNote
 
-A yellow post-it for reminders and tips: Prep ahead, Before bed, Check you have enough, "This is how it shows up".
+A yellow post-it for reminders and tips: Prep ahead, Before bed, Check you have these, "This is how it shows up".
 
 - `--note` background, `--on-note` text, `--shadow-note`, 4px corners.
 - Tilted very slightly (about 0.6 to 0.8 degrees, either way).
@@ -205,6 +206,7 @@ Shows that a change worked (Swapped, Tonight's skipped, Lemons instead of limes,
 - 2px `--coral` border on `--coral-tint`, 16px corners, coral round tick.
 - First line says what happened; second says what it changed (the list, the calendar).
 - Always offer Undo when the change can be undone.
+- Use the `Confirmation` component (`src/components/Confirmation.tsx`). Don't build a new coral box on a screen.
 
 ### RecipeCard
 
@@ -276,6 +278,8 @@ A panel that slides up over the screen for a quick choice: press-and-hold on a s
 - White, 24px top corners, a grab handle, `--shadow-sheet`, the screen behind dimmed.
 - Title in the handwritten face, one line of context, then the choices.
 - Always has a way out (Cancel or Keep looking).
+- Use the `BottomSheet` component (`src/components/BottomSheet.tsx`). It handles the dimmed screen, the handle and the title, closes on Esc or a tap outside, and keeps the keyboard inside the sheet while it's open.
+- The dimmed screen behind uses `--scrim`.
 
 ### Gingham
 
