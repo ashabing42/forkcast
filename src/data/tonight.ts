@@ -1,5 +1,17 @@
-// Sample data for the Tonight screen, until real plans are saved (Supabase comes later).
-// Everything here is made up so we can see the screen working.
+// What the Tonight screen shows: tonight's meal from your plan, prep to do now for tomorrow, and
+// fresh food that needs using soon. With no saved plan it uses the sample week (see loadPlan).
+import { goingOffNudges } from './perishables'
+import {
+  addDays,
+  dayKey,
+  loadPlan,
+  recipeById,
+  type DayKey,
+  type MealType,
+  type Plan,
+} from './planner'
+import { loadPreferences } from './preferences'
+import { whereItWent } from './skip'
 
 export type TonightMeal = {
   /** The recipe in the planner, so Start cooking knows what to cook. */
@@ -11,6 +23,9 @@ export type TonightMeal = {
   serves: number
   /** Short diet labels, like "Vegan". */
   diet: string[]
+  /** Which meal it is in the plan, so Skip tonight knows what to skip. Missing in the made-up sample. */
+  meal?: MealType
+  day?: DayKey
 }
 
 /** Something to do now for a meal that's coming up (shown as a yellow sticky note). */
@@ -19,12 +34,21 @@ export type PrepReminder = { when: string; text: string }
 /** Food that needs using soon (shown as a pinky-red warning). */
 export type UseSoonNudge = { text: string }
 
+/** Why there's nothing on the menu tonight. */
+export type NightOff =
+  | { kind: 'skipped'; name: string; movedTo?: DayKey }
+  | { kind: 'day-off' }
+  | { kind: 'not-started'; starts: DayKey }
+
 export type TonightPlan = {
-  meal: TonightMeal
+  /** null when nothing's planned tonight (see `off` for why). */
+  meal: TonightMeal | null
+  off?: NightOff
   prep: PrepReminder[]
   useSoon: UseSoonNudge[]
 }
 
+/** A made-up evening, for tests and the look of the screen. */
 export const sampleTonight: TonightPlan = {
   meal: {
     recipeId: 'curry',
@@ -38,11 +62,75 @@ export const sampleTonight: TonightPlan = {
   useSoon: [{ text: 'Use your spinach by Sunday' }],
 }
 
-/**
- * Which sample to show. Add ?sample=empty to the web address to see the screen with no plan.
- * Returns null when there's no plan.
- */
-export function loadTonight(search: string = window.location.search): TonightPlan | null {
-  const sample = new URLSearchParams(search).get('sample')
-  return sample === 'empty' ? null : sampleTonight
+const times: Record<MealType, string> = { breakfast: '8 am', lunch: '1 pm', dinner: '7:30 pm', snacks: '4 pm' }
+
+/** "Tonight" is the evening meal: dinner if it's planned, otherwise the latest meal of the day. */
+const tonightOrder: MealType[] = ['dinner', 'lunch', 'breakfast', 'snacks']
+
+function lower(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1)
 }
+
+/** Tonight's screen, worked out from the plan. null when the plan is over (time for a new one). */
+export function tonightFrom(plan: Plan, today: Date): TonightPlan | null {
+  const key = dayKey(today)
+  const lastDay = plan.days[plan.days.length - 1]?.day
+  if (!lastDay || key > lastDay) return null
+
+  const tomorrow = plan.days.find((d) => d.day === dayKey(addDays(today, 1)))
+  const prep: PrepReminder[] = (tomorrow?.meals ?? []).flatMap((m) => {
+    const recipe = recipeById(m.recipeId)
+    return recipe?.prep ? [{ when: 'Before bed', text: `For tomorrow's ${lower(recipe.name)}: ${lower(recipe.prep)}.` }] : []
+  })
+  const useSoon = goingOffNudges(plan, key)
+
+  if (key < plan.start) return { meal: null, off: { kind: 'not-started', starts: plan.start }, prep, useSoon }
+
+  const day = plan.days.find((d) => d.day === key)
+  if (!day || day.off) return { meal: null, off: { kind: 'day-off' }, prep, useSoon }
+
+  const planned = tonightOrder.map((t) => day.meals.find((m) => m.meal === t)).find(Boolean)
+  const recipe = planned && recipeById(planned.recipeId)
+  if (planned && recipe) {
+    return {
+      meal: {
+        recipeId: recipe.id,
+        name: recipe.name,
+        time: times[planned.meal],
+        minutes: recipe.minutes,
+        serves: plan.people ?? loadPreferences().people,
+        diet: [],
+        meal: planned.meal,
+        day: key,
+      },
+      prep,
+      useSoon,
+    }
+  }
+
+  // Nothing left tonight: was it skipped?
+  const skipped = tonightOrder.map((t) => day.skipped?.find((x) => x.meal === t)).find(Boolean)
+  if (skipped) {
+    return {
+      meal: null,
+      off: {
+        kind: 'skipped',
+        name: recipeById(skipped.recipeId)?.name ?? '',
+        movedTo: whereItWent(plan, skipped.recipeId, key),
+      },
+      prep,
+      useSoon,
+    }
+  }
+  return { meal: null, off: { kind: 'day-off' }, prep, useSoon }
+}
+
+/**
+ * What to show tonight. Add ?sample=empty to the web address to see the screen with no plan.
+ * Returns null when there's no plan, or it's finished.
+ */
+export function loadTonight(search: string = window.location.search, today: Date = new Date()): TonightPlan | null {
+  const plan = loadPlan(today, search)
+  return plan ? tonightFrom(plan, today) : null
+}
+
