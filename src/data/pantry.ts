@@ -218,7 +218,7 @@ export function pantryGroup(name: string): PantryGroup {
   return pantryGroups.find((g) => g.sections.includes(section)) ?? pantryGroups[pantryGroups.length - 1]
 }
 
-/** Things most kitchens have, for "Fill in lots at once". */
+/** Things most kitchens have, for "Note what's in your cupboards". */
 export const usualThings: { group: string; names: string[] }[] = [
   {
     group: 'Rice, pasta and dry food',

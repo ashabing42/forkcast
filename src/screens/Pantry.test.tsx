@@ -28,23 +28,41 @@ describe('Pantry', () => {
 
     // Spinach was never in the pantry: "some left" puts it there.
     fireEvent.click(screen.getByRole('button', { name: 'Baby spinach: some left' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Skip, I just have some' }))
+    // Left empty, it's saved as "some".
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(readPantry()['baby spinach'].amount).toBeUndefined()
     expect(readPantry()['baby spinach'].status).toBe('have')
 
     expect(screen.queryByRole('region', { name: "Check what's left" })).not.toBeInTheDocument()
     expect(leftToCheck()).toEqual([])
   })
 
-  it('starts empty, with a way to fill in lots at once', () => {
+  it("starts empty, with a way to note what's in your cupboards", () => {
     render(<Pantry />)
     expect(screen.getByText('Your pantry fills itself in')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Fill in lots at once' }))
+    fireEvent.click(screen.getByRole('button', { name: "Note what's in your cupboards" }))
+    expect(screen.getByRole('heading', { name: "What's in your cupboards right now?" })).toBeInTheDocument()
+
+    // Each tap asks roughly how much.
     fireEvent.click(screen.getByRole('button', { name: 'Olive oil' }))
+    const oil = screen.getByRole('dialog', { name: 'How much Olive oil?' })
+    fireEvent.change(within(oil).getByLabelText('How much do you have?'), { target: { value: '500' } })
+    fireEvent.click(within(oil).getByRole('button', { name: 'Add to pantry' }))
+    expect(readPantry()['olive oil'].amount).toEqual({ value: 500, unit: 'ml' })
+
+    // No amount: it's just "some".
     fireEvent.click(screen.getByRole('button', { name: 'Salt' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add to pantry' }))
     expect(screen.getByRole('button', { name: 'Salt' })).toHaveAttribute('aria-pressed', 'true')
+
+    // Cancel adds nothing.
+    fireEvent.click(screen.getByRole('button', { name: 'Penne' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('button', { name: 'Penne' })).toHaveAttribute('aria-pressed', 'false')
+
     fireEvent.click(screen.getByRole('button', { name: 'Done' }))
-    expect(screen.getByRole('region', { name: 'Oils, sauces and spreads' })).toHaveTextContent('Olive oil')
-    expect(screen.getByRole('region', { name: 'Herbs, spices and stock' })).toHaveTextContent('Salt')
+    expect(screen.getByRole('region', { name: 'Oils, sauces and spreads' })).toHaveTextContent('Olive oilAbout 500 ml')
+    expect(screen.getByRole('region', { name: 'Herbs, spices and stock' })).toHaveTextContent('SaltSome')
   })
 
   it('asks when to buy something that ran out, with Undo', () => {

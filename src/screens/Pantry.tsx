@@ -10,7 +10,6 @@ import { Tag } from '../components/Tag'
 import {
   addToPantry,
   amountInWords,
-  haveIt,
   setAmount,
   type PantryAmount,
   pantryGroup,
@@ -127,10 +126,10 @@ export function Pantry() {
       {have.length === 0 && (
         <>
           <StickyNote title="Your pantry fills itself in" tilt="left">
-            When your shopping list asks about rice or spices, tap Have it and they land here. Or add what you usually have now.
+            When your shopping list asks about rice or spices, tap Have it and they land here. Or note what's in your cupboards now.
           </StickyNote>
           <Button variant="primary" onClick={() => setFilling(true)}>
-            Fill in lots at once
+            Note what's in your cupboards
           </Button>
         </>
       )}
@@ -147,7 +146,7 @@ export function Pantry() {
                   <button type="button" className="pantry-row__name" onClick={() => setOpen(item.key)} aria-label={`More about ${item.name}`}>
                     <span className="pantry-row__text">
                       <span className="item">{item.name}</span>
-                      {item.amount && <span className="small muted">About {amountInWords(item.amount)}</span>}
+                      <span className="small muted">{item.amount ? `About ${amountInWords(item.amount)}` : 'Some'}</span>
                     </span>
                     {item.keepStocked && <Tag>Keep stocked</Tag>}
                   </button>
@@ -179,7 +178,7 @@ export function Pantry() {
             </Button>
           </form>
           <button type="button" className="text-link pantry__fill" onClick={() => setFilling(true)}>
-            Fill in lots at once
+            Note what's in your cupboards
           </button>
         </section>
       )}
@@ -236,7 +235,7 @@ function ItemSheet({ item, onClose }: { item: PantryItem; onClose: () => void })
       }
     >
       <p className="small muted">
-        {item.status === 'out' ? 'Ran out.' : item.amount ? `About ${amountInWords(item.amount)} at home.` : 'At home.'}
+        {item.status === 'out' ? 'Ran out.' : item.amount ? `About ${amountInWords(item.amount)} at home.` : 'Some at home.'}
       </p>
       {item.status === 'have' && <AmountField name={item.name} amount={item.amount} onChange={(a) => setAmount(item.key, a)} />}
       <label className="switch-row">
@@ -280,7 +279,7 @@ function RanOutSheet({ item, onPick, onClose }: { item: PantryItem; onPick: (onL
   )
 }
 
-/** Adding by hand: asks roughly how much, or you can skip it. */
+/** Adding by hand or from the cupboard chips: asks roughly how much. Left empty, it's saved as "some". */
 function AmountSheet({
   name,
   label,
@@ -302,31 +301,32 @@ function AmountSheet({
       onClose={onClose}
       actions={
         <>
-          <Button variant="primary" onClick={() => onSave(amount)} disabled={!amount}>
+          <Button variant="primary" onClick={() => onSave(amount)}>
             {action}
           </Button>
-          <button type="button" className="text-link" onClick={() => onSave(undefined)}>
-            Skip, I just have some
+          <button type="button" className="text-link" onClick={onClose}>
+            Cancel
           </button>
         </>
       }
     >
       <AmountField name={name} label={label} onChange={setAmountHere} />
-      <p className="small muted">Roughly is fine. The list uses it to see if you have enough.</p>
+      <p className="small muted">Roughly is fine. Leave it empty if you just have some.</p>
     </BottomSheet>
   )
 }
 
-/** "Fill in lots at once": tap what you usually have. Optional, never part of getting started. */
+/** "Note what's in your cupboards": tap what's there now; each one asks roughly how much. Optional, never part of getting started. */
 function FillIn({ onDone }: { onDone: () => void }) {
   const pantry = usePantry()
   const has = (name: string) => pantry[pantryKey(name)]?.status === 'have'
+  const [asking, setAsking] = useState<string | null>(null)
 
   return (
     <main className="screen pantry has-tab-bar">
       <header className="pantry__header">
-        <h1 className="screen-title">What do you usually have?</h1>
-        <p className="pantry__summary">Tap everything in your kitchen right now. You can change it any time.</p>
+        <h1 className="screen-title">What's in your cupboards right now?</h1>
+        <p className="pantry__summary">Tap what you've got. You can say roughly how much, or just that you have some.</p>
       </header>
       {usualThings.map(({ group, names }) => (
         <section key={group} className="pantry__group" aria-label={group}>
@@ -336,7 +336,7 @@ function FillIn({ onDone }: { onDone: () => void }) {
               <Chip
                 key={name}
                 picked={has(name)}
-                onClick={() => (has(name) ? removeFromPantry(name) : haveIt(name))}
+                onClick={() => (has(name) ? removeFromPantry(name) : setAsking(name))}
               >
                 {name}
               </Chip>
@@ -349,6 +349,17 @@ function FillIn({ onDone }: { onDone: () => void }) {
           Done
         </Button>
       </div>
+      {asking && (
+        <AmountSheet
+          name={asking}
+          action="Add to pantry"
+          onSave={(amount) => {
+            addToPantry(asking, amount)
+            setAsking(null)
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </main>
   )
 }
