@@ -166,7 +166,7 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
     }
     if (first) doneAddingFromGettingStarted()
     savePlan(plan)
-    navigate('plan')
+    navigate('tonight')
   }
 
   // "Add my own recipes": keep these answers, add a recipe, then come back here to make the plan.

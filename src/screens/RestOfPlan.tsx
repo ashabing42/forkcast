@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { BottomSheet } from '../components/BottomSheet'
 import { Button, ButtonLink } from '../components/Button'
-import { Confirmation } from '../components/Confirmation'
 import { MealRow } from '../components/MealRow'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
@@ -12,7 +11,6 @@ import {
   mealNames,
   rangeInWords,
   recipeById,
-  savePlan,
   swapMeal,
   canSwap,
   type DayKey,
@@ -27,35 +25,37 @@ import { daysToMoveTo, mealOn, moveMeal, shoppingStarted, skipMeal } from '../da
 import { peopleInWords, usePreferences } from '../data/preferences'
 import { wasCooked } from '../data/cook'
 import { cookPath } from '../navigation/routes'
-import './Plan.css'
+import './RestOfPlan.css'
 
 const mixWords = { mine: 'your recipes', new: 'new recipes', mix: 'a mix of yours and new ones' }
 
 /** The meal whose sheet is open, and which part of the sheet. */
 type Open = { day: DayKey; meal: MealType; step: 'choose' | 'move' }
 
+type RestOfPlanProps = {
+  plan: PlanData
+  today: Date
+  /** The meal in home's big card (tonight's, or the next one): the list starts after it. */
+  after: { day: DayKey; meal: MealType } | null
+  /** A change to the plan, and what to say about it (with Undo). */
+  onChange: (next: PlanData, said?: { title: string; text: string }) => void
+}
+
 /**
- * Your plan: every day until the next shop. Each meal can be swapped, moved to another day or
- * skipped. Once shopping has started the plan is locked: meals can move or be skipped, not swapped.
+ * The rest of your plan, below tonight's meal on home: every day until the next shop. Each meal can be
+ * swapped, moved to another day or skipped. Once shopping has started the plan is locked: meals can
+ * move or be skipped, not swapped. Days gone by aren't shown.
  */
-export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | null; today?: Date }) {
-  const [plan, setPlan] = useState(initial)
-  const [today] = useState(() => givenToday ?? new Date())
+export function RestOfPlan({ plan, today, after, onChange }: RestOfPlanProps) {
   const [open, setOpen] = useState<Open | null>(null)
-  // What just changed, and the plan from before it, for Undo.
-  const [done, setDone] = useState<{ title: string; text: string; before: PlanData } | null>(null)
   const prefs = usePreferences()
   // Spoonacular recipes are fetched again when needed: they're only kept for an hour.
-  const online = useOnlineRecipes(plan ? recipeIdsIn(plan) : [])
-
-  if (!plan) return <NoPlan />
+  const online = useOnlineRecipes(recipeIdsIn(plan))
 
   const todayKey = dayKey(today)
   const locked = shoppingStarted(plan)
   const change = (next: PlanData, said?: { title: string; text: string }) => {
-    setDone(said ? { ...said, before: plan } : null)
-    setPlan(next)
-    savePlan(next)
+    onChange(next, said)
     setOpen(null)
   }
   const swap = (day: string, meal: MealType) => change(swapMeal(plan, day, meal))
@@ -85,75 +85,76 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
   const mealWords = meals.length > 1 ? `${meals.slice(0, -1).join(', ')} and ${meals.at(-1)}` : meals[0]
   const stretched = plan.stretchedBy ?? 0
   const openMeal = open && mealOn(plan, open.day, open.meal)
+  // From the big card's day on (or today), leaving out the meal in the big card itself.
+  const from = after?.day ?? todayKey
+  const isFeatured = (day: DayKey, meal: MealType) => after?.day === day && after.meal === meal
+  const days = plan.days
+    .filter((d) => !d.off && d.day >= from)
+    .map((d) => ({ ...d, types: plan.mealTypes.filter((t) => !isFeatured(d.day, t)) }))
+    .filter((d) => d.types.length > 0)
 
   return (
-    <main className="screen plan has-tab-bar">
+    <section className="plan" aria-labelledby="rest-of-plan">
       <header className="plan__header">
-        <h1 className="screen-title">Your plan</h1>
-        <p className="plan__range">{rangeInWords(fromDayKey(plan.start), plan.length)}</p>
-        <p className="plan__summary">
-          {daysOn === plan.length ? '' : `${daysOn} of ${plan.length} days planned. `}
-          {mealWords.charAt(0).toUpperCase() + mealWords.slice(1)} from {mixWords[plan.mix]}, for{' '}
-          {peopleInWords(plan.people ?? prefs.people)}.
-          {stretched > 0 && ` Skipping added ${stretched === 1 ? 'a day' : `${stretched} days`} on the end.`}
-        </p>
+        <div className="plan__heading">
+          <p className="plan__range">{rangeInWords(fromDayKey(plan.start), plan.length)}</p>
+          <h2 className="page-title" id="rest-of-plan">
+            The rest of your plan
+          </h2>
+        </div>
+        <ButtonLink to="new-plan" variant="small" className="plan__new">
+          New plan
+        </ButtonLink>
       </header>
+      <p className="plan__summary">
+        {daysOn === plan.length ? '' : `${daysOn} of ${plan.length} days planned. `}
+        {mealWords.charAt(0).toUpperCase() + mealWords.slice(1)} from {mixWords[plan.mix]}, for{' '}
+        {peopleInWords(plan.people ?? prefs.people)}.
+        {stretched > 0 && ` Skipping added ${stretched === 1 ? 'a day' : `${stretched} days`} on the end.`}
+      </p>
 
       {plan.notes && plan.notes.length > 0 && <PlanNotes notes={plan.notes} mix={plan.mix} />}
 
-      {done && (
-        <Confirmation
-          title={done.title}
-          onUndo={() => {
-            setPlan(done.before)
-            savePlan(done.before)
-            setDone(null)
-          }}
-        >
-          {done.text}
-        </Confirmation>
-      )}
+      {days.length === 0 && <p className="body muted">That's the last meal in this plan.</p>}
 
-      {plan.days
-        .filter((d) => !d.off)
-        .map((d) => (
-          <section key={d.day} className="plan__day" aria-label={longDate(fromDayKey(d.day))}>
-            <h2 className="label">{longDate(fromDayKey(d.day))}</h2>
-            <ul className="plan__meals">
-              {plan.mealTypes.map((type) => {
-                const m = d.meals.find((x) => x.meal === type)
-                const skipped = d.skipped?.find((x) => x.meal === type)
-                if (!m) return <EmptySlot key={type} meal={type} skippedRecipe={skipped?.recipeId} />
-                const recipe = recipeById(m.recipeId)
-                if (!recipe) {
-                  if (!isOnline(m.recipeId)) return null
-                  return (
-                    <li key={m.meal} className="plan__empty">
-                      <span className="meal-row__kicker">{mealNames[m.meal]}</span>
-                      <span>{online === 'loading' ? 'Getting this recipe…' : "We couldn't get this recipe just now. Check your signal and try again."}</span>
-                    </li>
-                  )
-                }
-                const cooked = wasCooked(m.recipeId, d.day)
-                // Meals on days gone by, or already cooked, stay as they are.
-                const canChange = d.day >= todayKey && !cooked
+      {days.map((d) => (
+        <section key={d.day} className="plan__day" aria-label={longDate(fromDayKey(d.day))}>
+          <h3 className="label">{longDate(fromDayKey(d.day))}</h3>
+          <ul className="plan__meals">
+            {d.types.map((type) => {
+              const m = d.meals.find((x) => x.meal === type)
+              const skipped = d.skipped?.find((x) => x.meal === type)
+              if (!m) return <EmptySlot key={type} meal={type} skippedRecipe={skipped?.recipeId} />
+              const recipe = recipeById(m.recipeId)
+              if (!recipe) {
+                if (!isOnline(m.recipeId)) return null
                 return (
-                  <MealRow
-                    key={m.meal}
-                    kicker={`${mealNames[m.meal]} · ${recipe.minutes} min${recipe.source === 'new' ? ' · New' : ''}`}
-                    name={recipe.name}
-                    prep={recipe.prep}
-                    onChange={canChange ? () => setOpen({ day: d.day, meal: m.meal, step: 'choose' }) : undefined}
-                    cookPath={cookPath(m.recipeId)}
-                  >
-                    {m.swapped && <Tag tone="coral">Just swapped</Tag>}
-                    {cooked && <Tag tone="coral">Cooked</Tag>}
-                  </MealRow>
+                  <li key={m.meal} className="plan__empty">
+                    <span className="meal-row__kicker">{mealNames[m.meal]}</span>
+                    <span>{online === 'loading' ? 'Getting this recipe…' : "We couldn't get this recipe just now. Check your signal and try again."}</span>
+                  </li>
                 )
-              })}
-            </ul>
-          </section>
-        ))}
+              }
+              const cooked = wasCooked(m.recipeId, d.day)
+              // Meals on days gone by, or already cooked, stay as they are.
+              const canChange = d.day >= todayKey && !cooked
+              return (
+                <MealRow
+                  key={m.meal}
+                  kicker={`${mealNames[m.meal]} · ${recipe.minutes} min${recipe.source === 'new' ? ' · New' : ''}`}
+                  name={recipe.name}
+                  prep={recipe.prep}
+                  onChange={canChange ? () => setOpen({ day: d.day, meal: m.meal, step: 'choose' }) : undefined}
+                  cookPath={cookPath(m.recipeId)}
+                >
+                  {m.swapped && <Tag tone="coral">Just swapped</Tag>}
+                  {cooked && <Tag tone="coral">Cooked</Tag>}
+                </MealRow>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
 
       {open && openMeal && (
         <MealSheet
@@ -169,14 +170,7 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
           onClose={() => setOpen(null)}
         />
       )}
-
-      <div className="plan__actions">
-        <ButtonLink to="list" variant="primary">
-          Make shopping list
-        </ButtonLink>
-        <ButtonLink to="new-plan">Start a new plan</ButtonLink>
-      </div>
-    </main>
+    </section>
   )
 }
 
@@ -291,21 +285,5 @@ function MealSheet({ plan, open, meal, locked, today, onSwap, onSkip, onMove, on
         </>
       )}
     </BottomSheet>
-  )
-}
-
-function NoPlan() {
-  return (
-    <main className="screen plan has-tab-bar">
-      <header className="plan__header">
-        <h1 className="screen-title">Your plan</h1>
-      </header>
-      <StickyNote title="Nothing planned yet">
-        Pick how many days until your next shop and we'll fill them with meals.
-      </StickyNote>
-      <ButtonLink to="new-plan" variant="primary">
-        Make a plan
-      </ButtonLink>
-    </main>
   )
 }

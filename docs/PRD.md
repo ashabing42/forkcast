@@ -56,14 +56,14 @@ No other technical choices are made in this document.
    6. **Which meals?** (no recipe chips: the recipes question comes last)
    7. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
    8. **Add your own recipes.** The main button is **Add my own recipes**, since a plan built from your own dishes is the point of Forkcast. It goes straight to **Add a recipe** (3.2.2), signed out or not; the answers so far are kept. After saving, the recipe page offers **Make my plan** (back to this step) and **Add another recipe**. Back on this step, it lists the recipes added, with **Make my plan** and **Add another recipe**; the first plan uses yours first and the starter recipes fill any gaps (built 7 December 2026). The other button, **Skip for now**, opens a sticky-note pop-up: "Forkcast is designed to work with all of your recipes. You can add them easily from the My recipes tab: paste a link, type one in, or add one step by step. We have some preloaded simple recipes that we can use now, so you can see what your plan will look like." with **Make my plan** and **Go back**.
-3. **First plan** from the starter recipes. They land on Your plan and can swap any meal.
+3. **First plan** from the starter recipes. They land on home (What's cooking?), with the plan below tonight's meal, and can swap any meal.
 4. **Shopping list**, with the cupboard questions ("Check if you have these at home").
 5. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
-6. After that, the main address goes straight to **Tonight**. Signed-in people coming back always go to Tonight.
+6. After that, the main address goes straight to **home** (What's cooking?). Signed-in people coming back always go to home.
 
-Signed out, people can use the landing page, the questions, Tonight, the plan, the shopping list, shopping mode and My recipes, including adding their own recipes. Those are kept on the phone, and My recipes offers **Sign in with Google** to keep them in the account too: only saving to the account needs sign-in (decided by Aisling, 7 December 2026). Pantry and Settings show a friendly "Sign in to see…" card.
+Signed out, people can use the landing page, the questions, home (tonight and the plan), the shopping list, shopping mode and My recipes, including adding their own recipes. Those are kept on the phone, and My recipes offers **Sign in with Google** to keep them in the account too: only saving to the account needs sign-in (decided by Aisling, 7 December 2026). Pantry and Account (where Settings live) show a friendly "Sign in to see…" card.
 
-All onboarding answers can be changed later in Settings, where changes save straight away.
+All onboarding answers can be changed later in Settings, on the Account tab, where changes save straight away.
 
 **Requirements:**
 - Recipes that need equipment the user doesn't have are left out of plans.
@@ -274,16 +274,19 @@ Forkcast tracks food in two places:
 
 ---
 
-### 3.7 Home screen: Tonight's menu
+### 3.7 Home screen: What's cooking?
 
-**What it does:** the first thing the user sees. Answers "what am I cooking tonight?" with no decisions needed.
+**What it does:** the first thing the user sees, and the coral bowl in the middle of the tab bar. Answers "what am I cooking tonight?" with no decisions needed, then shows the rest of the plan. Tonight and Plan used to be two tabs; they became this one screen on 7 December 2026 (decided by Aisling).
 
-**Shows:**
-- A **menu card** for today's planned meals (styled as in the design mock-up).
+**Shows, from the top:**
+- Today's date and **What's cooking?**
+- A **menu card** for tonight's meal, with **Start cooking** (the coral button) and **Skip tonight**.
+- **Nothing tonight** (a day off, tonight skipped, or the plan starts later): a short line saying why, then the **next meal** on its own card, clearly marked **Next up on the menu** with its day and date in a blue label (e.g. "Tomorrow, Tuesday 8 December"). This replaced the old "Nothing planned tonight" card.
 - Any **prep to do now** for upcoming meals (e.g. "Take the chicken out of the freezer for tomorrow").
 - Any **use-it-soon nudges** (e.g. "Your chicken needs using by Thursday").
-- Quick actions: **Start cooking**, **Skip tonight**, **See the plan**.
-- If there's no plan: a clear prompt to make one.
+- **The rest of your plan**: the dates, a short summary, any notes about the plan, then each day from tonight on (not repeating the meal in the big card; days gone by aren't shown). Each meal has its **⋯** button to swap, move or skip it, and tapping a dish opens it in cook mode. **New plan** sits beside the heading.
+- **Shopping list** at the end. It's the coral button when there's nothing to cook tonight.
+- If there's no plan, or it's finished: a clear prompt to make one.
 
 ---
 
@@ -302,8 +305,8 @@ Skipping is normal and should feel that way.
 - Prep reminders move with the meal they belong to.
 
 **How it works (built December 2026, for Aisling to confirm):**
-- **Skip tonight** on Tonight skips straight away, with a confirmation and **Undo**. Tonight then shows "Night off" and says which day the meal moved to.
-- In the plan, each meal's **⋯** button opens a sheet: **Swap for another meal**, **Move to another day**, **Skip this meal**. Once shopping has started (anything ticked on the list), Swap is hidden and the sheet says why.
+- **Skip tonight** on home skips straight away, with a confirmation and **Undo**. Home then says tonight was skipped and which day the meal moved to, and shows the next meal as **Next up on the menu**.
+- In the plan (on home, below tonight), each meal's **⋯** button opens a sheet: **Swap for another meal**, **Move to another day**, **Skip this meal**. Once shopping has started (anything ticked on the list), Swap is hidden and the sheet says why.
 - Skipping moves the skipped meal and every later meal of the same kind (dinners, say) on one slot. Days off and meals skipped before are jumped over. If the last one runs off the end, a day is added. Nothing is dropped, so the shopping list doesn't change and keeps its ticks.
 - Moving to a day that already has that meal swaps the two. Meals on past days, or already cooked, can't be changed.
 - **Use within X days:** a short built-in list (fresh meat and fish 3 days, salad leaves and soft herbs 4, mushrooms, broccoli and green beans 5, tomatoes and cucumber 6), counted from the plan's first day. Open question 4 still needs agreeing.
@@ -409,7 +412,7 @@ Needed by link import, the shopping list and cook mode.
 | Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: about 5 starter recipes written by us, link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
 | Shopping without signal | The shopping list must work offline in the shop |
 | Calendar reminders going stale after a skip | Acceptable for phase 1 |
-| Sign-in | No sign-in to get started, make a first plan and see its shopping list. Sign in with Google to save the list (asked at the bottom of the list), to keep your recipes in your account, and to use Pantry and Settings. My recipes works signed out, on the phone. See 3.1. |
+| Sign-in | No sign-in to get started, make a first plan and see its shopping list. Sign in with Google to save the list (asked at the bottom of the list), to keep your recipes in your account, and to use Pantry and Account (Settings). My recipes works signed out, on the phone. See 3.1. |
 | Plan lock | The plan is locked once shopping starts (meals can move or be skipped, not swapped) |
 | What "balanced" means | General macros (protein, carbs, fat) in the right rough combination, not exact targets |
 

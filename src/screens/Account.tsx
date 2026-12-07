@@ -1,21 +1,22 @@
 import { AvoidField, DietChips, EquipmentChips } from '../components/AboutYou'
-import { Button, ButtonLink } from '../components/Button'
+import { Button } from '../components/Button'
 import { PeopleStepper } from '../components/PeopleStepper'
 import { StickyNote } from '../components/StickyNote'
 import { signOut, type Account } from '../data/account'
 import { updatePreferences, usePreferences } from '../data/preferences'
-import './Settings.css'
+import './Account.css'
 
 /**
- * Settings: your answers from getting started (people, diet, kitchen), and your account.
- * Changes save as you tap. Plans you've already made keep their own number of people.
+ * Account, the last tab: your settings (your answers from getting started: people, diet, kitchen)
+ * and who you're signed in as. Changes save as you tap. Plans you've already made keep their own
+ * number of people.
  */
-export function Settings({ user }: { user: Account['user'] }) {
+export function AccountScreen({ user }: { user: Account['user'] }) {
   const prefs = usePreferences()
   return (
-    <main className="screen settings">
+    <main className="screen settings has-tab-bar">
       <header className="settings__header">
-        <h1 className="screen-title">Settings</h1>
+        <h1 className="screen-title">Account</h1>
         <p className="body muted">Changes save straight away. Plans you've already made stay as they are.</p>
       </header>
 
@@ -63,7 +64,6 @@ export function Settings({ user }: { user: Account['user'] }) {
       )}
 
       <StickyNote title="Coming soon">Reminders will live here too.</StickyNote>
-      <ButtonLink to="tonight">Back to tonight</ButtonLink>
     </main>
   )
 }

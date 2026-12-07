@@ -5,14 +5,14 @@
   bottom: 0;
   z-index: 10;
   display: flex;
-  justify-content: space-around;
   align-items: flex-start;
   height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom, 0px));
-  padding: 10px max(8px, calc((100% - var(--phone-width)) / 2 + 8px)) env(safe-area-inset-bottom, 0px);
+  padding: 10px max(6px, calc((100% - var(--phone-width)) / 2 + 6px)) env(safe-area-inset-bottom, 0px);
   background: var(--surface);
   border-top: 1px solid var(--line);
 }
 .tab-bar__tab {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -28,6 +28,41 @@
 .tab-bar__tab--selected {
   color: var(--blue);
   font-weight: 700;
+}
+
+/* Home: a bigger coral circle in a round bump in the middle of the bar. No words, the bowl says it. */
+.tab-bar__bump {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  width: 92px;
+  height: 92px;
+  margin-left: -46px;
+  border-radius: 50%;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-sizing: border-box;
+  clip-path: inset(0 0 70px 0);
+  pointer-events: none;
+}
+.tab-bar__home-slot {
+  flex: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.tab-bar__home {
+  position: absolute;
+  top: -26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--on-coral);
+  box-shadow: var(--shadow-home);
 }
 
 /* Leave room so the last thing on a screen is never hidden behind the tab bar. */

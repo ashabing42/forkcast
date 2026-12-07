@@ -40,7 +40,10 @@ describe('Signing in', () => {
     expect(screen.getByRole('button', { name: 'Sign in with Google' })).toHaveClass('button--secondary')
   })
 
-  it.each([['/pantry', 'Sign in to see your pantry']])('asks signed-out people to sign in on %s', (path, heading) => {
+  it.each([
+    ['/pantry', 'Sign in to see your pantry'],
+    ['/account', 'Sign in to see your account and settings'],
+  ])('asks signed-out people to sign in on %s', (path, heading) => {
     act(() => setAccountForTests(signedOut))
     open(path)
     expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
@@ -50,8 +53,8 @@ describe('Signing in', () => {
   it('asks you to sign in to save the list, once you have seen it', () => {
     act(() => setAccountForTests(signedOut))
     savePlan(buildPlan(new Date(2026, 11, 3), defaultChoices))
-    const plan = open('/plan')
-    expect(screen.getByRole('link', { name: 'Make shopping list' })).toHaveClass('button--primary')
+    const plan = open('/')
+    expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument()
     plan.unmount()
     open('/list')
@@ -70,7 +73,7 @@ describe('Signing in', () => {
     expect(screen.getByRole('link', { name: 'Go shopping' })).toHaveClass('button--primary')
     open('/recipes')
     expect(screen.getAllByRole('heading', { level: 1, name: 'My recipes' }).length).toBeGreaterThan(0)
-    open('/settings')
+    open('/account')
     expect(screen.getByText('Aisling')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
   })

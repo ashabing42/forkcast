@@ -1,15 +1,15 @@
-// A very small page switcher. Each screen has its own web address (/plan, /recipes...),
+// A very small page switcher. Each screen has its own web address (/recipes, /list...),
 // so the phone's back button works. Cloudflare already sends every address to the app.
 
-export type Route = 'tonight' | 'plan' | 'recipes' | 'list' | 'pantry' | 'settings' | 'cook' | 'new-plan' | 'shop' | 'welcome' | 'first-plan' | 'about'
+// 'tonight' is home: What's cooking? with tonight's meal and the rest of the plan below it.
+export type Route = 'tonight' | 'recipes' | 'list' | 'pantry' | 'account' | 'cook' | 'new-plan' | 'shop' | 'welcome' | 'first-plan' | 'about'
 
 const paths: Record<Route, string> = {
   tonight: '/',
-  plan: '/plan',
   recipes: '/recipes',
   list: '/list',
   pantry: '/pantry',
-  settings: '/settings',
+  account: '/account',
   cook: '/cook',
   'new-plan': '/new-plan',
   shop: '/shopping',
@@ -28,6 +28,8 @@ export function routeFromPath(pathname: string): Route {
   if (recipeKeyFromPath(clean) !== null) return 'recipes'
   // Cooking one recipe, like /cook/curry.
   if (cookKeyFromPath(clean) !== null) return 'cook'
+  // Older addresses: the plan is part of home now, and Settings lives in Account.
+  if (clean === '/settings') return 'account'
   const match = (Object.keys(paths) as Route[]).find((r) => paths[r] === clean)
   return match ?? 'tonight'
 }

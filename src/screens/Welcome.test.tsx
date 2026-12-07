@@ -88,8 +88,8 @@ describe('Getting started', () => {
     expect(screen.getByRole('dialog', { name: 'Good to know' })).toHaveTextContent('Forkcast is designed to work with all of your recipes')
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
 
-    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Your plan' })).toBeInTheDocument()
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
+    expect(await screen.findByRole('heading', { name: 'The rest of your plan' })).toBeInTheDocument()
     expect(screen.getByText(/for 3 people/)).toBeInTheDocument()
     expect(loadPreferences()).toEqual({
       people: 3,
@@ -104,7 +104,7 @@ describe('Getting started', () => {
 
     // Coming back to the main address now goes to Tonight, not the landing page.
     act(() => {
-      fireEvent.click(screen.getByRole('link', { name: 'Tonight' }))
+      fireEvent.click(screen.getByRole('link', { name: 'Home' }))
     })
     expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
   })
@@ -142,7 +142,7 @@ describe('Getting started', () => {
     expect(screen.getByText(/You've added one recipe: Nan’s stew/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add another recipe' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
     const saved = JSON.parse(window.localStorage.getItem('forkcast:plan')!)
     expect(saved.days[0].meals[0].recipeId).toMatch(/^own-/)
     expect(window.sessionStorage.getItem('forkcast:adding-from-start')).toBeNull()
@@ -189,10 +189,10 @@ describe('Getting started', () => {
   })
 })
 
-describe('Settings', () => {
+describe('Settings, in Account', () => {
   it('changes your answers straight away', () => {
-    open('/settings')
-    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+    open('/account')
+    expect(screen.getByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'One more person' }))
     fireEvent.click(screen.getByRole('button', { name: 'Dairy free' }))
     fireEvent.click(screen.getByRole('button', { name: 'Microwave' }))
