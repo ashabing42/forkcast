@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { BackIcon } from '../components/icons'
+import { PeopleStepper } from '../components/PeopleStepper'
 import {
   addDays,
   buildPlan,
@@ -20,6 +21,7 @@ import {
   type MealType,
   type RecipeMix,
 } from '../data/planner'
+import { loadPreferences } from '../data/preferences'
 import { navigate } from '../navigation/routes'
 import './NewPlan.css'
 
@@ -33,10 +35,10 @@ const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
 const fullDate = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
 
 type StartChoice = 'tomorrow' | 'after' | 'date'
-const STEPS = 4
+const STEPS = 5
 
 /**
- * New plan, one question per step: when it starts, how many days, which days, which meals.
+ * New plan, one question per step: when it starts, how many days, which days, how many people, which meals.
  * Every step has a back button. The last step makes the plan.
  */
 export function NewPlan({ today }: { today?: Date }) {
@@ -52,6 +54,8 @@ export function NewPlan({ today }: { today?: Date }) {
   const [daysOff, setDaysOff] = useState<DayKey[]>([])
   const [meals, setMeals] = useState<MealType[]>(remembered.meals)
   const [mix, setMix] = useState<RecipeMix>(remembered.mix)
+  // Starts from the number in Settings (your getting-started answer), just for this plan.
+  const [people, setPeople] = useState(() => loadPreferences().people)
 
   const start =
     startChoice === 'after' ? addDays(now, 2) : startChoice === 'date' && pickedDate ? fromDayKey(pickedDate) : tomorrow
@@ -69,7 +73,7 @@ export function NewPlan({ today }: { today?: Date }) {
       ? 'Pick a date, or choose Tomorrow.'
       : step === 3 && daysOn === 0
         ? 'Switch on at least one day.'
-        : step === 4 && meals.length === 0
+        : step === 5 && meals.length === 0
           ? 'Pick at least one meal.'
           : null
 
@@ -91,7 +95,7 @@ export function NewPlan({ today }: { today?: Date }) {
     }
     const choices = { days: length, meals, mix }
     saveChoices(choices)
-    savePlan(buildPlan(start, choices, offInRange))
+    savePlan(buildPlan(start, choices, offInRange, people))
     navigate('plan')
   }
 
@@ -196,6 +200,14 @@ export function NewPlan({ today }: { today?: Date }) {
         )}
       </>
     )
+  } else if (step === 4) {
+    question = 'How many people?'
+    body = (
+      <>
+        <PeopleStepper value={people} onChange={setPeople} />
+        <p className="new-plan__help">Just for this plan. Recipes and your shopping list are sized to fit.</p>
+      </>
+    )
   } else {
     question = 'Which meals?'
     body = (
@@ -231,7 +243,7 @@ export function NewPlan({ today }: { today?: Date }) {
         <p className="new-plan__step">
           New plan · Step {step} of {STEPS}
         </p>
-        <div className="new-plan__progress" aria-hidden="true">
+        <div className="new-plan__progress" style={{ '--steps': STEPS } as CSSProperties} aria-hidden="true">
           {Array.from({ length: STEPS }, (_, i) => (
             <span key={i} className={i < step ? 'new-plan__progress--done' : ''} />
           ))}

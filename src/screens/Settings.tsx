@@ -1,19 +1,68 @@
+import { AvoidField, DietChips, EquipmentChips } from '../components/AboutYou'
 import { Button, ButtonLink } from '../components/Button'
+import { PeopleStepper } from '../components/PeopleStepper'
 import { StickyNote } from '../components/StickyNote'
 import { signOut, type Account } from '../data/account'
+import { updatePreferences, usePreferences } from '../data/preferences'
+import './Settings.css'
 
-/** Settings: for now, who you're signed in as and a way to sign out. */
-export function Settings({ user }: { user: NonNullable<Account['user']> }) {
+/**
+ * Settings: your answers from getting started (people, diet, kitchen), and your account.
+ * Changes save as you tap. Plans you've already made keep their own number of people.
+ */
+export function Settings({ user }: { user: Account['user'] }) {
+  const prefs = usePreferences()
   return (
-    <main className="screen sign-in">
-      <h1 className="screen-title">Settings</h1>
-      <section className="sign-in-card" aria-label="Your account">
-        <p className="label">Signed in as</p>
-        <p className="item">{user.name}</p>
-        {user.email && user.email !== user.name && <p className="small muted">{user.email}</p>}
-        <Button onClick={() => void signOut()}>Sign out</Button>
+    <main className="screen settings">
+      <header className="settings__header">
+        <h1 className="screen-title">Settings</h1>
+        <p className="body muted">Changes save straight away. Plans you've already made stay as they are.</p>
+      </header>
+
+      <section className="settings__group" aria-labelledby="settings-people">
+        <h2 className="label" id="settings-people">
+          Cooking for
+        </h2>
+        <PeopleStepper value={prefs.people} onChange={(people) => updatePreferences({ people })} />
       </section>
-      <StickyNote title="More coming soon">Reminders, your diet and your kitchen equipment will live here.</StickyNote>
+
+      <section className="settings__group" aria-labelledby="settings-diet">
+        <h2 className="label" id="settings-diet">
+          What you eat
+        </h2>
+        <div className="settings__card">
+          <DietChips value={prefs.diet} onChange={(diet) => updatePreferences({ diet })} label="Dietary needs" />
+          <AvoidField value={prefs.avoid} onChange={(avoid) => updatePreferences({ avoid })} />
+        </div>
+      </section>
+
+      <section className="settings__group" aria-labelledby="settings-kitchen">
+        <h2 className="label" id="settings-kitchen">
+          Your kitchen
+        </h2>
+        <div className="settings__card">
+          <EquipmentChips
+            value={prefs.equipment}
+            onChange={(equipment) => updatePreferences({ equipment })}
+            label="Kitchen equipment"
+          />
+        </div>
+      </section>
+
+      {user && (
+        <section className="settings__group" aria-labelledby="settings-account">
+          <h2 className="label" id="settings-account">
+            Signed in as
+          </h2>
+          <div className="settings__card">
+            <p className="item">{user.name}</p>
+            {user.email && user.email !== user.name && <p className="small muted">{user.email}</p>}
+            <Button onClick={() => void signOut()}>Sign out</Button>
+          </div>
+        </section>
+      )}
+
+      <StickyNote title="Coming soon">Reminders will live here too.</StickyNote>
       <ButtonLink to="tonight">Back to tonight</ButtonLink>
     </main>
   )

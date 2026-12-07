@@ -67,6 +67,7 @@ describe('NewPlan', () => {
     next()
     next()
     next()
+    next()
     expect(question()).toBe('Which meals?')
     expect(screen.getByRole('button', { name: 'Snacks' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Dinner' }))
@@ -80,6 +81,7 @@ describe('NewPlan', () => {
     fireEvent.change(screen.getByLabelText('Number of days'), { target: { value: '4' } })
     next()
     next()
+    next()
     fireEvent.click(screen.getByRole('button', { name: 'Snacks' }))
     fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
     act(() => {
@@ -91,6 +93,25 @@ describe('NewPlan', () => {
       meals: ['dinner', 'snacks'],
       mix: 'new',
     })
+  })
+
+  it('asks how many people, starting from your settings, and keeps it with the plan', () => {
+    window.localStorage.setItem('forkcast:preferences', JSON.stringify({ people: 3, done: true }))
+    render(<NewPlan today={wednesday} />)
+    next()
+    next()
+    next()
+    expect(question()).toBe('How many people?')
+    expect(screen.getByText('3 people')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'One more person' }))
+    expect(screen.getByText('4 people')).toBeInTheDocument()
+    next()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+    })
+    expect(JSON.parse(window.localStorage.getItem('forkcast:plan')!).people).toBe(4)
+    // Changing it for one plan doesn't change your settings.
+    expect(JSON.parse(window.localStorage.getItem('forkcast:preferences')!).people).toBe(3)
   })
 
   it('has exactly one coral main action', () => {

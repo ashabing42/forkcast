@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Button, ButtonLink } from '../components/Button'
 import { Confirmation } from '../components/Confirmation'
 import { MealRow } from '../components/MealRow'
-import { SignInCard } from '../components/SignIn'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
 import {
@@ -12,7 +11,6 @@ import {
   mealNames,
   rangeInWords,
   recipeById,
-  readSavedPlan,
   savePlan,
   swapMeal,
   type DayKey,
@@ -21,7 +19,7 @@ import {
   type PlannedMeal,
 } from '../data/planner'
 import { daysToMoveTo, mealOn, moveMeal, shoppingStarted, skipMeal } from '../data/skip'
-import { useAccount } from '../data/account'
+import { peopleInWords, usePreferences } from '../data/preferences'
 import { wasCooked } from '../data/cook'
 import { cookPath } from '../navigation/routes'
 import './Plan.css'
@@ -41,7 +39,7 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
   const [open, setOpen] = useState<Open | null>(null)
   // What just changed, and the plan from before it, for Undo.
   const [done, setDone] = useState<{ title: string; text: string; before: PlanData } | null>(null)
-  const account = useAccount()
+  const prefs = usePreferences()
 
   if (!plan) return <NoPlan />
 
@@ -88,7 +86,8 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
         <p className="plan__range">{rangeInWords(fromDayKey(plan.start), plan.length)}</p>
         <p className="plan__summary">
           {daysOn === plan.length ? '' : `${daysOn} of ${plan.length} days planned. `}
-          {mealWords.charAt(0).toUpperCase() + mealWords.slice(1)} from {mixWords[plan.mix]}.
+          {mealWords.charAt(0).toUpperCase() + mealWords.slice(1)} from {mixWords[plan.mix]}, for{' '}
+          {peopleInWords(plan.people ?? prefs.people)}.
           {stretched > 0 && ` Skipping added ${stretched === 1 ? 'a day' : `${stretched} days`} on the end.`}
         </p>
       </header>
@@ -154,24 +153,12 @@ export function Plan({ plan: initial, today: givenToday }: { plan: PlanData | nu
         />
       )}
 
-      {account.available && account.ready && !account.user && readSavedPlan() ? (
-        // The last step of making a plan when signed out: sign in to keep it. The plan carries over.
-        <div className="plan__actions">
-          <SignInCard
-            title="Keep this plan"
-            text="Sign in with Google to save your plan, then make your shopping list and cook from it."
-            action="Sign in to save your plan"
-          />
-          <ButtonLink to="new-plan">Start a new plan</ButtonLink>
-        </div>
-      ) : (
-        <div className="plan__actions">
-          <ButtonLink to="list" variant="primary">
-            Make shopping list
-          </ButtonLink>
-          <ButtonLink to="new-plan">Start a new plan</ButtonLink>
-        </div>
-      )}
+      <div className="plan__actions">
+        <ButtonLink to="list" variant="primary">
+          Make shopping list
+        </ButtonLink>
+        <ButtonLink to="new-plan">Start a new plan</ButtonLink>
+      </div>
     </main>
   )
 }

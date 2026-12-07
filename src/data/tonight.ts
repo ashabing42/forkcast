@@ -10,7 +10,7 @@ import {
   type MealType,
   type Plan,
 } from './planner'
-import { defaultPeople } from './shoppingList'
+import { loadPreferences } from './preferences'
 import { whereItWent } from './skip'
 
 export type TonightMeal = {
@@ -98,7 +98,7 @@ export function tonightFrom(plan: Plan, today: Date): TonightPlan | null {
         name: recipe.name,
         time: times[planned.meal],
         minutes: recipe.minutes,
-        serves: plan.people ?? defaultPeople,
+        serves: plan.people ?? loadPreferences().people,
         diet: [],
         meal: planned.meal,
         day: key,

@@ -19,17 +19,20 @@ afterEach(() => {
 })
 
 describe('Signing in', () => {
-  it('lets signed-out people see Tonight and make a plan', () => {
+  it('lets signed-out people get started, make a plan and see its list', () => {
     act(() => setAccountForTests(signedOut))
-    open('/')
-    expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
-    open('/new-plan')
-    expect(screen.queryByText(/Sign in to see/)).not.toBeInTheDocument()
+    const landing = open('/')
+    expect(screen.getByRole('heading', { level: 1, name: 'Healthy and homemade, without the homework.' })).toBeInTheDocument()
+    landing.unmount()
+    for (const path of ['/start', '/new-plan', '/list']) {
+      const page = open(path)
+      expect(screen.queryByText(/Sign in to see/)).not.toBeInTheDocument()
+      page.unmount()
+    }
   })
 
   it.each([
     ['/recipes', 'Sign in to see your recipes'],
-    ['/list', 'Sign in to see your shopping list'],
     ['/pantry', 'Sign in to see your pantry'],
   ])('asks signed-out people to sign in on %s', (path, heading) => {
     act(() => setAccountForTests(signedOut))
@@ -38,19 +41,27 @@ describe('Signing in', () => {
     expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeInTheDocument()
   })
 
-  it('asks you to sign in to save your plan, at the end of making one', () => {
+  it('asks you to sign in to save the list, once you have seen it', () => {
     act(() => setAccountForTests(signedOut))
     savePlan(buildPlan(new Date(2026, 11, 3), defaultChoices))
-    open('/plan')
-    expect(screen.getByRole('button', { name: 'Sign in to save your plan' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Make shopping list' })).not.toBeInTheDocument()
+    const plan = open('/plan')
+    expect(screen.getByRole('link', { name: 'Make shopping list' })).toHaveClass('button--primary')
+    expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument()
+    plan.unmount()
+    open('/list')
+    expect(screen.getByRole('button', { name: 'Sign in to save this list for later' })).toHaveClass('button--primary')
+    expect(screen.getByRole('link', { name: 'Go shopping' })).toHaveClass('button--secondary')
+    expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
   })
 
   it('shows everything once you are signed in', () => {
     act(() => setAccountForTests(signedIn))
     savePlan(buildPlan(new Date(2026, 11, 3), defaultChoices))
-    open('/plan')
-    expect(screen.getByRole('link', { name: 'Make shopping list' })).toBeInTheDocument()
+    open('/')
+    expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
+    open('/list')
+    expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go shopping' })).toHaveClass('button--primary')
     open('/recipes')
     expect(screen.getAllByRole('heading', { level: 1, name: 'My recipes' }).length).toBeGreaterThan(0)
     open('/settings')

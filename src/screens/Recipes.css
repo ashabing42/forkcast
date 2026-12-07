@@ -219,3 +219,43 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+/* The little Sample label on our made-up recipes. */
+.recipes__sample-icon {
+  vertical-align: -2px;
+}
+.recipes__sample-note {
+  line-height: 1.8;
+}
+.recipe__sample {
+  gap: var(--space-3);
+}
+
+/* "Deleted ..." with Undo, at the top of My recipes. Same look as every confirmation. */
+.recipes__confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--coral);
+  border-radius: var(--radius-lg);
+  background: var(--coral-tint);
+  color: var(--coral-text);
+}
+.recipes__confirm .item {
+  color: var(--ink);
+}
+.recipes__confirm-text {
+  flex: 1;
+}
+.recipes__confirm-tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--on-coral);
+}

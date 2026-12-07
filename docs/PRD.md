@@ -45,20 +45,30 @@ No other technical choices are made in this document.
 
 **What it does:** gets a new user from zero to their first plan, and records what they can eat and what they can cook with, so plans only include recipes they can actually make.
 
-**When people sign in (decided December 2026):** signed out, people can see Tonight and build a week plan, and nothing else. The last step of making a plan asks them to **Sign in to save your plan** with Google; the plan they just made carries over into their account. Recipes, the shopping list, Pantry and Settings show a friendly "Sign in to see…" card until they do.
+**The first-run journey (decided 4 December 2026, replaces the earlier "sign in at the end of the plan"):**
+1. **Landing page** at the main address, for anyone new (not signed in, no answers, no plan on this phone). Its one main button is **Get started**. A small **Sign in** link at the top is for people coming back on a new phone. The page is always at `/about`.
+2. **Basic questions**, one per screen, no sign-in needed:
+   - **Dietary needs:** "Anything you don't eat?" Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything else to leave out?" for allergies and dislikes. Can skip.
+   - **Kitchen equipment:** "What's in your kitchen?" Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
+   - **Number of people:** "How many people do you cook for?" 1 to 12, starts at 2.
+3. **"Want to add your own recipes?"** Two buttons: **Show me a plan from starter recipes** (the main one) and **Add my own recipes**. Adding your own isn't built yet, so it says it's nearly here and offers **Use starter recipes for now**.
+4. **First plan**, made straight away from the starter recipes: dinners for 7 days from tomorrow, for the number of people they gave. They land on Your plan and can swap any meal.
+5. **Shopping list**, with the cupboard questions ("Check if you have these at home").
+6. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
+7. After that, the main address goes straight to **Tonight**. Signed-in people coming back always go to Tonight.
 
-**Flow:**
-1. User opens Forkcast, makes a first plan without signing in, and at the end taps **Sign in to save your plan** (Google). The onboarding questions below come after signing in.
-2. **Dietary needs:** pick any that apply, e.g. vegetarian, vegan, high-protein, gluten-free, dairy-free, plus allergies or ingredients to avoid. Can skip.
-3. **Kitchen equipment:** pick what's in the kitchen, e.g. oven, hob, microwave, air fryer, slow cooker, Thermomix. Can skip (assume oven and hob).
-4. **Default number of people** (e.g. 1 or 2).
-5. Land on the home screen with a clear next step: "Add a few recipes you like" or "Make your first plan".
+Signed out, people can use the landing page, the questions, Tonight, the plan, the shopping list and shopping mode. Recipes, Pantry and Settings show a friendly "Sign in to see…" card.
 
-All onboarding answers can be changed later in Settings.
+All onboarding answers can be changed later in Settings, where changes save straight away.
 
 **Requirements:**
 - Recipes that need equipment the user doesn't have are left out of plans.
 - Recipes that break a dietary need are left out of plans and marked in search.
+
+**Also built (December 2026):**
+- **New plan** asks "How many people?" (step 4 of 5), starting from the Settings number. The plan keeps its own number, so changing Settings later doesn't change a plan you've made; the shopping list and cook mode use the plan's number. Plans made before this use the Settings number.
+- The answers, and which sample recipes were deleted, are kept on the phone and in the account once signed in, like the pantry and list (needs `supabase/migrations/0003_answers_and_samples.sql` run once).
+- **Not yet:** leaving recipes out of plans for diet and equipment. The sample recipes don't say what diet they fit or what they need yet, so that comes with real recipes.
 
 ---
 
@@ -74,6 +84,7 @@ There are three places to find recipes: **Starter recipes**, **Search** and **My
 - Shown first on the Recipes tab, so a new user has something to plan with straight away.
 - Each one follows the same rules as a saved recipe (title, servings, exact metric quantities, steps, equipment).
 - They can be planned like any recipe in My Recipes.
+- **Marked as samples (decided 4 December 2026):** each one has a small blue **Sample** tag with a label icon, and a line at the top of My recipes explains it. Open one to **Delete this recipe**; My recipes then says "Deleted …" with **Undo**. If every sample is deleted, My recipes offers **Bring back the sample recipes**.
 
 #### 3.2.1 Search (Premium)
 
@@ -178,7 +189,9 @@ For each ingredient the plan needs:
 - The user can add their own extra items (e.g. "milk") that aren't tied to a recipe.
 - **Works without signal (decided):** the shopping list must keep working offline in the supermarket. Ticks and "I have this at home" taps are saved on the phone and synced when the connection returns.
 
-**Pantry built (decided, December 2026):** the pantry now answers the cupboard questions, following the Pantry rules above. "Have it" and "Have all of these" put the item in Pantry, so it isn't asked about again. "A lot" means 100 g or ml or more, or whole tins and packs; spoonfuls, pinches and "to taste" are "a little". "Enough" and "Add to list" answers are kept for that plan's list only. If Pantry knows roughly how much is left (in g, ml or a number of things), the list compares it with what the plan needs: enough stays off ("You have about 500 g"), too little goes on the list with the same note. Ticking off cupboard food (or anything Pantry already knows) puts it back in Pantry as "have", with no amount; unticking undoes that. Ticked items stay in place, ticked. The pantry is kept on the phone for now; saving it to the account comes next.
+**Pantry built (decided, December 2026):** the pantry now answers the cupboard questions, following the Pantry rules above. "Have it" and "Have all of these" put the item in Pantry, so it isn't asked about again. "A lot" means 100 g or ml or more, or whole tins and packs; spoonfuls, pinches and "to taste" are "a little". "Enough" and "Add to list" answers are kept for that plan's list only. If Pantry knows roughly how much is left (in g, ml or a number of things), the list compares it with what the plan needs: enough stays off ("You have about 500 g"), too little goes on the list with the same note. Ticking off cupboard food (or anything Pantry already knows) puts it back in Pantry as "have", with no amount; unticking undoes that. Ticked items stay in place, ticked. The pantry is kept on the phone, and in the account when signed in (see "Saved to your account" below).
+
+**Saved to your account (decided, December 2026):** when you're signed in, the pantry, the shopping list (ticks, answers, extras) and cooking progress are kept in your account as well as on the phone. The phone copy always comes first, so the list works without signal in the shop; a copy goes to the account a second after each change, and anything sent without signal goes up when the signal comes back or you reopen the app. When two phones disagree, whichever changed last wins. Signing out leaves the phone's copy where it is, as it does for the plan.
 
 **Go shopping (decided, December 2026):** the list always has a **Go shopping** button (the main coral button, kept in reach as you scroll). It opens shopping mode: the tab bar hides, the supermarket sections are tabs across the top, items are big rows you tick in place, and a section's tab turns coral when everything in it is ticked. Swipe sideways (or use the arrows on a computer) or tap **Next** to move between sections. You don't have to shop in order: **Next** goes to the next section that still has something to get. **Finish shopping** is always there beside it; if anything isn't ticked, it says how many and that they stay on the list, with **Keep shopping** or **Finish anyway**. When everything is ticked, an **All done!** post-it pops up. **Stop shopping** leaves shopping mode and keeps every tick, so the list is ready to carry on later. Your own extras (e.g. "milk") go into the right section in shopping mode; on the list they stay under "Your extras". When Pantry arrives, its answers replace these questions, following the Pantry rules above. The number of people isn't asked yet, so the list assumes 2.
 
@@ -234,7 +247,7 @@ Forkcast tracks food in two places:
   - **Finished:** if it's in Pantry, it's marked Ran out (Keep stocked items go on the list; others only when a plan needs them). If Pantry never knew about it, nothing changes.
   - **About half left:** half of what Pantry thought you had or, if it didn't know, about as much as you used. Rough on purpose.
   - **Enter amount:** the same "how much" field as Pantry. Leftovers, fresh ones too (spinach), go into Pantry with that amount.
-- **Skip these questions:** "everything used was finished" is read as "what you used is gone": where Pantry knows roughly how much you had, it takes off what the recipe used (Ran out if that's all of it); otherwise Pantry stays as it is. This avoids marking a whole bag of rice as Ran out because you skipped. **[Decision for Aisling to confirm.]**
+- **Skip these questions (decided, December 2026):** what you used is taken off where Pantry knows roughly how much you had (Ran out if that's all of it), as a first guess. Then, the next time you open Pantry, a **Check what's left** card at the top lists those ingredients ("After cooking chickpea & spinach curry. How much is left?"), showing the guess ("About 350 g?"). Each has **Finished** (Ran out, or nothing if Pantry never had it) and **Some left** (the same "how much" sheet, with "Skip, I just have some"). Each answer takes it off the card. The last cooking screen says "Next time you open Pantry, it'll ask how much is left."
 - **Last screen:** "Enjoy your …", a confirmation, what's left of each thing, and **Back to tonight**.
 - Sample recipes in the planner now have made-up steps and equipment, like their made-up ingredients, until real recipes arrive.
 
@@ -375,7 +388,7 @@ Needed by link import, the shopping list and cook mode.
 | Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: about 5 starter recipes written by us, link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
 | Shopping without signal | The shopping list must work offline in the shop |
 | Calendar reminders going stale after a skip | Acceptable for phase 1 |
-| Sign-in | No sign-in to look around Tonight or make a plan. Sign in with Google to save the plan (asked at the end of making one) and to use Recipes, List, Pantry and Settings. |
+| Sign-in | No sign-in to get started, make a first plan and see its shopping list. Sign in with Google to save the list (asked at the bottom of the list) and to use Recipes, Pantry and Settings. See 3.1. |
 | Plan lock | The plan is locked once shopping starts (meals can move or be skipped, not swapped) |
 | What "balanced" means | General macros (protein, carbs, fat) in the right rough combination, not exact targets |
 

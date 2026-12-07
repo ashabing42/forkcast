@@ -9,7 +9,6 @@ import {
   applyLeftovers,
   clearProgress,
   cookRecipe,
-  defaultCookPeople,
   loadProgress,
   markCooked,
   saveProgress,
@@ -22,6 +21,7 @@ import {
 } from '../data/cook'
 import { amountInWords, type PantryAmount } from '../data/pantry'
 import type { Plan } from '../data/planner'
+import { loadPreferences } from '../data/preferences'
 import { useShoppingList } from '../data/useShoppingList'
 import { Link } from '../navigation/Link'
 import { navigate } from '../navigation/routes'
@@ -36,7 +36,8 @@ type CookProps = {
 
 /** Cook mode: what you need, then one step per screen, then what's left. No tab bar. */
 export function Cook({ recipeId, plan }: CookProps) {
-  const recipe = cookRecipe(recipeId, plan?.people ?? defaultCookPeople)
+  // The plan's number of people, or the number in Settings if the plan doesn't say.
+  const recipe = cookRecipe(recipeId, plan?.people ?? loadPreferences().people)
   if (!recipe) {
     return (
       <main className="screen cook">
@@ -410,7 +411,9 @@ function Done({ recipe, progress }: { recipe: CookRecipe; progress: CookProgress
         <div>
           <p className="item">Marked as cooked.</p>
           <p className="small">
-            {progress.results.length ? 'Your pantry is up to date.' : "Your pantry took off what you used, where it knew how much you had."}
+            {progress.results.length || !toCheck(recipe).length
+              ? 'Your pantry is up to date.'
+              : "Next time you open Pantry, it'll ask how much is left."}
           </p>
         </div>
       </div>

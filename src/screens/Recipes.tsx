@@ -1,7 +1,19 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
-import { BackIcon, ChatIcon, DishIcon, LinesIcon, LinkIcon, MicIcon, PlusIcon, SearchIcon, StarIcon } from '../components/icons'
+import {
+  BackIcon,
+  ChatIcon,
+  DishIcon,
+  LinesIcon,
+  LinkIcon,
+  MicIcon,
+  PlusIcon,
+  SampleIcon,
+  SearchIcon,
+  StarIcon,
+  TickIcon,
+} from '../components/icons'
 import { RecipeCard } from '../components/RecipeCard'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
@@ -14,28 +26,35 @@ import {
   type RecipeProblem,
   type RecipeSummary,
 } from '../data/recipes'
+import { deleteSample, restoreAllSamples, restoreSample, useDeletedSamples } from '../data/myRecipes'
 import { starterRecipe, starterRecipes, type StarterRecipe } from '../data/starterRecipes'
 import { CHANGE, navigate, openRecipe, recipeKeyFromPath } from '../navigation/routes'
 import './Recipes.css'
 
 // The Recipes tab, as in the mock-up ("My recipes"):
-//   /recipes        My recipes (our starter recipes until you add your own), with "Add a recipe"
+//   /recipes        My recipes (our sample recipes, marked as such, until you add your own), with "Add a recipe"
 //   /recipes/find   Find new: search Spoonacular, a Premium feature (no paywall yet)
 //   /recipes/add    Add a recipe (the three ways; not built yet)
 //   /recipes/<id>   one recipe
 
-type Card = { key: number | string; title: string; image: string | null; minutes: number | null; diet: string[] }
-
-const myRecipes: Card[] = starterRecipes.map((r) => ({
-  key: r.slug,
-  title: r.title,
-  image: r.image,
-  minutes: r.minutes,
-  diet: r.diet,
-}))
+type Card = {
+  key: number | string
+  title: string
+  image: string | null
+  minutes: number | null
+  diet: string[]
+  /** One of our made-up sample recipes, not one of yours. Gets a small Sample tag. */
+  sample?: boolean
+}
 
 export function Recipes() {
   const key = useRecipeKey()
+  const deleted = useDeletedSamples()
+  // Just deleted from its recipe page: shown at the top of My recipes, with Undo.
+  const [justDeleted, setJustDeleted] = useState<StarterRecipe | null>(null)
+  const myRecipes: Card[] = starterRecipes
+    .filter((r) => !deleted.includes(r.slug))
+    .map((r) => ({ key: r.slug, title: r.title, image: r.image, minutes: r.minutes, diet: r.diet, sample: true }))
   // Search results stay here while a recipe is open, so going back shows the same list.
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState('')
@@ -51,7 +70,14 @@ export function Recipes() {
   if (key === 'add') return <AddRecipe />
   if (key !== null && key !== 'find') {
     const starter = starterRecipe(key)
-    if (starter) return <StarterDetail key={key} recipe={starter} />
+    if (starter) {
+      const remove = () => {
+        deleteSample(starter.slug)
+        setJustDeleted(starter)
+        navigate('recipes')
+      }
+      return <StarterDetail key={key} recipe={starter} onDelete={deleted.includes(starter.slug) ? undefined : remove} />
+    }
     if (/^\d+$/.test(key)) return <RecipeDetail key={key} id={Number(key)} />
     return <NotFound />
   }
@@ -72,7 +98,11 @@ export function Recipes() {
       <header className="recipes__header">
         <h1 className="screen-title">My recipes</h1>
         <p className="body muted">
-          {finding ? 'New ideas from a big recipe library' : `${myRecipes.length} simple recipes to start with`}
+          {finding
+            ? 'New ideas from a big recipe library'
+            : myRecipes.length
+              ? `${myRecipes.length} sample ${myRecipes.length === 1 ? 'recipe' : 'recipes'} to get you started`
+              : 'Your recipes will live here'}
         </p>
       </header>
 
@@ -121,10 +151,49 @@ export function Recipes() {
             <p className="body muted">Type what you fancy and press search on your keyboard.</p>
           )}
         </section>
-      ) : shown && shown.length > 0 ? (
-        <RecipeGrid cards={shown} />
       ) : (
-        <p className="body muted">No recipes called “{query.trim()}”. Try Find new.</p>
+        <>
+          {justDeleted && deleted.includes(justDeleted.slug) && (
+            <div className="recipes__confirm" role="status">
+              <span className="recipes__confirm-tick" aria-hidden="true">
+                <TickIcon size={18} strokeWidth={2.8} />
+              </span>
+              <div className="recipes__confirm-text">
+                <p className="item">Deleted {justDeleted.title}.</p>
+                <p className="small">It won't show here any more.</p>
+              </div>
+              <Button
+                variant="small"
+                onClick={() => {
+                  restoreSample(justDeleted.slug)
+                  setJustDeleted(null)
+                }}
+              >
+                Undo
+              </Button>
+            </div>
+          )}
+          {myRecipes.some((r) => r.sample) && (
+            <p className="small muted recipes__sample-note">
+              <Tag>
+                <SampleIcon className="recipes__sample-icon" /> Sample
+              </Tag>{' '}
+              marks recipes we made up to get you started. Open one to delete it.
+            </p>
+          )}
+          {shown && shown.length > 0 ? (
+            <RecipeGrid cards={shown} />
+          ) : myRecipes.length === 0 ? (
+            <>
+              <StickyNote title="No recipes yet">Add the dishes you know, and your plans will use them.</StickyNote>
+              <button type="button" className="text-link" onClick={restoreAllSamples}>
+                Bring back the sample recipes
+              </button>
+            </>
+          ) : (
+            <p className="body muted">No recipes called “{query.trim()}”. Try Find new.</p>
+          )}
+        </>
       )}
 
       {!finding && (
@@ -177,6 +246,11 @@ function RecipeGrid({ cards }: { cards: Card[] }) {
               <span className="recipe-tile__facts">
                 {r.minutes !== null && <Tag>{r.minutes} min</Tag>}
                 {r.diet.length > 0 && <span>{r.diet[0]}</span>}
+                {r.sample && (
+                  <Tag>
+                    <SampleIcon className="recipes__sample-icon" /> Sample
+                  </Tag>
+                )}
               </span>
             </span>
           </a>
@@ -212,11 +286,22 @@ function RecipeDetail({ id }: { id: number }) {
   )
 }
 
-function StarterDetail({ recipe }: { recipe: StarterRecipe }) {
+function StarterDetail({ recipe, onDelete }: { recipe: StarterRecipe; onDelete?: () => void }) {
   return (
     <main className="screen recipe has-tab-bar">
       <BackLink />
       <RecipeBody recipe={recipe} />
+      {onDelete && (
+        <section className="recipe__section recipe__sample" aria-label="Sample recipe">
+          <p className="small muted">
+            <Tag>
+              <SampleIcon className="recipes__sample-icon" /> Sample
+            </Tag>{' '}
+            We made this one up to get you started. Don't want it? Delete it from My recipes.
+          </p>
+          <Button onClick={onDelete}>Delete this recipe</Button>
+        </section>
+      )}
     </main>
   )
 }
