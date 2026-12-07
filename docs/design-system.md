@@ -148,6 +148,7 @@ Fonts (Google Fonts): Kalam 400/700, DM Sans 400/500/600/700.
 | `shadow-card` | `0 6px 18px rgba(80,50,20,0.10)` | The recipe card on Tonight. Most cards have a border and no shadow. |
 | `shadow-note` | `0 3px 8px rgba(80,50,20,0.12)` | Sticky notes. |
 | `shadow-sheet` | `0 -6px 24px rgba(58,36,22,0.18)` | Bottom sheets. |
+| `scrim` | `rgba(58,36,22,0.35)` | The dimmed screen behind a bottom sheet. |
 
 ## Components
 
@@ -205,6 +206,7 @@ Shows that a change worked (Swapped, Tonight's skipped, Lemons instead of limes,
 - 2px `--coral` border on `--coral-tint`, 16px corners, coral round tick.
 - First line says what happened; second says what it changed (the list, the calendar).
 - Always offer Undo when the change can be undone.
+- Use the `Confirmation` component (`src/components/Confirmation.tsx`). Don't build a new coral box on a screen.
 
 ### RecipeCard
 
@@ -276,6 +278,8 @@ A panel that slides up over the screen for a quick choice: press-and-hold on a s
 - White, 24px top corners, a grab handle, `--shadow-sheet`, the screen behind dimmed.
 - Title in the handwritten face, one line of context, then the choices.
 - Always has a way out (Cancel or Keep looking).
+- Use the `BottomSheet` component (`src/components/BottomSheet.tsx`). It handles the dimmed screen, the handle and the title, closes on Esc or a tap outside, and keeps the keyboard inside the sheet while it's open.
+- The dimmed screen behind uses `--scrim`.
 
 ### Gingham
 
