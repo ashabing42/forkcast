@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { AmountField } from '../components/AmountField'
 import { answerLeftToCheck, leftToCheck, type LeftToCheck } from '../data/cook'
+import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
+import { Confirmation } from '../components/Confirmation'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
 import {
@@ -109,25 +111,17 @@ export function Pantry() {
       )}
 
       {undo && (
-        <div className="pantry__done" role="status">
-          <div>
-            <p className="pantry__done-title">{undo.item.name}: ran out</p>
-            <p className="small">
-              {undo.onList
-                ? "It's off your pantry and on your shopping list now."
-                : "It's off your pantry. It goes on your shopping list when a plan needs it."}
-            </p>
-          </div>
-          <Button
-            variant="small"
-            onClick={() => {
-              restore(undo.item.key, undo.item)
-              setUndo(null)
-            }}
-          >
-            Undo
-          </Button>
-        </div>
+        <Confirmation
+          title={`${undo.item.name}: ran out`}
+          onUndo={() => {
+            restore(undo.item.key, undo.item)
+            setUndo(null)
+          }}
+        >
+          {undo.onList
+            ? "It's off your pantry and on your shopping list now."
+            : "It's off your pantry. It goes on your shopping list when a plan needs it."}
+        </Confirmation>
       )}
 
       {have.length === 0 && (
@@ -222,28 +216,11 @@ export function Pantry() {
 /** Tap an item's name: Keep this stocked, or take it out of the pantry. */
 function ItemSheet({ item, onClose }: { item: PantryItem; onClose: () => void }) {
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={item.name} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet__handle" aria-hidden="true" />
-        <h2 className="sheet__title">{item.name}</h2>
-        <p className="small muted">
-          {item.status === 'out' ? 'Ran out.' : item.amount ? `About ${amountInWords(item.amount)} at home.` : 'At home.'}
-        </p>
-        {item.status === 'have' && <AmountField name={item.name} amount={item.amount} onChange={(a) => setAmount(item.key, a)} />}
-        <label className="switch-row">
-          <span className="switch-row__text">
-            <span className="item">Keep this stocked</span>
-            <span className="small muted">When it runs out, it goes straight on your next list, plan or no plan.</span>
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            className="switch"
-            checked={item.keepStocked}
-            onChange={(e) => setKeepStocked(item.key, e.target.checked)}
-          />
-        </label>
-        <div className="sheet__actions">
+    <BottomSheet
+      title={item.name}
+      onClose={onClose}
+      actions={
+        <>
           <Button onClick={onClose}>Done</Button>
           <button
             type="button"
@@ -255,21 +232,39 @@ function ItemSheet({ item, onClose }: { item: PantryItem; onClose: () => void })
           >
             Remove from pantry
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p className="small muted">
+        {item.status === 'out' ? 'Ran out.' : item.amount ? `About ${amountInWords(item.amount)} at home.` : 'At home.'}
+      </p>
+      {item.status === 'have' && <AmountField name={item.name} amount={item.amount} onChange={(a) => setAmount(item.key, a)} />}
+      <label className="switch-row">
+        <span className="switch-row__text">
+          <span className="item">Keep this stocked</span>
+          <span className="small muted">When it runs out, it goes straight on your next list, plan or no plan.</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          checked={item.keepStocked}
+          onChange={(e) => setKeepStocked(item.key, e.target.checked)}
+        />
+      </label>
+    </BottomSheet>
   )
 }
 
 /** Tapping Ran out asks when to buy it: now, or when a plan needs it. */
 function RanOutSheet({ item, onPick, onClose }: { item: PantryItem; onPick: (onList: boolean) => void; onClose: () => void }) {
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={`Ran out of ${item.name}`} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet__handle" aria-hidden="true" />
-        <h2 className="sheet__title">Ran out of {item.name.toLowerCase()}?</h2>
-        <p className="small muted">When do you want to buy more?</p>
-        <div className="sheet__actions">
+    <BottomSheet
+      title={`Ran out of ${item.name.toLowerCase()}?`}
+      label={`Ran out of ${item.name}`}
+      onClose={onClose}
+      actions={
+        <>
           <Button variant="primary" onClick={() => onPick(true)}>
             Add to list now
           </Button>
@@ -277,9 +272,11 @@ function RanOutSheet({ item, onPick, onClose }: { item: PantryItem; onPick: (onL
           <button type="button" className="text-link" onClick={onClose}>
             Cancel
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <p className="small muted">When do you want to buy more?</p>
+    </BottomSheet>
   )
 }
 
@@ -299,22 +296,24 @@ function AmountSheet({
 }) {
   const [amount, setAmountHere] = useState<PantryAmount | undefined>()
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={`How much ${name}?`} onClick={(e) => e.stopPropagation()}>
-        <span className="sheet__handle" aria-hidden="true" />
-        <h2 className="sheet__title">{name.charAt(0).toUpperCase() + name.slice(1)}</h2>
-        <AmountField name={name} label={label} onChange={setAmountHere} />
-        <p className="small muted">Roughly is fine. The list uses it to see if you have enough.</p>
-        <div className="sheet__actions">
+    <BottomSheet
+      title={name.charAt(0).toUpperCase() + name.slice(1)}
+      label={`How much ${name}?`}
+      onClose={onClose}
+      actions={
+        <>
           <Button variant="primary" onClick={() => onSave(amount)} disabled={!amount}>
             {action}
           </Button>
           <button type="button" className="text-link" onClick={() => onSave(undefined)}>
             Skip, I just have some
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <AmountField name={name} label={label} onChange={setAmountHere} />
+      <p className="small muted">Roughly is fine. The list uses it to see if you have enough.</p>
+    </BottomSheet>
   )
 }
 

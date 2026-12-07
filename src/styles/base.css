@@ -112,7 +112,7 @@ a {
   cursor: pointer;
 }
 
-/* Bottom sheet: slides up over the screen, which dims behind it. */
+/* Bottom sheet (components/BottomSheet.tsx): slides up over the screen, which dims behind it. */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -120,7 +120,7 @@ a {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(58, 36, 22, 0.35);
+  background: var(--scrim);
 }
 .sheet {
   display: flex;
@@ -154,4 +154,11 @@ a {
 }
 .sheet__actions .text-link {
   align-self: center;
+}
+.sheet__actions .button + .button {
+  margin-top: var(--space-1);
+}
+/* The sheet takes focus when it opens so the keyboard starts inside it; no ring round the whole panel. */
+.sheet:focus {
+  outline: none;
 }
