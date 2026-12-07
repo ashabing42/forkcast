@@ -1,7 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { AvoidField, DietChips, EquipmentChips } from '../components/AboutYou'
 import { Button } from '../components/Button'
-import { StickyNote } from '../components/StickyNote'
 import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
 import { defaultEquipment, loadPreferences, savePreferences, type Diet, type Equipment } from '../data/preferences'
@@ -9,27 +8,37 @@ import { navigate } from '../navigation/routes'
 import './NewPlan.css'
 import './Welcome.css'
 
-const STEPS = 4
+// Getting started is one flow of 8 steps: these 3 questions, then the plan questions on NewPlan (steps 4 to 8).
+export const GETTING_STARTED_STEPS = 8
+const STEPS = 3
+/** Set when you press Back on the first plan question, so getting started opens on its last question. */
+export const BACK_TO_PEOPLE = 'forkcast:back-to-people'
 
 /**
  * Getting started (PRD 3.1), from "Get started" on the landing page. No sign-in needed.
- * Three basic questions (what you eat, what's in your kitchen, how many people), one per step;
- * the first two can be skipped and all of them can be changed later in Settings. Then: your own
- * recipes, or a plan from our starter recipes for now? Either way the plan questions come next
- * (adding your own recipes isn't built yet), then the plan, the shopping list, and only then sign-in.
+ * Steps 1 to 3: what you eat, what's in your kitchen, how many people. The first two can be skipped and
+ * all of them can be changed later in Settings. Steps 4 to 8 are the plan questions (NewPlan, `first`),
+ * ending with "your own recipes or our starter recipes?". Then the plan, the list, and only then sign-in.
  */
 export function Welcome() {
   const [start] = useState(loadPreferences)
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(() => {
+    try {
+      if (window.sessionStorage.getItem(BACK_TO_PEOPLE)) {
+        window.sessionStorage.removeItem(BACK_TO_PEOPLE)
+        return STEPS
+      }
+    } catch {
+      // No session storage: start at the beginning.
+    }
+    return 1
+  })
   const [diet, setDiet] = useState<Diet[]>(start.diet)
   const [avoid, setAvoid] = useState(start.avoid)
   const [equipment, setEquipment] = useState<Equipment[]>(start.equipment)
   const [people, setPeople] = useState(start.people)
-  // On the last step: tapped "Add my own recipes", which isn't built yet.
-  const [ownRecipes, setOwnRecipes] = useState(false)
-
-  // Saves the answers, then asks the plan questions for a first plan from the starter recipes.
-  const makeFirstPlan = () => {
+  // Saves the answers, then on to the plan questions (step 4).
+  const toPlanQuestions = () => {
     savePreferences({
       people,
       diet,
@@ -38,7 +47,6 @@ export function Welcome() {
       equipment: equipment.length ? equipment : defaultEquipment,
       done: true,
     })
-    // Then the plan questions: when to start, how many days, which days and which meals.
     navigate('first-plan')
   }
 
@@ -46,13 +54,10 @@ export function Welcome() {
     if (step < STEPS) {
       setStep(step + 1)
       document.scrollingElement?.scrollTo?.(0, 0)
-    }
+    } else toPlanQuestions()
   }
 
-  const goBack = () => {
-    if (ownRecipes) setOwnRecipes(false)
-    else setStep(step - 1)
-  }
+  const goBack = () => setStep(step - 1)
 
   // Skipping a question leaves its answer at the start: no diet needs, or an oven and a hob.
   const skip = () => {
@@ -79,23 +84,10 @@ export function Welcome() {
     question = "What's in your kitchen?"
     help = "Pick what you have. If you skip, we'll assume an oven and a hob."
     body = <EquipmentChips value={equipment} onChange={setEquipment} label="Kitchen equipment" />
-  } else if (step === 3) {
+  } else {
     question = 'How many people do you cook for?'
     help = 'Your plans, shopping list and recipes are sized for this. You can change it for any plan.'
     body = <PeopleStepper value={people} onChange={setPeople} />
-  } else if (!ownRecipes) {
-    question = 'Want to add your own recipes?'
-    help = "Or we'll make your first plan from our starter recipes for now. You can swap in your own later."
-    body = null
-  } else {
-    question = 'Adding your own recipes is nearly here'
-    help = ''
-    body = (
-      <StickyNote title="Coming soon">
-        Soon you'll paste a link, type a recipe in, or add one step by step. For now, start with our starter recipes
-        and swap any meal you don't fancy.
-      </StickyNote>
-    )
   }
 
   return (
@@ -109,10 +101,14 @@ export function Welcome() {
           <p className="welcome__hello">A few quick questions, then your first plan. No account needed.</p>
         )}
         <p className="new-plan__step">
-          Getting started · Step {step} of {STEPS}
+          Getting started · Step {step} of {GETTING_STARTED_STEPS}
         </p>
-        <div className="new-plan__progress" style={{ '--steps': STEPS } as CSSProperties} aria-hidden="true">
-          {Array.from({ length: STEPS }, (_, i) => (
+        <div
+          className="new-plan__progress"
+          style={{ '--steps': GETTING_STARTED_STEPS } as CSSProperties}
+          aria-hidden="true"
+        >
+          {Array.from({ length: GETTING_STARTED_STEPS }, (_, i) => (
             <span key={i} className={i < step ? 'new-plan__progress--done' : ''} />
           ))}
         </div>
@@ -122,30 +118,19 @@ export function Welcome() {
         <h1 className="page-title" id="question">
           {question}
         </h1>
-        {help && <p className="new-plan__help">{help}</p>}
+        <p className="new-plan__help">{help}</p>
         {body}
       </section>
 
       <div className="new-plan__bottom">
-        {step < STEPS ? (
-          <>
-            <p className="new-plan__problem">You can change these any time in Settings.</p>
-            <Button variant="primary" onClick={goNext}>
-              Next
-            </Button>
-            {step < 3 && (
-              <button type="button" className="text-link welcome__skip" onClick={skip}>
-                Skip this question
-              </button>
-            )}
-          </>
-        ) : (
-          <>
-            <Button variant="primary" onClick={makeFirstPlan}>
-              {ownRecipes ? 'Use starter recipes for now' : 'Show me a plan from starter recipes'}
-            </Button>
-            {!ownRecipes && <Button onClick={() => setOwnRecipes(true)}>Add my own recipes</Button>}
-          </>
+        <p className="new-plan__problem">You can change these any time in Settings.</p>
+        <Button variant="primary" onClick={goNext}>
+          Next
+        </Button>
+        {step < STEPS && (
+          <button type="button" className="text-link welcome__skip" onClick={skip}>
+            Skip this question
+          </button>
         )}
       </div>
     </main>

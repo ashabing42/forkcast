@@ -47,15 +47,16 @@ No other technical choices are made in this document.
 
 **The first-run journey (decided 4 December 2026, replaces the earlier "sign in at the end of the plan"):**
 1. **Landing page** at the main address, for anyone new (not signed in, no answers, no plan on this phone). Its one main button is **Get started**. A small **Sign in** link at the top is for people coming back on a new phone. The page is always at `/about`.
-2. **Basic questions**, one per screen, no sign-in needed:
-   - **Dietary needs:** "Anything you don't eat?" Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything else to leave out?" for allergies and dislikes. Can skip.
-   - **Kitchen equipment:** "What's in your kitchen?" Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
-   - **Number of people:** "How many people do you cook for?" 1 to 12, starts at 2.
-3. **"Want to add your own recipes?"** Two buttons: **Show me a plan from starter recipes** (the main one) and **Add my own recipes**. Adding your own isn't built yet, so it says it's nearly here and offers **Use starter recipes for now**.
-4. **First plan questions** ("Your first plan", 4 steps): when to start, how many days, which days, and which meals, the same as New plan (3.3). It doesn't ask the number of people or where recipes come from again: those were just answered. Then they land on Your plan, from the starter recipes, and can swap any meal.
-5. **Shopping list**, with the cupboard questions ("Check if you have these at home").
-6. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
-7. After that, the main address goes straight to **Tonight**. Signed-in people coming back always go to Tonight.
+2. **Getting started**, 8 steps counted as one flow ("Step 1 of 8" to "Step 8 of 8"), one per screen, no sign-in needed (order decided 7 December 2026):
+   - **Step 1, dietary needs:** "Anything you don't eat?" Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything else to leave out?" for allergies and dislikes. Can skip.
+   - **Step 2, kitchen equipment:** "What's in your kitchen?" Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
+   - **Step 3, number of people:** "How many people do you cook for?" 1 to 12, starts at 2.
+   - **Steps 4 to 7, the plan questions**, the same as New plan (3.3): when to start, how many days, which days, which meals. The number of people isn't asked again.
+   - **Step 8, "Want to add your own recipes?"** Two buttons: **Show me a plan from starter recipes** (the main one) and **Add my own recipes**. Adding your own isn't built yet, so it says it's nearly here and offers **Use starter recipes for now**.
+3. **First plan** from the starter recipes. They land on Your plan and can swap any meal.
+4. **Shopping list**, with the cupboard questions ("Check if you have these at home").
+5. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
+6. After that, the main address goes straight to **Tonight**. Signed-in people coming back always go to Tonight.
 
 Signed out, people can use the landing page, the questions, Tonight, the plan, the shopping list and shopping mode. Recipes, Pantry and Settings show a friendly "Sign in to see…" card.
 

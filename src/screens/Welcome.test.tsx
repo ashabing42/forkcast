@@ -48,18 +48,14 @@ describe('Getting started', () => {
     next()
 
     expect(question()).toBe('How many people do you cook for?')
+    expect(screen.getByText('Getting started · Step 3 of 8')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'One more person' }))
-    next()
+    act(() => next())
 
-    expect(question()).toBe('Want to add your own recipes?')
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Show me a plan from starter recipes' }))
-    })
-
-    // Then the plan questions, without asking about people or recipes again.
+    // Then the plan questions, counted on as one flow, without asking about people again.
     expect(window.location.pathname).toBe('/start/plan')
     expect(question()).toBe('When do you want to start?')
-    expect(screen.getByText('Your first plan · Step 1 of 4')).toBeInTheDocument()
+    expect(screen.getByText('Getting started · Step 4 of 8')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Day after' }))
     next()
     expect(question()).toBe('How many days are you planning for?')
@@ -68,14 +64,19 @@ describe('Getting started', () => {
     expect(question()).toBe('Which days?')
     next()
     expect(question()).toBe('Which meals?')
-    expect(screen.getByText('Your first plan · Step 4 of 4')).toBeInTheDocument()
+    expect(screen.getByText('Getting started · Step 7 of 8')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'A mix' })).not.toBeInTheDocument()
     // Back skips the people step too.
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(question()).toBe('Which days?')
     next()
+    next()
+
+    // Last: where the recipes come from.
+    expect(question()).toBe('Want to add your own recipes?')
+    expect(screen.getByText('Getting started · Step 8 of 8')).toBeInTheDocument()
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Show me a plan from starter recipes' }))
     })
 
     expect(window.location.pathname).toBe('/plan')
@@ -100,16 +101,23 @@ describe('Getting started', () => {
   })
 
   it('says adding your own recipes is nearly here, and still makes a plan', () => {
-    open('/start')
-    next()
-    next()
-    next()
+    open('/start/plan')
+    for (let i = 0; i < 4; i++) next()
     fireEvent.click(screen.getByRole('button', { name: 'Add my own recipes' }))
     expect(question()).toBe('Adding your own recipes is nearly here')
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Use starter recipes for now' }))
     })
-    expect(window.location.pathname).toBe('/start/plan')
+    expect(window.location.pathname).toBe('/plan')
+  })
+
+  it('goes back from the first plan question to the people question', () => {
+    open('/start/plan')
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    })
+    expect(window.location.pathname).toBe('/start')
+    expect(question()).toBe('How many people do you cook for?')
   })
 
   it('lets you skip the diet and kitchen questions', () => {
@@ -119,10 +127,7 @@ describe('Getting started', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Oven' }))
     fireEvent.click(screen.getByRole('button', { name: 'Skip this question' }))
     expect(screen.queryByRole('button', { name: 'Skip this question' })).not.toBeInTheDocument()
-    next()
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Show me a plan from starter recipes' }))
-    })
+    act(() => next())
     expect(loadPreferences()).toMatchObject({ people: 2, diet: [], equipment: ['Oven', 'Hob'], done: true })
   })
 
@@ -134,9 +139,13 @@ describe('Getting started', () => {
 
   it('has one coral main action on every step', () => {
     open('/start')
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
-      if (i < 3) next()
+      act(() => next())
+    }
+    for (let i = 0; i < 5; i++) {
+      expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
+      if (i < 4) next()
     }
   })
 })

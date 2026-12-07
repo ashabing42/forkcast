@@ -3,6 +3,7 @@ import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { BackIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
+import { StickyNote } from '../components/StickyNote'
 import {
   addDays,
   buildPlan,
@@ -23,6 +24,7 @@ import {
 } from '../data/planner'
 import { loadPreferences } from '../data/preferences'
 import { navigate } from '../navigation/routes'
+import { BACK_TO_PEOPLE, GETTING_STARTED_STEPS } from './Welcome'
 import './NewPlan.css'
 
 const mixOptions: { value: RecipeMix; label: string }[] = [
@@ -41,8 +43,9 @@ const STEPS = 5
  * New plan, one question per step: when it starts, how many days, which days, how many people, which meals.
  * Every step has a back button. The last step makes the plan.
  *
- * `first`: your first plan, at the end of getting started. It skips "How many people?" (you've just
- * answered it) and the recipe choice (you've just picked our starter recipes), so it's 4 steps.
+ * `first`: your first plan, steps 4 to 8 of getting started. It skips "How many people?" (step 3 just
+ * asked it), puts the recipe choice in a step of its own at the end ("your own recipes, or our starter
+ * recipes?"), and counts on from getting started: Step 4 of 8 to Step 8 of 8.
  */
 export function NewPlan({ today, first = false }: { today?: Date; first?: boolean }) {
   const [now] = useState(() => today ?? new Date())
@@ -59,6 +62,8 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
   const [mix, setMix] = useState<RecipeMix>(remembered.mix)
   // Starts from the number in Settings (your getting-started answer), just for this plan.
   const [people, setPeople] = useState(() => loadPreferences().people)
+  // First plan, last step: tapped "Add my own recipes", which isn't built yet.
+  const [ownRecipes, setOwnRecipes] = useState(false)
 
   const start =
     startChoice === 'after' ? addDays(now, 2) : startChoice === 'date' && pickedDate ? fromDayKey(pickedDate) : tomorrow
@@ -80,14 +85,30 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
           ? 'Pick at least one meal.'
           : null
 
-  // The first plan has no people step: step 4 is skipped both ways.
+  // The first plan has no people step (step 4 is skipped both ways) and one more at the end: step 6,
+  // where recipes come from. It's numbered on from getting started's 3 questions.
   const skipped = first ? 4 : 0
-  const shownStep = first && step > 4 ? step - 1 : step
-  const shownSteps = first ? STEPS - 1 : STEPS
+  const lastStep = first ? STEPS + 1 : STEPS
+  const shownStep = first ? (step > 4 ? step - 1 : step) + 3 : step
+  const shownSteps = first ? GETTING_STARTED_STEPS : STEPS
 
   const goBack = () => {
+    if (ownRecipes) {
+      setOwnRecipes(false)
+      return
+    }
     if (step > 1) {
       setStep(step - 1 === skipped ? step - 2 : step - 1)
+      return
+    }
+    if (first) {
+      // Back to "How many people do you cook for?", the step before.
+      try {
+        window.sessionStorage.setItem(BACK_TO_PEOPLE, '1')
+      } catch {
+        // Getting started opens at its first question instead.
+      }
+      navigate('welcome')
       return
     }
     if (window.history.length > 1) window.history.back()
@@ -96,7 +117,7 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
 
   const goNext = () => {
     if (problem) return
-    if (step < STEPS) {
+    if (step < lastStep) {
       setStep(step + 1 === skipped ? step + 2 : step + 1)
       document.scrollingElement?.scrollTo?.(0, 0)
       return
@@ -217,6 +238,21 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
         <p className="new-plan__help">Just for this plan. Recipes and your shopping list are sized to fit.</p>
       </>
     )
+  } else if (step === 6 && !ownRecipes) {
+    question = 'Want to add your own recipes?'
+    body = (
+      <p className="new-plan__help">
+        Or we'll make your first plan from our starter recipes for now. You can swap in your own later.
+      </p>
+    )
+  } else if (step === 6) {
+    question = 'Adding your own recipes is nearly here'
+    body = (
+      <StickyNote title="Coming soon">
+        Soon you'll paste a link, type a recipe in, or add one step by step. For now, start with our starter recipes
+        and swap any meal you don't fancy.
+      </StickyNote>
+    )
   } else {
     question = 'Which meals?'
     body = (
@@ -228,9 +264,7 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
             </Chip>
           ))}
         </div>
-        {first ? (
-          <p className="new-plan__help">From our starter recipes. You can swap any meal on the next screen.</p>
-        ) : (
+        {!first && (
           <>
         <h3 className="label new-plan__sublabel" id="mix-label">
           Recipes
@@ -256,7 +290,7 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
           <BackIcon />
         </button>
         <p className="new-plan__step">
-          {first ? 'Your first plan' : 'New plan'} · Step {shownStep} of {shownSteps}
+          {first ? 'Getting started' : 'New plan'} · Step {shownStep} of {shownSteps}
         </p>
         <div className="new-plan__progress" style={{ '--steps': shownSteps } as CSSProperties} aria-hidden="true">
           {Array.from({ length: shownSteps }, (_, i) => (
@@ -278,9 +312,18 @@ export function NewPlan({ today, first = false }: { today?: Date; first?: boolea
             {problem}
           </p>
         )}
-        <Button variant="primary" onClick={goNext} disabled={problem !== null}>
-          {step < STEPS ? 'Next' : 'Make my plan'}
-        </Button>
+        {step === 6 ? (
+          <>
+            <Button variant="primary" onClick={goNext}>
+              {ownRecipes ? 'Use starter recipes for now' : 'Show me a plan from starter recipes'}
+            </Button>
+            {!ownRecipes && <Button onClick={() => setOwnRecipes(true)}>Add my own recipes</Button>}
+          </>
+        ) : (
+          <Button variant="primary" onClick={goNext} disabled={problem !== null}>
+            {step < lastStep ? 'Next' : 'Make my plan'}
+          </Button>
+        )}
       </div>
     </main>
   )
