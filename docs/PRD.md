@@ -409,7 +409,7 @@ Needed by link import, the shopping list and cook mode.
 | Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: about 5 starter recipes written by us, link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
 | Shopping without signal | The shopping list must work offline in the shop |
 | Calendar reminders going stale after a skip | Acceptable for phase 1 |
-| Sign-in | No sign-in to get started, make a first plan and see its shopping list. Sign in with Google to save the list (asked at the bottom of the list) and to use Recipes, Pantry and Settings. See 3.1. |
+| Sign-in | No sign-in to get started, make a first plan and see its shopping list. Sign in with Google to save the list (asked at the bottom of the list), to keep your recipes in your account, and to use Pantry and Settings. My recipes works signed out, on the phone. See 3.1. |
 | Plan lock | The plan is locked once shopping starts (meals can move or be skipped, not swapped) |
 | What "balanced" means | General macros (protein, carbs, fat) in the right rough combination, not exact targets |
 
