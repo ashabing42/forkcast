@@ -61,7 +61,7 @@ No other technical choices are made in this document.
 5. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
 6. After that, the main address goes straight to **Tonight**. Signed-in people coming back always go to Tonight.
 
-Signed out, people can use the landing page, the questions, Tonight, the plan, the shopping list and shopping mode, and add their own recipes (kept on the phone until they sign in). Recipes, Pantry and Settings show a friendly "Sign in to see…" card.
+Signed out, people can use the landing page, the questions, Tonight, the plan, the shopping list, shopping mode and My recipes, including adding their own recipes. Those are kept on the phone, and My recipes offers **Sign in with Google** to keep them in the account too: only saving to the account needs sign-in (decided by Aisling, 7 December 2026). Pantry and Settings show a friendly "Sign in to see…" card.
 
 All onboarding answers can be changed later in Settings, where changes save straight away.
 
@@ -126,7 +126,7 @@ The user's own collection. A recipe gets here in three ways:
 - **Diets and equipment are guessed and you confirm them.** Diets are guessed from the ingredients and equipment from the steps, shown ticked for you to check, because plans treat them as hard rules. Meals are guessed from the title or the page's category (dinner if unsure). Protein isn't known, so your recipes don't count as high protein.
 - **Link import** is done by our own server at `/api/import`. It only opens ordinary web addresses (not this computer or a home network) and keeps nothing. If a page can't be read it says why and offers **Paste the recipe instead** or **Add it step by step**, keeping the link with the recipe.
 - If servings aren't found, the check screen asks just that ("We couldn't find this on the recipe").
-- Your recipes go first in My recipes and in plans, before the samples. **Change this recipe** and **Delete this recipe** (with Undo) are on each one. Deleting hides it, so a plan that uses it keeps working.
+- Your recipes go first in My recipes and in plans, before the samples. **Change this recipe** and **Delete this recipe** are on each one. Delete asks "Delete …?" first (**Yes, delete it** / **No, keep it**), then My recipes offers Undo. Sample recipes work the same way. Deleting hides it, so a plan that uses it keeps working.
 - They're kept on the phone and in the account (`saved_data`, as "recipes"), which needs `supabase/migrations/0004_my_recipes.sql` run once. Until then they stay on the phone only, and go up the next time the app opens after it's run.
 
 **Requirements:**

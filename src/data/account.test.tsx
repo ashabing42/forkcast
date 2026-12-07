@@ -24,17 +24,23 @@ describe('Signing in', () => {
     const landing = open('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Healthy and homemade, without the homework.' })).toBeInTheDocument()
     landing.unmount()
-    for (const path of ['/start', '/new-plan', '/list']) {
+    for (const path of ['/start', '/new-plan', '/list', '/recipes']) {
       const page = open(path)
       expect(screen.queryByText(/Sign in to see/)).not.toBeInTheDocument()
       page.unmount()
     }
   })
 
-  it.each([
-    ['/recipes', 'Sign in to see your recipes'],
-    ['/pantry', 'Sign in to see your pantry'],
-  ])('asks signed-out people to sign in on %s', (path, heading) => {
+  it('lets signed-out people use My recipes, and offers sign-in to keep them in their account', () => {
+    act(() => setAccountForTests(signedOut))
+    open('/recipes')
+    expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add a recipe' })).toHaveClass('button--primary')
+    expect(screen.getByText(/Your recipes are kept on this phone/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toHaveClass('button--secondary')
+  })
+
+  it.each([['/pantry', 'Sign in to see your pantry']])('asks signed-out people to sign in on %s', (path, heading) => {
     act(() => setAccountForTests(signedOut))
     open(path)
     expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()

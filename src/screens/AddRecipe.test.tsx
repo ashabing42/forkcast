@@ -152,6 +152,7 @@ describe('Adding your own recipe', () => {
     expect(screen.getByText('Changes saved.')).toBeInTheDocument()
     expect(allOwnRecipes()).toHaveLength(1)
     click('Delete this recipe')
+    click('Yes, delete it')
     expect(window.location.pathname).toBe('/recipes')
     expect(screen.getByText('Deleted Cheesy beans on toast.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Cheesy beans/ })).not.toBeInTheDocument()

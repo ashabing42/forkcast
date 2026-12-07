@@ -232,3 +232,15 @@
 }
 
 /* "Deleted ..." with Undo, at the top of My recipes. Same look as every confirmation. */
+
+/* Signed out: your recipes are on this phone; signing in keeps them in your account too. */
+.recipes__keep {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}

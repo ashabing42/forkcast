@@ -8,7 +8,7 @@ import { loadPlan, readSavedPlan, recipeIdsIn } from './data/planner'
 import { usePreferences } from './data/preferences'
 import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
-import { cookKeyFromPath, recipeKeyFromPath } from './navigation/routes'
+import { cookKeyFromPath } from './navigation/routes'
 import { usePathname, useRoute } from './navigation/useRoute'
 import { Landing } from './screens/Landing'
 import { Cook } from './screens/Cook'
@@ -23,18 +23,10 @@ import { Tonight } from './screens/Tonight'
 import { Welcome } from './screens/Welcome'
 
 
-// Signed out, you can get started, make a plan and see its shopping list (that's where we ask you to
-// sign in, to save it). Recipes, Pantry and Settings ask you to sign in first.
-const needsSignIn: Route[] = ['recipes', 'pantry', 'settings']
-
-/**
- * Adding your own recipe works signed out too, so "Add my own recipes" at the end of getting started
- * works before you have an account. They're kept on the phone and go up to your account once you sign in.
- */
-function addingOwnRecipe(pathname: string) {
-  const key = recipeKeyFromPath(pathname.replace(/\/+$/, ''))
-  return key !== null && /^(add|add-.+|check|edit-own-.+|own-.+)$/.test(key)
-}
+// Signed out, you can get started, make a plan, see its shopping list (that's where we ask you to
+// sign in, to save it) and use My recipes: recipes you add are kept on the phone, and signing in keeps
+// them in your account too. Pantry and Settings ask you to sign in first.
+const needsSignIn: Route[] = ['pantry', 'settings']
 
 function App() {
   const routeInAddress = useRoute()
@@ -51,7 +43,7 @@ function App() {
   const route: Route = routeInAddress === 'tonight' && isNew ? 'about' : routeInAddress
   // Making a plan, shopping, cooking, getting started and Settings hide the tab bar, so the whole screen is for the task.
   const showTabBar = !['new-plan', 'first-plan', 'shop', 'cook', 'welcome', 'settings'].includes(route)
-  const locked = account.available && !account.user && needsSignIn.includes(route) && !addingOwnRecipe(pathname)
+  const locked = account.available && !account.user && needsSignIn.includes(route)
 
   if (route === 'about') return <Landing />
 
