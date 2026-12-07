@@ -1,14 +1,11 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Confirmation } from '../components/Confirmation'
 import {
   BackIcon,
-  ChatIcon,
   DishIcon,
-  LinesIcon,
-  LinkIcon,
-  MicIcon,
   PlusIcon,
   SampleIcon,
   SearchIcon,
@@ -26,9 +23,20 @@ import {
   type RecipeProblem,
   type RecipeSummary,
 } from '../data/recipes'
+import { signIn, useAccount } from '../data/account'
 import { loadPreferences } from '../data/preferences'
 import { filtersFor, rulesFrom } from '../data/recipeRules'
 import { deleteSample, restoreAllSamples, restoreSample, useDeletedSamples } from '../data/myRecipes'
+import {
+  addingFromGettingStarted,
+  deleteOwnRecipe,
+  ownRecipe,
+  restoreOwnRecipe,
+  useOwnRecipes,
+  wasJustSaved,
+  type OwnRecipe,
+} from '../data/ownRecipes'
+import { AddRecipeScreen } from './AddRecipe'
 import { starterRecipe, starterRecipes, type StarterRecipe } from '../data/starterRecipes'
 import { CHANGE, navigate, openRecipe, recipeKeyFromPath } from '../navigation/routes'
 import './Recipes.css'
@@ -36,8 +44,8 @@ import './Recipes.css'
 // The Recipes tab, as in the mock-up ("My recipes"):
 //   /recipes        My recipes (our sample recipes, marked as such, until you add your own), with "Add a recipe"
 //   /recipes/find   Find new: search Spoonacular, a Premium feature (no paywall yet)
-//   /recipes/add    Add a recipe (the three ways; not built yet)
-//   /recipes/<id>   one recipe
+//   /recipes/add…   Add a recipe: from a link, pasted or typed, or step by step (AddRecipe.tsx)
+//   /recipes/<id>   one recipe: a Spoonacular number, a starter recipe's name, or one of yours (own-…)
 
 type Card = {
   key: number | string
@@ -49,14 +57,27 @@ type Card = {
   sample?: boolean
 }
 
+/** The addresses that belong to adding a recipe. */
+function isAdding(key: string) {
+  return key === 'add' || key.startsWith('add-') || key === 'check' || key.startsWith('edit-')
+}
+
 export function Recipes() {
   const key = useRecipeKey()
+  const account = useAccount()
   const deleted = useDeletedSamples()
+  const own = useOwnRecipes()
   // Just deleted from its recipe page: shown at the top of My recipes, with Undo.
-  const [justDeleted, setJustDeleted] = useState<StarterRecipe | null>(null)
-  const myRecipes: Card[] = starterRecipes
+  const [justDeleted, setJustDeleted] = useState<{ id: string; title: string; own: boolean } | null>(null)
+  const samples: Card[] = starterRecipes
     .filter((r) => !deleted.includes(r.slug))
     .map((r) => ({ key: r.slug, title: r.title, image: r.image, minutes: r.minutes, diet: r.diet, sample: true }))
+  // Yours first, newest at the top, then our samples.
+  const myRecipes: Card[] = [
+    ...own.map((r) => ({ key: r.id, title: r.title, image: r.image, minutes: r.minutes, diet: r.diet })),
+    ...samples,
+  ]
+  const stillThere = justDeleted && (justDeleted.own ? ownRecipe(justDeleted.id)?.deleted : deleted.includes(justDeleted.id))
   // Search results stay here while a recipe is open, so going back shows the same list.
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState('')
@@ -70,13 +91,22 @@ export function Recipes() {
     searchRecipes(words, filtersFor(rulesFrom(loadPreferences()))).then((r) => setResults(fromResult(r)))
   }
 
-  if (key === 'add') return <AddRecipe />
+  if (key !== null && isAdding(key)) return <AddRecipeScreen key={key} which={key} />
   if (key !== null && key !== 'find') {
+    const mine = key.startsWith('own-') ? ownRecipe(key) : undefined
+    if (mine) {
+      const remove = () => {
+        deleteOwnRecipe(mine.id)
+        setJustDeleted({ id: mine.id, title: mine.title, own: true })
+        navigate('recipes')
+      }
+      return <OwnDetail key={key} recipe={mine} onDelete={mine.deleted ? undefined : remove} />
+    }
     const starter = starterRecipe(key)
     if (starter) {
       const remove = () => {
         deleteSample(starter.slug)
-        setJustDeleted(starter)
+        setJustDeleted({ id: starter.slug, title: starter.title, own: false })
         navigate('recipes')
       }
       return <StarterDetail key={key} recipe={starter} onDelete={deleted.includes(starter.slug) ? undefined : remove} />
@@ -103,9 +133,11 @@ export function Recipes() {
         <p className="body muted">
           {finding
             ? 'New ideas from a big recipe library'
-            : myRecipes.length
-              ? `${myRecipes.length} sample ${myRecipes.length === 1 ? 'recipe' : 'recipes'} to get you started`
-              : 'Your recipes will live here'}
+            : own.length
+              ? `${own.length} of yours${samples.length ? `, and ${samples.length} ${samples.length === 1 ? 'sample' : 'samples'}` : ''}`
+              : samples.length
+                ? `${samples.length} sample ${samples.length === 1 ? 'recipe' : 'recipes'} to get you started`
+                : 'Your recipes will live here'}
         </p>
       </header>
 
@@ -156,11 +188,12 @@ export function Recipes() {
         </section>
       ) : (
         <>
-          {justDeleted && deleted.includes(justDeleted.slug) && (
+          {justDeleted && stillThere && (
             <Confirmation
               title={`Deleted ${justDeleted.title}.`}
               onUndo={() => {
-                restoreSample(justDeleted.slug)
+                if (justDeleted.own) restoreOwnRecipe(justDeleted.id)
+                else restoreSample(justDeleted.id)
                 setJustDeleted(null)
               }}
             >
@@ -188,6 +221,18 @@ export function Recipes() {
             <p className="body muted">No recipes called “{query.trim()}”. Try Find new.</p>
           )}
         </>
+      )}
+
+      {!finding && account.available && !account.user && (
+        <section className="recipes__keep" aria-label="Keep your recipes">
+          <p className="small">
+            Your recipes are kept on this phone. Sign in to keep them in your account too, so they're safe on a new
+            phone.
+          </p>
+          <Button variant="small" onClick={() => void signIn()}>
+            Sign in with Google
+          </Button>
+        </section>
       )}
 
       {!finding && (
@@ -284,7 +329,7 @@ function StarterDetail({ recipe, onDelete }: { recipe: StarterRecipe; onDelete?:
   return (
     <main className="screen recipe has-tab-bar">
       <BackLink />
-      <RecipeBody recipe={recipe} />
+      <RecipeBody recipe={recipe} credit="starter" />
       {onDelete && (
         <section className="recipe__section recipe__sample" aria-label="Sample recipe">
           <p className="small muted">
@@ -293,42 +338,71 @@ function StarterDetail({ recipe, onDelete }: { recipe: StarterRecipe; onDelete?:
             </Tag>{' '}
             We made this one up to get you started. Don't want it? Delete it from My recipes.
           </p>
-          <Button onClick={onDelete}>Delete this recipe</Button>
+          <DeleteButton title={recipe.title} onDelete={onDelete} />
         </section>
       )}
     </main>
   )
 }
 
-/** Where adding a recipe starts, laid out as in the mock-up. Not built yet: saving needs sign-in first. */
-function AddRecipe() {
+/** "Delete this recipe", which asks "Are you sure?" first: it's easy to tap by mistake. */
+function DeleteButton({ title, onDelete }: { title: string; onDelete: () => void }) {
+  const [asking, setAsking] = useState(false)
   return (
-    <main className="screen recipe has-tab-bar">
-      <BackLink />
-      <header className="recipes__header">
-        <h1 className="screen-title">Add a recipe</h1>
-        <p className="body muted">Pick whichever is easiest. You'll check everything before it saves.</p>
-      </header>
-      <StickyNote title="Coming soon">Adding your own recipes arrives with sign-in, so they're saved to your account.</StickyNote>
-      <AddOption icon={<LinkIcon />} title="Paste a link" text="From a recipe website. We fill in the rest." />
-      <h2 className="label">Or</h2>
-      <AddOption icon={<LinesIcon />} title="Paste or type it" text="Copy the whole recipe in and we sort it out" />
-      <AddOption icon={<ChatIcon />} title="Step by step" text="We ask one question at a time" />
-      <AddOption icon={<MicIcon />} title="Say it out loud" text="Read the recipe and we write it down" />
-    </main>
+    <>
+      <Button onClick={() => setAsking(true)}>Delete this recipe</Button>
+      {asking && (
+        <BottomSheet
+          title={`Delete ${title}?`}
+          onClose={() => setAsking(false)}
+          actions={
+            <>
+              <Button onClick={onDelete}>Yes, delete it</Button>
+              <button type="button" className="text-link" onClick={() => setAsking(false)}>
+                No, keep it
+              </button>
+            </>
+          }
+        >
+          <p className="body">It won't show in My recipes or new plans. A plan that already has it keeps it.</p>
+        </BottomSheet>
+      )}
+    </>
   )
 }
 
-function AddOption({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+/** One of your own recipes: Change it or delete it. Right after saving, it says so. */
+function OwnDetail({ recipe, onDelete }: { recipe: OwnRecipe; onDelete?: () => void }) {
+  const [saved] = useState(() => wasJustSaved(recipe.id))
+  const fromStart = addingFromGettingStarted() !== null
   return (
-    <div className="add-option">
-      <span className="add-option__icon">{icon}</span>
-      <span className="add-option__text">
-        <span className="add-option__title">{title}</span>
-        <span className="small muted">{text}</span>
-      </span>
-      <span className="add-option__soon">Coming soon</span>
-    </div>
+    <main className="screen recipe has-tab-bar">
+      <BackLink />
+      {saved && (
+        <Confirmation title={saved.edited ? 'Changes saved.' : 'Saved to My recipes.'}>
+          {saved.edited ? 'Plans use the new version from now on.' : 'Your plans can use it now.'}
+        </Confirmation>
+      )}
+      {saved && fromStart && (
+        <section className="recipe__section own-recipe__actions" aria-label="What next">
+          <Button variant="primary" onClick={() => navigate('first-plan')}>
+            Make my plan
+          </Button>
+          <Button onClick={() => openRecipe('add')}>Add another recipe</Button>
+        </section>
+      )}
+      <RecipeBody
+        recipe={{ ...recipe, equipment: recipe.needs, source: recipe.source }}
+        credit={recipe.source ? 'link' : 'yours'}
+        prep={recipe.prep}
+      />
+      {onDelete && (
+        <section className="recipe__section own-recipe__actions" aria-label="Change or delete">
+          <Button onClick={() => openRecipe(`edit-${recipe.id}`)}>Change this recipe</Button>
+          <DeleteButton title={recipe.title} onDelete={onDelete} />
+        </section>
+      )}
+    </main>
   )
 }
 
@@ -341,7 +415,16 @@ function NotFound() {
   )
 }
 
-function RecipeBody({ recipe }: { recipe: Omit<Recipe, 'id'> }) {
+function RecipeBody({
+  recipe,
+  credit = 'spoonacular',
+  prep,
+}: {
+  recipe: Omit<Recipe, 'id'>
+  /** Where the recipe came from, for the line at the bottom. */
+  credit?: 'spoonacular' | 'starter' | 'link' | 'yours'
+  prep?: string
+}) {
   return (
     <>
       <RecipeCard
@@ -373,6 +456,13 @@ function RecipeBody({ recipe }: { recipe: Omit<Recipe, 'id'> }) {
         </section>
       )}
 
+      {prep && (
+        <section className="recipe__section">
+          <h2 className="label">Do ahead</h2>
+          <p className="body">{prep}</p>
+        </section>
+      )}
+
       <section className="recipe__section">
         <h2 className="label">Method</h2>
         <ol className="recipe__steps">
@@ -384,9 +474,24 @@ function RecipeBody({ recipe }: { recipe: Omit<Recipe, 'id'> }) {
         </ol>
       </section>
 
-      <StickyNote title="Coming soon">Saving recipes and adding them to your plan arrive with sign-in.</StickyNote>
+      {credit === 'spoonacular' && (
+        <StickyNote title="Coming soon">
+          Saving recipes from Find new is nearly here. For now, open the original recipe below and add it to My recipes
+          with Paste a link.
+        </StickyNote>
+      )}
 
-      {recipe.source ? (
+      {credit === 'yours' ? (
+        <p className="small muted">One of your recipes.</p>
+      ) : credit === 'link' && recipe.source ? (
+        <p className="small muted">
+          Your recipe, from{' '}
+          <a href={recipe.source.url} target="_blank" rel="noreferrer">
+            {recipe.source.name}
+          </a>
+          .
+        </p>
+      ) : recipe.source ? (
         <p className="small muted">
           Recipe from{' '}
           <a href={recipe.source.url} target="_blank" rel="noreferrer">

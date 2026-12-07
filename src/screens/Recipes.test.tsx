@@ -53,6 +53,18 @@ describe('Recipes', () => {
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete this recipe' }))
     })
+    // Are you sure? It's easy to tap by mistake.
+    expect(screen.getByRole('dialog', { name: 'Delete Chickpea & spinach curry?' })).toBeInTheDocument()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'No, keep it' }))
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete this recipe' }))
+    })
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, delete it' }))
+    })
     expect(window.location.pathname).toBe('/recipes')
     expect(screen.getByText('Deleted Chickpea & spinach curry.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Chickpea & spinach curry/ })).not.toBeInTheDocument()

@@ -110,3 +110,33 @@ export function getRecipes(ids: number[]): Promise<ApiResult<Recipe[]>> {
 export function getRecipe(id: number): Promise<ApiResult<Recipe>> {
   return getJson(`/api/recipes/${id}`)
 }
+
+// --- Reading a recipe from a link (our own server, no Spoonacular) -------------------------------
+
+/** What our server found on a recipe page, as text. The app reads the amounts (recipeText.ts). */
+export type ImportedRecipe = {
+  title: string
+  serves: number | null
+  minutes: number | null
+  ingredients: string[]
+  steps: string[]
+  /** The page's category and keywords, which hint at the meal: "Breakfast", "Dinner". */
+  mealHint: string
+  image: string | null
+  source: { name: string; url: string }
+}
+
+/** Why a link couldn't be read. Each one gets its own friendly message. */
+export type ImportProblem = 'bad-link' | 'unreachable' | 'not-a-recipe'
+
+export async function importFromLink(link: string): Promise<{ ok: true; data: ImportedRecipe } | { ok: false; problem: ImportProblem }> {
+  try {
+    const response = await fetch(`/api/import?url=${encodeURIComponent(link.trim())}`, { headers: { accept: 'application/json' } })
+    const body: unknown = await response.json().catch(() => null)
+    if (response.ok && body && typeof body === 'object' && 'title' in body) return { ok: true, data: body as ImportedRecipe }
+    const problem = (body as { problem?: ImportProblem } | null)?.problem
+    return { ok: false, problem: problem === 'bad-link' || problem === 'not-a-recipe' ? problem : 'unreachable' }
+  } catch {
+    return { ok: false, problem: 'unreachable' }
+  }
+}

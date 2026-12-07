@@ -6,4 +6,5 @@ import { resetPantryForTests } from '../data/pantry'
 afterEach(() => {
   cleanup()
   resetPantryForTests()
+  window.sessionStorage.clear()
 })

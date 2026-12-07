@@ -23,9 +23,10 @@ import { Tonight } from './screens/Tonight'
 import { Welcome } from './screens/Welcome'
 
 
-// Signed out, you can get started, make a plan and see its shopping list (that's where we ask you to
-// sign in, to save it). Recipes, Pantry and Settings ask you to sign in first.
-const needsSignIn: Route[] = ['recipes', 'pantry', 'settings']
+// Signed out, you can get started, make a plan, see its shopping list (that's where we ask you to
+// sign in, to save it) and use My recipes: recipes you add are kept on the phone, and signing in keeps
+// them in your account too. Pantry and Settings ask you to sign in first.
+const needsSignIn: Route[] = ['pantry', 'settings']
 
 function App() {
   const routeInAddress = useRoute()
