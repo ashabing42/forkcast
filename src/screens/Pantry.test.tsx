@@ -37,10 +37,20 @@ describe('Pantry', () => {
     expect(leftToCheck()).toEqual([])
   })
 
-  it("starts empty, with a way to note what's in your cupboards", () => {
+  it('starts empty, explains why to fill it in, and adds one thing at a time', () => {
     render(<Pantry />)
-    expect(screen.getByText('Your pantry fills itself in')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: "Note what's in your cupboards" }))
+    expect(screen.getByRole('heading', { name: 'Your pantry is empty' })).toBeInTheDocument()
+    expect(screen.getByText('Why fill it in?')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText('Add something, like rice')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Add one thing' }))
+    fireEvent.change(screen.getByPlaceholderText('Add something, like rice'), { target: { value: 'Rice' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByRole('dialog', { name: 'How much Rice?' })).toBeInTheDocument()
+  })
+
+  it('starts empty, with a way to fill in lots at once', () => {
+    render(<Pantry />)
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in lots at once' }))
     expect(screen.getByRole('heading', { name: "What's in your kitchen right now?" })).toBeInTheDocument()
 
     // Each tap asks roughly how much.
