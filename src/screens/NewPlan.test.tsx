@@ -93,7 +93,7 @@ describe('NewPlan', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Snacks' }))
     fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
     expect(JSON.parse(window.localStorage.getItem('forkcast:plan-choices')!)).toEqual({
       days: 4,
       meals: ['dinner', 'snacks'],
@@ -154,7 +154,7 @@ describe('NewPlan', () => {
     next()
     fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/plan'))
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
     const plan = JSON.parse(window.localStorage.getItem('forkcast:plan')!)
     expect(plan.days.map((d: { meals: { recipeId: string }[] }) => d.meals[0].recipeId)).toEqual(
       ['sp:1', 'sp:2', 'sp:3', 'sp:4', 'sp:5', 'sp:6', 'sp:7'],

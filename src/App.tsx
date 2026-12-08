@@ -8,25 +8,25 @@ import { loadPlan, readSavedPlan, recipeIdsIn } from './data/planner'
 import { usePreferences } from './data/preferences'
 import { loadTonight } from './data/tonight'
 import type { Route } from './navigation/routes'
-import { cookKeyFromPath } from './navigation/routes'
+import { cookKeyFromPath, mealKeyFromPath } from './navigation/routes'
 import { usePathname, useRoute } from './navigation/useRoute'
+import { AccountScreen } from './screens/Account'
 import { Landing } from './screens/Landing'
+import { MealRecipe } from './screens/MealRecipe'
 import { Cook } from './screens/Cook'
 import { List } from './screens/List'
 import { NewPlan } from './screens/NewPlan'
 import { Pantry } from './screens/Pantry'
-import { Plan } from './screens/Plan'
 import { Recipes } from './screens/Recipes'
-import { Settings } from './screens/Settings'
 import { Shop } from './screens/Shop'
-import { Tonight } from './screens/Tonight'
+import { Home } from './screens/Home'
 import { Welcome } from './screens/Welcome'
 
 
 // Signed out, you can get started, make a plan, see its shopping list (that's where we ask you to
 // sign in, to save it) and use My recipes: recipes you add are kept on the phone, and signing in keeps
-// them in your account too. Pantry and Settings ask you to sign in first.
-const needsSignIn: Route[] = ['pantry', 'settings']
+// them in your account too. Pantry and Account (where Settings live) ask you to sign in first.
+const needsSignIn: Route[] = ['pantry', 'account']
 
 function App() {
   const routeInAddress = useRoute()
@@ -38,11 +38,12 @@ function App() {
   const saved = readSavedPlan()
   useOnlineRecipes(saved ? recipeIdsIn(saved) : [])
   // The main address shows the landing page to someone new: not signed in, no questions answered,
-  // no plan on this phone. Everyone else goes straight to Tonight. /about always shows it.
+  // no plan on this phone. Everyone else goes straight to home (What's cooking?). /about always shows it.
   const isNew = !account.user && !prefs.done && !saved
   const route: Route = routeInAddress === 'tonight' && isNew ? 'about' : routeInAddress
-  // Making a plan, shopping, cooking, getting started and Settings hide the tab bar, so the whole screen is for the task.
-  const showTabBar = !['new-plan', 'first-plan', 'shop', 'cook', 'welcome', 'settings'].includes(route)
+  // Making a plan, shopping, a meal's recipe page, cooking and getting started hide the tab bar, so the
+  // whole screen is for the task (the recipe page keeps Start cooking at the bottom instead).
+  const showTabBar = !['new-plan', 'first-plan', 'shop', 'meal', 'cook', 'welcome'].includes(route)
   const locked = account.available && !account.user && needsSignIn.includes(route)
 
   if (route === 'about') return <Landing />
@@ -58,10 +59,8 @@ function App() {
         )
       ) : route === 'welcome' ? (
         <Welcome />
-      ) : route === 'settings' ? (
-        <Settings user={account.user} />
-      ) : route === 'plan' ? (
-        <Plan plan={loadPlan()} />
+      ) : route === 'account' ? (
+        <AccountScreen user={account.user} />
       ) : route === 'new-plan' ? (
         <NewPlan />
       ) : route === 'first-plan' ? (
@@ -73,13 +72,15 @@ function App() {
         <List plan={loadPlan()} />
       ) : route === 'pantry' ? (
         <Pantry />
+      ) : route === 'meal' ? (
+        <MealRecipe recipeId={mealKeyFromPath(pathname) ?? ''} plan={loadPlan()} />
       ) : route === 'cook' ? (
         // /cook on its own cooks tonight's dinner.
         <Cook recipeId={cookKeyFromPath(pathname) ?? loadTonight()?.meal?.recipeId ?? ''} plan={loadPlan()} />
       ) : route === 'shop' ? (
         <Shop plan={loadPlan()} />
       ) : (
-        <Tonight plan={loadTonight()} />
+        <Home plan={loadPlan()} />
       )}
       {showTabBar && <TabBar current={route} />}
     </>

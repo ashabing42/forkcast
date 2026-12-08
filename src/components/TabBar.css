@@ -5,14 +5,14 @@
   bottom: 0;
   z-index: 10;
   display: flex;
-  justify-content: space-around;
   align-items: flex-start;
   height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom, 0px));
-  padding: 10px max(8px, calc((100% - var(--phone-width)) / 2 + 8px)) env(safe-area-inset-bottom, 0px);
+  padding: 10px max(6px, calc((100% - var(--phone-width)) / 2 + 6px)) env(safe-area-inset-bottom, 0px);
   background: var(--surface);
   border-top: 1px solid var(--line);
 }
 .tab-bar__tab {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -28,6 +28,60 @@
 .tab-bar__tab--selected {
   color: var(--blue);
   font-weight: 700;
+}
+
+/* Home: a round gingham "plate" in a bump in the middle of the bar, with the bowl on a white centre.
+   No words, the bowl says it. The bowl is coral on home and muted brown on the other tabs. */
+.tab-bar__bump {
+  position: absolute;
+  left: 50%;
+  top: -32px;
+  width: 106px;
+  height: 106px;
+  margin-left: -53px;
+  border-radius: 50%;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-sizing: border-box;
+  clip-path: inset(0 0 74px 0);
+  pointer-events: none;
+}
+.tab-bar__home-slot {
+  flex: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.tab-bar__home {
+  position: absolute;
+  top: -36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 86px;
+  height: 86px;
+  box-sizing: border-box;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(90deg, var(--gingham) 50%, transparent 50%),
+    linear-gradient(0deg, var(--gingham) 50%, transparent 50%);
+  background-size: 12px 12px;
+  color: var(--muted);
+  box-shadow: var(--shadow-home);
+}
+.tab-bar__home[aria-current='page'] {
+  color: var(--coral);
+}
+.tab-bar__plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--surface);
 }
 
 /* Leave room so the last thing on a screen is never hidden behind the tab bar. */

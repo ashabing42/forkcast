@@ -1,8 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 
-// Someone who has been here before: the main address goes to Tonight, not the landing page.
+// Someone who has been here before: the main address goes to home, not the landing page.
 beforeEach(() => window.localStorage.setItem('forkcast:preferences', JSON.stringify({ done: true })))
 afterEach(() => {
   window.localStorage.clear()
@@ -10,10 +10,27 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('opens on Tonight with the Tonight tab selected', () => {
+  it('opens on home, the bowl in the middle of the tab bar', () => {
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Tonight' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { name: 'Coming up' })).toBeInTheDocument()
+  })
+
+  it('has Recipes, List, home, Pantry and Account in the tab bar, in that order', () => {
+    render(<App />)
+    const tabs = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')
+    expect(tabs.map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual(['Recipes', 'List', 'Home', 'Pantry', 'Account'])
+  })
+
+  it('sends the old Plan and Settings addresses to their new homes', () => {
+    window.history.replaceState(null, '', '/plan')
+    const { unmount } = render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
+    unmount()
+    window.history.replaceState(null, '', '/settings')
+    render(<App />)
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('moves to another tab without reloading', () => {
@@ -46,16 +63,10 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Nothing planned yet' })).toBeInTheDocument()
   })
 
-  it('goes from See the plan to Your plan, then to New plan without the tab bar', () => {
+  it('goes from New plan on home to making a plan, without the tab bar', () => {
     render(<App />)
     act(() => {
-      fireEvent.click(screen.getByRole('link', { name: 'See the plan' }))
-    })
-    expect(window.location.pathname).toBe('/plan')
-    expect(screen.getByRole('heading', { level: 1, name: 'Your plan' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page')
-    act(() => {
-      fireEvent.click(screen.getByRole('link', { name: 'Start a new plan' }))
+      fireEvent.click(screen.getByRole('link', { name: 'New plan' }))
     })
     expect(screen.getByRole('heading', { level: 1, name: 'When do you want to start?' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()

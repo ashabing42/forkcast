@@ -1,15 +1,16 @@
-// A very small page switcher. Each screen has its own web address (/plan, /recipes...),
+// A very small page switcher. Each screen has its own web address (/recipes, /list...),
 // so the phone's back button works. Cloudflare already sends every address to the app.
 
-export type Route = 'tonight' | 'plan' | 'recipes' | 'list' | 'pantry' | 'settings' | 'cook' | 'new-plan' | 'shop' | 'welcome' | 'first-plan' | 'about'
+// 'tonight' is home: What's cooking? with tonight's meal and the rest of the plan below it.
+export type Route = 'tonight' | 'recipes' | 'list' | 'pantry' | 'account' | 'meal' | 'cook' | 'new-plan' | 'shop' | 'welcome' | 'first-plan' | 'about'
 
 const paths: Record<Route, string> = {
   tonight: '/',
-  plan: '/plan',
   recipes: '/recipes',
   list: '/list',
   pantry: '/pantry',
-  settings: '/settings',
+  account: '/account',
+  meal: '/meal',
   cook: '/cook',
   'new-plan': '/new-plan',
   shop: '/shopping',
@@ -26,8 +27,12 @@ export function routeFromPath(pathname: string): Route {
   const clean = pathname.replace(/\/+$/, '') || '/'
   // One recipe, like /recipes/716429, belongs to the Recipes tab.
   if (recipeKeyFromPath(clean) !== null) return 'recipes'
+  // A meal from your plan, like /meal/curry: its recipe, with Start cooking.
+  if (mealKeyFromPath(clean) !== null) return 'meal'
   // Cooking one recipe, like /cook/curry.
   if (cookKeyFromPath(clean) !== null) return 'cook'
+  // Older addresses: the plan is part of home now, and Settings lives in Account.
+  if (clean === '/settings') return 'account'
   const match = (Object.keys(paths) as Route[]).find((r) => paths[r] === clean)
   return match ?? 'tonight'
 }
@@ -47,6 +52,17 @@ export function recipeKeyFromPath(pathname: string): string | null {
 export function cookKeyFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/cook\/([a-z0-9:-]+)\/?$/)
   return match ? match[1] : null
+}
+
+/** A meal from your plan, from an address like /meal/curry, or null. */
+export function mealKeyFromPath(pathname: string): string | null {
+  const match = pathname.match(/^\/meal\/([a-z0-9:-]+)\/?$/)
+  return match ? match[1] : null
+}
+
+/** The recipe page for a meal in your plan: the card with what you need, then Start cooking. */
+export function mealPath(recipeId: string) {
+  return `/meal/${recipeId}`
 }
 
 /** Cook mode for one recipe, on its own address so leaving and coming back returns to it. */

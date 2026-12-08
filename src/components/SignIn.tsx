@@ -28,7 +28,7 @@ const tabWords: Record<string, { title: string; what: string }> = {
   list: { title: 'Shopping list', what: 'your shopping list' },
   shop: { title: 'Shopping list', what: 'your shopping list' },
   pantry: { title: 'Pantry', what: 'your pantry' },
-  settings: { title: 'Settings', what: 'your settings' },
+  account: { title: 'Account', what: 'your account and settings' },
 }
 
 /** Stands in for a tab that needs you signed in. Making a plan never does. */

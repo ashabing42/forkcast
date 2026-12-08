@@ -145,6 +145,7 @@ Fonts (Google Fonts): Kalam 400/700, DM Sans 400/500/600/700.
 
 | Token | Value | Use |
 | --- | --- | --- |
+| `shadow-home` | `0 4px 12px rgba(30,40,70,0.22)` | The gingham home button in the tab bar. |
 | `shadow-card` | `0 6px 18px rgba(80,50,20,0.10)` | The recipe card on Tonight. Most cards have a border and no shadow. |
 | `shadow-note` | `0 3px 8px rgba(80,50,20,0.12)` | Sticky notes. |
 | `shadow-sheet` | `0 -6px 24px rgba(58,36,22,0.18)` | Bottom sheets. |
@@ -226,7 +227,7 @@ Stands in for a dish photo until there is one. Plain grey (`--photo`) with a lin
 
 ### MealRow
 
-One meal in Your plan: thumbnail, meal and time, dish name (handwritten), an optional note, and a button to change it.
+One meal in the plan on home: thumbnail, meal and time, dish name (handwritten), an optional note, and a button to change it.
 
 - Rows sit inside a `card` per day, divided by `--card-line`.
 - Prep notes are deep coral; plain notes are muted.
@@ -244,7 +245,7 @@ One thing to buy. Tap the box to tick it off; press and hold the row for "I can'
 
 ### PeopleStepper
 
-How many people: a big number with "people" under it, a round deep coral outline minus on the left and plus on the right, on a `card`. One tap per person, 1 to 12; the button at the end of the range fades out. Used in Getting started, New plan and Settings.
+How many people: a big number with "people" under it, a round deep coral outline minus on the left and plus on the right, on a `card`. One tap per person, 1 to 12; the button at the end of the range fades out. Used in Getting started, New plan and Settings (in Account).
 
 ### Switch
 
@@ -255,11 +256,12 @@ On or off settings: reminders, Keep this stocked.
 
 ### TabBar
 
-The five main places: Tonight, Plan, Recipes, List, Pantry. Always at the bottom, 80px tall, white with a `--line` top border.
+The main places, in this order: Recipes, List, home, Pantry, Account. Always at the bottom, 80px tall, white with a `--line` top border (changed 7 December 2026: Tonight and Plan became one home screen).
 
+- **Home** is in the middle: a round gingham "plate" (86px, 12px `--gingham` checks, 2px white rim, `--shadow-home`) in a round bump in the bar, with a 56px white centre holding the bowl. The bowl is coral on home and `--muted` on the other tabs. No words under it; it's called "Home" for screen readers. (Chosen design E, 8 December 2026.)
+- **Account** uses a little person icon. It holds Settings (people, diet, kitchen) and who you're signed in as. There's no settings gear anywhere else.
 - The selected tab is blue (`--blue`, bold). The others are `--muted`.
-- Hidden in shopping mode and while cooking, so the whole screen is for the task.
-- Settings is a gear button on the Tonight screen, not a tab.
+- Hidden in shopping mode, while cooking, on a meal's recipe page, while making a plan and in Getting started, so the whole screen is for the task.
 
 ### SectionTabs
 

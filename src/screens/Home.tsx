@@ -1,0 +1,224 @@
+import { useState } from 'react'
+import { Button, ButtonLink } from '../components/Button'
+import { Confirmation } from '../components/Confirmation'
+import { CalendarIcon, PlayIcon, TrolleyIcon } from '../components/icons'
+import { RecipeCard } from '../components/RecipeCard'
+import { StickyNote } from '../components/StickyNote'
+import { Tag } from '../components/Tag'
+import { Warning } from '../components/Warning'
+import { savedProgress, wasCooked } from '../data/cook'
+import { addDays, dayKey, fromDayKey, savePlan, type DayKey, type Plan } from '../data/planner'
+import { skipMeal } from '../data/skip'
+import { nextUpFrom, tonightFrom, type NightOff, type TonightMeal } from '../data/tonight'
+import { cookPath } from '../navigation/routes'
+import { RestOfPlan } from './RestOfPlan'
+import './Home.css'
+
+const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' })
+
+/** "tomorrow", or "Saturday" */
+function dayInWords(day: DayKey, today: Date) {
+  return day === dayKey(addDays(today, 1)) ? 'tomorrow' : weekday.format(fromDayKey(day))
+}
+
+function lower(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1)
+}
+
+type HomeProps = {
+  /** Your plan, or null when nothing is planned yet. */
+  plan: Plan | null
+  today?: Date
+}
+
+/** Something that just changed in the plan, and the plan from before it, for Undo. */
+export type Done = { title: string; text: string; before: Plan }
+
+/**
+ * Home, the bowl in the middle of the tab bar. Answers "what am I cooking tonight?" with no decisions
+ * needed, then shows the rest of the plan below, where each meal can be swapped, moved or skipped.
+ */
+export function Home({ plan: initial, today }: HomeProps) {
+  const [now] = useState(() => today ?? new Date())
+  const [plan, setPlan] = useState(initial)
+  const [done, setDone] = useState<Done | null>(null)
+  // Null when there's no plan, or it's finished: time for a new one.
+  const tonight = plan ? tonightFrom(plan, now) : null
+
+  const change = (next: Plan, said?: { title: string; text: string }) => {
+    setDone(said && plan ? { ...said, before: plan } : null)
+    setPlan(next)
+    savePlan(next)
+  }
+  const undo = () => {
+    if (!done) return
+    setPlan(done.before)
+    savePlan(done.before)
+    setDone(null)
+  }
+
+  const skipTonight = (meal: TonightMeal) => {
+    if (!plan || !meal.meal || !meal.day) return
+    const next = skipMeal(plan, meal.day, meal.meal)
+    const after = tonightFrom(next, now)
+    const movedTo = after?.off?.kind === 'skipped' ? after.off.movedTo : undefined
+    change(next, {
+      title: "Tonight's skipped.",
+      text: movedTo
+        ? `Your ${lower(meal.name)} moves to ${dayInWords(movedTo, now)}, and the rest of the plan moves on a day. Your list didn't change.`
+        : "The rest of the plan moves on a day. Your list didn't change.",
+    })
+  }
+
+  const nextUp = plan && tonight && !tonight.meal ? nextUpFrom(plan, now) : null
+  // The meal in the big card: tonight's, or the next one. The rest of the plan starts after it.
+  const featured = tonight?.meal ?? nextUp
+
+  return (
+    <main className={`screen home has-tab-bar ${tonight ? '' : 'home--empty'}`.trim()}>
+      <header className="home__heading">
+        <p className="home__date">{dateFormat.format(now)}</p>
+        <h1 className="screen-title">What's cooking?</h1>
+      </header>
+
+      {!plan || !tonight ? (
+        <NothingPlanned />
+      ) : (
+        <>
+          {done && (
+            <Confirmation title={done.title} onUndo={undo}>
+              {done.text}
+            </Confirmation>
+          )}
+
+          {tonight.meal ? (
+            <MenuCard meal={tonight.meal} today={now} onSkip={tonight.meal.meal ? () => skipTonight(tonight.meal!) : undefined} />
+          ) : nextUp ? (
+            <NextUpCard meal={nextUp} off={tonight.off} today={now} />
+          ) : (
+            <NightOffCard off={tonight.off} today={now} />
+          )}
+
+          {tonight.prep.map((p) => (
+            <StickyNote key={p.text} title={p.when}>
+              {p.text}
+            </StickyNote>
+          ))}
+          {tonight.useSoon.map((n) => (
+            <Warning key={n.text}>{n.text}</Warning>
+          ))}
+
+          <RestOfPlan
+            plan={plan}
+            today={now}
+            after={featured?.day && featured.meal ? { day: featured.day, meal: featured.meal } : null}
+            onChange={change}
+          />
+
+          {/* With nothing to cook tonight, shopping is the main thing to do. */}
+          <ButtonLink to="list" variant={tonight.meal ? 'secondary' : 'primary'}>
+            <TrolleyIcon size={20} strokeWidth={2} />
+            Shopping list
+          </ButtonLink>
+        </>
+      )}
+    </main>
+  )
+}
+
+function MenuCard({ meal, today, onSkip }: { meal: TonightMeal; today: Date; onSkip?: () => void }) {
+  // Left cook mode part-way? Pick up where you were.
+  const progress = savedProgress()
+  const midway = progress?.recipeId === meal.recipeId && progress.stage !== 'start'
+  const cooked = wasCooked(meal.recipeId, dayKey(today))
+  return (
+    <>
+      <RecipeCard kicker={`On the menu tonight · ${meal.time}`} title={meal.name}>
+        <MealFacts meal={meal} cooked={cooked} />
+      </RecipeCard>
+
+      <div className="home__actions">
+        <ButtonLink to="cook" path={cookPath(meal.recipeId)} variant="primary">
+          <PlayIcon />
+          {midway ? 'Carry on cooking' : 'Start cooking'}
+        </ButtonLink>
+        {/* Once it's cooked there's nothing to skip. */}
+        {onSkip && !cooked && !midway && <Button onClick={onSkip}>Skip tonight</Button>}
+      </div>
+    </>
+  )
+}
+
+function MealFacts({ meal, cooked }: { meal: TonightMeal; cooked?: boolean }) {
+  return (
+    <div className="home__facts">
+      {cooked && <Tag tone="coral">Cooked</Tag>}
+      {meal.minutes > 0 && <Tag>{meal.minutes} min</Tag>}
+      <span>Serves {meal.serves}</span>
+      {meal.diet.map((d) => (
+        <span key={d}>· {d}</span>
+      ))}
+    </div>
+  )
+}
+
+/** Why there's nothing on the menu tonight, in a few words. */
+function whyNothingTonight(off: NightOff | undefined, today: Date) {
+  if (off?.kind === 'skipped')
+    return off.movedTo ? `You skipped tonight: the ${lower(off.name)} moved to ${dayInWords(off.movedTo, today)}.` : 'You skipped tonight. Enjoy the night off.'
+  if (off?.kind === 'not-started') return `Nothing planned tonight. Your plan starts ${dayInWords(off.starts, today)}.`
+  return 'Nothing planned tonight. Enjoy the night off.'
+}
+
+/** Nothing on the menu tonight: the next meal instead, clearly marked as not tonight. */
+function NextUpCard({ meal, off, today }: { meal: TonightMeal; off?: NightOff; today: Date }) {
+  const when = meal.day ? fromDayKey(meal.day) : today
+  const tomorrow = meal.day === dayKey(addDays(today, 1))
+  return (
+    <>
+      <p className="home__why">{whyNothingTonight(off, today)}</p>
+      <section className="home__next-up" aria-label="Next up on the menu">
+        <p className="home__next-up-label">
+          <CalendarIcon size={18} strokeWidth={2} />
+          {tomorrow ? `Tomorrow, ${dateFormat.format(when)}` : dateFormat.format(when)}
+        </p>
+        <RecipeCard kicker={`Next up on the menu · ${meal.time}`} title={meal.name} tilt="left">
+          <MealFacts meal={meal} />
+        </RecipeCard>
+      </section>
+    </>
+  )
+}
+
+/** Nothing tonight, and nothing after it either: the plan's last meals are skipped or days off. */
+function NightOffCard({ off, today }: { off?: NightOff; today: Date }) {
+  return (
+    <RecipeCard kicker="On the menu tonight" title="Night off" withPhoto={false} tilt="left">
+      <p className="home__empty-text">{whyNothingTonight(off, today)}</p>
+    </RecipeCard>
+  )
+}
+
+function NothingPlanned() {
+  return (
+    <>
+      <RecipeCard kicker="On the menu tonight" title="Nothing planned yet" withPhoto={false} tilt="left">
+        <p className="home__empty-text">
+          Tell us how many days you want to plan and we'll pick the meals and write your shopping list. It takes about a
+          minute.
+        </p>
+      </RecipeCard>
+
+      <div className="home__actions">
+        <ButtonLink to="new-plan" variant="primary">
+          <CalendarIcon size={20} strokeWidth={2} />
+          Make my first plan
+        </ButtonLink>
+        <ButtonLink to="recipes">Add recipes I already like</ButtonLink>
+      </div>
+
+      <StickyNote title="Tip">Adding a few recipes you love first makes your plans feel more like you.</StickyNote>
+    </>
+  )
+}

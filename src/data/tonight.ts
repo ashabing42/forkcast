@@ -49,20 +49,6 @@ export type TonightPlan = {
   useSoon: UseSoonNudge[]
 }
 
-/** A made-up evening, for tests and the look of the screen. */
-export const sampleTonight: TonightPlan = {
-  meal: {
-    recipeId: 'curry',
-    name: 'Chickpea & spinach curry',
-    time: '7:30 pm',
-    minutes: 35,
-    serves: 2,
-    diet: ['Vegan'],
-  },
-  prep: [{ when: 'Before bed', text: "Move the beef to the fridge for tomorrow's stir-fry." }],
-  useSoon: [{ text: 'Use your spinach by Sunday' }],
-}
-
 const times: Record<MealType, string> = { breakfast: '8 am', lunch: '1 pm', dinner: '7:30 pm', snacks: '4 pm' }
 
 /** "Tonight" is the evening meal: dinner if it's planned, otherwise the latest meal of the day. */
@@ -126,6 +112,32 @@ export function tonightFrom(plan: Plan, today: Date): TonightPlan | null {
     }
   }
   return { meal: null, off: { kind: 'day-off' }, prep, useSoon }
+}
+
+/**
+ * The next meal after today, for home when nothing's on the menu tonight: the evening meal of the
+ * next day that has one. null when the plan has nothing left after today.
+ */
+export function nextUpFrom(plan: Plan, today: Date): TonightMeal | null {
+  const key = dayKey(today)
+  for (const day of plan.days) {
+    if (day.day <= key || day.off) continue
+    const planned = tonightOrder.map((t) => day.meals.find((m) => m.meal === t)).find(Boolean)
+    if (!planned) continue
+    const recipe = recipeById(planned.recipeId)
+    if (!recipe && !isOnline(planned.recipeId)) continue
+    return {
+      recipeId: planned.recipeId,
+      name: recipe ? recipe.name : 'Getting the recipe…',
+      time: times[planned.meal],
+      minutes: recipe ? recipe.minutes : 0,
+      serves: plan.people ?? loadPreferences().people,
+      diet: [],
+      meal: planned.meal,
+      day: day.day,
+    }
+  }
+  return null
 }
 
 /**

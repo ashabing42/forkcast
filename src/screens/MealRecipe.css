@@ -1,0 +1,117 @@
+/* A meal's recipe page: the lined recipe card, the method, and Start cooking always in reach. */
+.meal-recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: var(--space-4);
+  padding-bottom: calc(var(--button-height) + var(--space-6) * 3);
+}
+
+.meal-recipe__back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--touch-min);
+  margin-left: calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  color: var(--coral-text);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.meal-recipe__card .photo-placeholder {
+  height: 120px;
+}
+
+/* Every line sits on one of the paper's ruled lines, 32px apart. */
+.meal-recipe__paper {
+  gap: 0;
+  padding: 0 18px 16px 30px;
+}
+.meal-recipe__line {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-height: 32px;
+  padding-bottom: 5px;
+  box-sizing: border-box;
+}
+.meal-recipe__title {
+  min-height: 64px;
+  font-family: var(--font-hand);
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.meal-recipe__facts {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.meal-recipe__heading {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+}
+.meal-recipe__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meal-recipe__name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.meal-recipe__amount {
+  flex: none;
+  font-family: var(--font-hand);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 700;
+}
+.meal-recipe__not-bought {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.meal-recipe__method {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.meal-recipe__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.meal-recipe__bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: var(--space-3) max(var(--space-5), calc((100% - var(--phone-width)) / 2 + var(--space-5)))
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.meal-recipe__bar .button {
+  width: 100%;
+}
