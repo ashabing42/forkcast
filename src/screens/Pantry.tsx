@@ -5,7 +5,8 @@ import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Confirmation } from '../components/Confirmation'
-import { StickyNote } from '../components/StickyNote'
+import { EmptyState, InfoBox } from '../components/EmptyState'
+import { JarIcon, PlusIcon } from '../components/icons'
 import { Tag } from '../components/Tag'
 import {
   addToPantry,
@@ -34,6 +35,8 @@ export function Pantry() {
   const [open, setOpen] = useState<string | null>(null)
   const [undo, setUndo] = useState<{ item: PantryItem; onList: boolean } | null>(null)
   const [adding, setAdding] = useState('')
+  // On an empty pantry the add box stays hidden until you tap "Add one thing".
+  const [addingOne, setAddingOne] = useState(false)
   const [asking, setAsking] = useState<string | null>(null)
   const [ranOut, setRanOut] = useState<string | null>(null)
   // Skipped "what's left?" after cooking: ask here instead (PRD 3.6).
@@ -77,7 +80,7 @@ export function Pantry() {
       <header className="pantry__header">
         <h1 className="screen-title">Pantry</h1>
         <p className="pantry__summary">
-          {have.length === 0 ? 'Nothing here yet.' : `${have.length} ${have.length === 1 ? 'thing' : 'things'} at home.`}
+          {have.length === 0 ? 'Nothing saved yet.' : `${have.length} ${have.length === 1 ? 'thing' : 'things'} at home.`}
         </p>
       </header>
 
@@ -125,12 +128,24 @@ export function Pantry() {
 
       {have.length === 0 && (
         <>
-          <StickyNote title="Your pantry fills itself in" tilt="left">
-            When your shopping list asks about rice or spices, tap Have it and they land here. Or note what's in your cupboards now.
-          </StickyNote>
-          <Button variant="primary" onClick={() => setFilling(true)}>
-            Note what's in your cupboards
-          </Button>
+          <EmptyState
+            icon={<JarIcon size={30} />}
+            title="Your pantry is empty"
+            actions={
+              <>
+                <Button onClick={() => setFilling(true)}>Fill in lots at once</Button>
+                <Button onClick={() => setAddingOne(true)}>
+                  <PlusIcon />
+                  Add one thing
+                </Button>
+              </>
+            }
+          >
+            That's fine. When you shop, the rice, spices and other cupboard things you tick off land here by themselves.
+          </EmptyState>
+          <InfoBox title="Why fill it in?">
+            We won't put things you already have on your shopping list, and we'll pick recipes that use them up.
+          </InfoBox>
         </>
       )}
 
@@ -160,7 +175,7 @@ export function Pantry() {
         )
       })}
 
-      {have.length > 0 && (
+      {(have.length > 0 || addingOne) && (
         <section className="pantry__group" aria-label="Add more">
           <form className="pantry__add" onSubmit={onAdd}>
             <label className="visually-hidden" htmlFor="pantry-add">
@@ -172,14 +187,17 @@ export function Pantry() {
               onChange={(e) => setAdding(e.target.value)}
               placeholder="Add something, like rice"
               autoComplete="off"
+              autoFocus={have.length === 0}
             />
             <Button variant="small" type="submit">
               Add
             </Button>
           </form>
-          <button type="button" className="text-link pantry__fill" onClick={() => setFilling(true)}>
-            Note what's in your cupboards
-          </button>
+          {have.length > 0 && (
+            <button type="button" className="text-link pantry__fill" onClick={() => setFilling(true)}>
+              Note what's in your cupboards
+            </button>
+          )}
         </section>
       )}
 

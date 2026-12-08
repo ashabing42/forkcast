@@ -179,6 +179,11 @@ export type PlanOptions = {
   online?: Partial<Record<MealType, Pickable[]>>
   /** Meals Spoonacular was asked about but didn't answer. */
   onlineFailed?: MealType[]
+  /**
+   * My recipes only, but you chose "New ideas" when there weren't enough: yours first, then just
+   * enough new ones to fill the other days.
+   */
+  topUp?: boolean
 }
 
 /**
@@ -193,13 +198,14 @@ export function recipesFor(meal: MealType, mix: RecipeMix, needed: number, optio
   const fromOnline = options.online?.[meal]
   // A new suggestion with the same name as one of yours isn't new.
   const yours = new Set(myRecipes().map((r) => r.name.toLowerCase()))
+  const topUp = mix === 'mine' && options.topUp === true
   const fresh: Pickable[] =
-    mix === 'mine'
+    mix === 'mine' && !topUp
       ? []
       : (fromOnline ?? suggestedRecipes.filter((r) => r.meals.includes(meal))).filter((r) => fits(r) && !yours.has(r.name.toLowerCase()))
-  let pool = mix === 'mix' ? takeTurns(mine, fresh) : [...mine, ...fresh]
+  let pool = mix === 'mix' ? takeTurns(mine, fresh) : topUp ? [...mine, ...fresh.slice(0, Math.max(0, needed - mine.length))] : [...mine, ...fresh]
   const notes: PlanNote['kind'][] = []
-  if (mix !== 'mine' && options.onlineFailed?.includes(meal)) notes.push('offline')
+  if ((mix !== 'mine' || topUp) && options.onlineFailed?.includes(meal)) notes.push('offline')
   if (wantsHighProtein(rules)) {
     const high = pool.filter((r) => isHighProtein(r, meal))
     const rest = pool.filter((r) => !isHighProtein(r, meal))
