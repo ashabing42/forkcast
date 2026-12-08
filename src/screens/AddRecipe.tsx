@@ -4,7 +4,6 @@ import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { BackIcon, ChatIcon, CrossIcon, LinesIcon, LinkIcon, MicIcon, PlusIcon } from '../components/icons'
 import { PeopleStepper } from '../components/PeopleStepper'
-import { StickyNote } from '../components/StickyNote'
 import { Warning } from '../components/Warning'
 import { useAccount } from '../data/account'
 import { markJustSaved, ownRecipe, saveOwnRecipe, type OwnRecipe } from '../data/ownRecipes'
@@ -618,7 +617,7 @@ function Check({ start }: { start: Form | null }) {
     return (
       <main className="screen recipe add-recipe has-tab-bar">
         <Back label="My recipes" onClick={() => navigate('recipes')} />
-        <StickyNote title="Nothing to check">We couldn't find that recipe. Go back and add it again.</StickyNote>
+        <Warning>We couldn't find that recipe. Go back and add it again.</Warning>
       </main>
     )
   }

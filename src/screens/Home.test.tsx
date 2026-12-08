@@ -37,10 +37,13 @@ describe('Home: tonight', () => {
     expect(screen.queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument()
   })
 
-  it("shows tonight's prep for tomorrow as a sticky note", () => {
+  it("shows tonight's prep for tomorrow as a red reminder", () => {
     render(<Home plan={plan} today={wednesday} />)
-    expect(screen.getByRole('heading', { name: 'Before bed' })).toBeInTheDocument()
-    expect(screen.getByText("For tomorrow's beef & broccoli stir-fry: move the beef to the fridge the night before.")).toBeInTheDocument()
+    const reminder = screen.getAllByRole('note').find((n) => n.textContent?.startsWith('Before bed'))
+    expect(reminder).toHaveTextContent(
+      "Before bed: for tomorrow's beef & broccoli stir-fry: move the beef to the fridge the night before.",
+    )
+    expect(reminder).toHaveClass('warning')
   })
 
   it('asks you to make a plan when nothing is planned', () => {
@@ -74,9 +77,10 @@ describe('Home: tonight', () => {
     expect(screen.getByRole('link', { name: 'Shopping list' })).toHaveClass('button--primary')
     expect(readSavedPlan()?.length).toBe(4)
     // Prep moves with its meal: tonight's note is for the curry now.
-    expect(screen.getByText("For tomorrow's chickpea & spinach curry: soak the chickpeas the night before.")).toBeInTheDocument()
+    const notes = screen.getAllByRole('note')
+    expect(notes[0]).toHaveTextContent("Before bed: for tomorrow's chickpea & spinach curry: soak the chickpeas the night before.")
     // The mince keeps until Friday, but the bolognese can't be fitted in before then.
-    expect(screen.getByRole('note')).toHaveTextContent(
+    expect(notes[1]).toHaveTextContent(
       'Your beef mince needs using by Friday. Move the spaghetti bolognese earlier, freeze it, or let it go.',
     )
 

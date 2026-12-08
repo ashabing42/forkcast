@@ -135,8 +135,20 @@ export function useShoppingList(plan: Plan) {
     answer: (keys: string[], a: Answer) =>
       update((s) => ({ ...s, answers: { ...s.answers, ...Object.fromEntries(keys.map((k) => [k, a])) } })),
     addExtra: (name: string) => update((s) => ({ ...s, extras: [...s.extras, { key: `extra|${Date.now()}`, name }] })),
-    removeExtra: (key: string) =>
-      update((s) => ({ ...s, extras: s.extras.filter((x) => x.key !== key), ticked: s.ticked.filter((k) => k !== key) })),
+    /** Takes one of your extras off. Returns a function that puts it back, ticked or not (for Undo). */
+    removeExtra: (key: string) => {
+      const gone = state.extras.find((x) => x.key === key)
+      const wasTicked = state.ticked.includes(key)
+      update((s) => ({ ...s, extras: s.extras.filter((x) => x.key !== key), ticked: s.ticked.filter((k) => k !== key) }))
+      return () => {
+        if (!gone) return
+        update((s) => ({
+          ...s,
+          extras: s.extras.some((x) => x.key === key) ? s.extras : [...s.extras, gone],
+          ticked: wasTicked && !s.ticked.includes(key) ? [...s.ticked, key] : s.ticked,
+        }))
+      }
+    },
   }
 }
 

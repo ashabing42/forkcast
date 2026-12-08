@@ -15,6 +15,7 @@ import { RecipeCard } from '../components/RecipeCard'
 import { SignInCard } from '../components/SignIn'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
+import { useUndoMessages } from '../components/useUndoMessages'
 import { Warning } from '../components/Warning'
 import {
   getRecipe,
@@ -69,8 +70,8 @@ export function Recipes() {
   const account = useAccount()
   const deleted = useDeletedSamples()
   const own = useOwnRecipes()
-  // Just deleted from its recipe page: shown at the top of My recipes, with Undo.
-  const [justDeleted, setJustDeleted] = useState<{ id: string; title: string; own: boolean } | null>(null)
+  // Deleted from its recipe page: My recipes says so at the top, with Undo.
+  const undo = useUndoMessages()
   const samples: Card[] = starterRecipes
     .filter((r) => !deleted.includes(r.slug))
     .map((r) => ({ key: r.slug, title: r.title, image: r.image, minutes: r.minutes, diet: r.diet, sample: true }))
@@ -79,7 +80,6 @@ export function Recipes() {
     ...own.map((r) => ({ key: r.id, title: r.title, image: r.image, minutes: r.minutes, diet: r.diet })),
     ...samples,
   ]
-  const stillThere = justDeleted && (justDeleted.own ? ownRecipe(justDeleted.id)?.deleted : deleted.includes(justDeleted.id))
   // Search results and filters stay here while a recipe is open, so going back shows the same list.
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState('')
@@ -133,7 +133,7 @@ export function Recipes() {
     if (mine) {
       const remove = () => {
         deleteOwnRecipe(mine.id)
-        setJustDeleted({ id: mine.id, title: mine.title, own: true })
+        undo.show({ title: `Deleted ${mine.title}.`, text: "It won't show here any more.", onUndo: () => restoreOwnRecipe(mine.id) })
         navigate('recipes')
       }
       return <OwnDetail key={key} recipe={mine} onDelete={mine.deleted ? undefined : remove} />
@@ -142,7 +142,7 @@ export function Recipes() {
     if (starter) {
       const remove = () => {
         deleteSample(starter.slug)
-        setJustDeleted({ id: starter.slug, title: starter.title, own: false })
+        undo.show({ title: `Deleted ${starter.title}.`, text: "It won't show here any more.", onUndo: () => restoreSample(starter.slug) })
         navigate('recipes')
       }
       return <StarterDetail key={key} recipe={starter} onDelete={deleted.includes(starter.slug) ? undefined : remove} />
@@ -163,6 +163,7 @@ export function Recipes() {
 
   return (
     <main className="screen recipes has-tab-bar">
+      {undo.messages}
       <header className="recipes__header">
         <h1 className="screen-title">My recipes</h1>
         <p className="body muted">
@@ -231,18 +232,6 @@ export function Recipes() {
         </section>
       ) : (
         <>
-          {justDeleted && stillThere && (
-            <Confirmation
-              title={`Deleted ${justDeleted.title}.`}
-              onUndo={() => {
-                if (justDeleted.own) restoreOwnRecipe(justDeleted.id)
-                else restoreSample(justDeleted.id)
-                setJustDeleted(null)
-              }}
-            >
-              It won't show here any more.
-            </Confirmation>
-          )}
           {myRecipes.some((r) => r.sample) && (
             <p className="small muted recipes__sample-note">
               <Tag>

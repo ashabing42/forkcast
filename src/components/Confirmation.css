@@ -23,9 +23,6 @@
   background: var(--coral);
   color: var(--on-coral);
 }
-.confirmation--undo {
-  align-items: center;
-}
 .confirmation__text {
   display: flex;
   flex-direction: column;

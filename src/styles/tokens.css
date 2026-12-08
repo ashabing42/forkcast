@@ -65,6 +65,9 @@
   --shadow-note: 0 3px 8px rgba(80, 50, 20, 0.12);
   --shadow-sheet: 0 -6px 24px rgba(58, 36, 22, 0.18);
   --shadow-home: 0 4px 12px rgba(30, 40, 70, 0.22);
+  --shadow-popup: 0 14px 34px rgba(40, 25, 10, 0.32);
   /* The dimmed screen behind a bottom sheet */
   --scrim: rgba(58, 36, 22, 0.35);
+  /* The greyed-out app behind a pop-up notice: darker, so the notice stands out more */
+  --scrim-strong: rgba(58, 36, 22, 0.55);
 }
