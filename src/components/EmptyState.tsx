@@ -24,11 +24,12 @@ export function EmptyState({ icon, title, children, actions }: EmptyStateProps) 
 }
 
 /** A small cream box that explains why something is worth doing. Not a warning, not a sticky note. */
-export function InfoBox({ title, children }: { title?: string; children: ReactNode }) {
+export function InfoBox({ title, children, action }: { title?: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <aside className="info-box">
+    <aside className="info-box" aria-label={title}>
       {title && <strong className="info-box__title">{title}</strong>}
       <span className="small">{children}</span>
+      {action && <div className="info-box__action">{action}</div>}
     </aside>
   )
 }

@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Button, ButtonLink } from '../components/Button'
 import { CrossIcon, TrolleyIcon } from '../components/icons'
+import { BottomSheet } from '../components/BottomSheet'
+import { Confirmation } from '../components/Confirmation'
 import { ShoppingRow } from '../components/ShoppingRow'
-import { SignInCard } from '../components/SignIn'
 import { StickyNote } from '../components/StickyNote'
 import { InfoBox } from '../components/EmptyState'
 import { offlineText, useOnline } from '../data/online'
-import { useAccount } from '../data/account'
+import { signIn, useAccount } from '../data/account'
 import { shopSections } from '../data/foods'
 import { fromDayKey, rangeInWords, type Plan } from '../data/planner'
-import { checkGroup, lineDetail } from '../data/shoppingList'
+import { checkGroup, lineDetail, type ListLine } from '../data/shoppingList'
 import { useShoppingList } from '../data/useShoppingList'
 import './List.css'
 
@@ -30,8 +31,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
     checkDetail,
     pantryNote,
     isTicked: ticked,
-    toggle,
-    haveIt,
+    haveIt: putInPantry,
     answer,
     addExtra,
     removeExtra,
@@ -40,6 +40,19 @@ function ShoppingList({ plan }: { plan: Plan }) {
   const account = useAccount()
   // Signed out (straight after getting started): this is where we ask you to sign in, to keep it all.
   const askToSignIn = account.available && account.ready && !account.user
+  // Signed out, "Have it" asks you to sign in first: the pantry is kept in your account.
+  const [signInFirst, setSignInFirst] = useState(false)
+  const [moved, setMoved] = useState<{ title: string; undo: () => void } | null>(null)
+
+  const haveIt = (items: ListLine[]) => {
+    if (askToSignIn) {
+      setSignInFirst(true)
+      return
+    }
+    const undo = putInPantry(items)
+    const title = items.length === 1 ? `${items[0].name} is in your pantry.` : 'In your pantry.'
+    setMoved({ title, undo })
+  }
   const online = useOnline()
 
   const onAdd = (e: FormEvent) => {
@@ -65,7 +78,32 @@ function ShoppingList({ plan }: { plan: Plan }) {
         </p>
       </header>
 
+      {askToSignIn && (
+        <InfoBox
+          title="Log in to save this list for later"
+          action={
+            <Button variant="small" onClick={() => void signIn()}>
+              Sign in with Google
+            </Button>
+          }
+        >
+          Until you sign in, your list and plan are kept on this phone only.
+        </InfoBox>
+      )}
+
       {!online && <InfoBox>{offlineText}</InfoBox>}
+
+      {moved && (
+        <Confirmation
+          title={moved.title}
+          onUndo={() => {
+            moved.undo()
+            setMoved(null)
+          }}
+        >
+          It's off the list.
+        </Confirmation>
+      )}
 
       {waiting && (
         <StickyNote title={waiting === 'loading' ? 'Getting your recipes…' : "Some recipes didn't load"} tilt="right">
@@ -151,10 +189,15 @@ function ShoppingList({ plan }: { plan: Plan }) {
                   key={line.key}
                   name={line.name}
                   detail={lineDetail(line)}
-                  note={pantryNote(line)}
+                  note={ticked(line.key) ? 'In the trolley' : pantryNote(line)}
                   ticked={ticked(line.key)}
-                  onTick={() => toggle(line.key)}
-                />
+                >
+                  {!ticked(line.key) && (
+                    <Button variant="small" onClick={() => haveIt([line])} aria-label={`Have ${line.name}`}>
+                      Have it
+                    </Button>
+                  )}
+                </ShoppingRow>
               ))}
             </ul>
           </section>
@@ -167,7 +210,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
           {state.extras.length > 0 && (
             <ul className="list__rows">
               {state.extras.map((x) => (
-                  <ShoppingRow key={x.key} name={x.name} ticked={ticked(x.key)} onTick={() => toggle(x.key)}>
+                  <ShoppingRow key={x.key} name={x.name} ticked={ticked(x.key)}>
                     <button type="button" className="list__remove" aria-label={`Remove ${x.name}`} onClick={() => removeExtra(x.key)}>
                       <CrossIcon size={20} />
                     </button>
@@ -193,20 +236,34 @@ function ShoppingList({ plan }: { plan: Plan }) {
         </div>
       </section>
 
-      {askToSignIn && (
-        <SignInCard
-          title="Keep this list"
-          text="Sign in with Google to save this list for later. Your plan, your answers and what's in your cupboard come with you."
-          action="Sign in to save this list for later"
-        />
-      )}
-
       <div className="list__go">
-        <ButtonLink to="shop" variant={askToSignIn ? 'secondary' : 'primary'}>
+        <ButtonLink to="shop" variant="primary">
           <TrolleyIcon size={22} />
           {got > 0 ? 'Carry on shopping' : 'Go shopping'}
         </ButtonLink>
       </div>
+
+      {signInFirst && (
+        <BottomSheet
+          title="Sign in to use your pantry"
+          onClose={() => setSignInFirst(false)}
+          actions={
+            <>
+              <Button variant="primary" onClick={() => void signIn()}>
+                Sign in with Google
+              </Button>
+              <button type="button" className="text-link" onClick={() => setSignInFirst(false)}>
+                Cancel
+              </button>
+            </>
+          }
+        >
+          <p className="body">
+            Have it puts things in your pantry, so you're not asked about them again. Your pantry is kept in your
+            account, so sign in first.
+          </p>
+        </BottomSheet>
+      )}
     </main>
   )
 }

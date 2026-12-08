@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+import { setAccountForTests } from '../data/account'
 import { addToPantry, haveIt, readPantry, runOut, setKeepStocked } from '../data/pantry'
 import type { Plan } from '../data/planner'
 import { List } from './List'
@@ -75,14 +76,21 @@ describe('List', () => {
     expect(screen.getByRole('region', { name: 'Herbs, spices and stock' })).toHaveTextContent('Ground cumin')
   })
 
-  it('puts cupboard food back in the pantry when you tick it', () => {
+  it('has Have it instead of tick boxes: it goes in the pantry and off the list, with Undo', () => {
     runOut('basmati rice')
     render(<List plan={plan} />)
-    fireEvent.click(screen.getByRole('checkbox', { name: /^Basmati rice/ }))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Have Onions' }))
+    expect(readPantry().onion.status).toBe('have')
+    expect(screen.getByRole('status')).toHaveTextContent('Onions is in your pantry.')
+    expect(screen.getByRole('region', { name: 'Fruit and veg' })).not.toHaveTextContent('Onions')
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(readPantry().onion).toBeUndefined()
+    expect(screen.getByRole('region', { name: 'Fruit and veg' })).toHaveTextContent('Onions')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Have Basmati rice' }))
     expect(readPantry()['basmati rice'].status).toBe('have')
-    // Ticked things stay where they are.
-    expect(screen.getByRole('region', { name: 'Rice, pasta and dry food' })).toHaveTextContent('Basmati rice')
-    fireEvent.click(screen.getByRole('checkbox', { name: /^Basmati rice/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(readPantry()['basmati rice'].status).toBe('out')
   })
 
@@ -94,9 +102,8 @@ describe('List', () => {
     const dairy = screen.getByRole('region', { name: 'Dairy, eggs and chilled' })
     expect(dairy).toHaveTextContent('Milk')
     expect(dairy).toHaveTextContent('Keep stocked · ran out')
-    fireEvent.click(within(dairy).getByRole('checkbox', { name: /^Milk/ }))
+    fireEvent.click(within(dairy).getByRole('button', { name: 'Have Milk' }))
     expect(readPantry().milk.status).toBe('have')
-    expect(within(dairy).getByRole('checkbox', { name: /^Milk/ })).toBeChecked()
   })
 
   it('uses the amount you have: enough is shown at the top with both amounts, too little goes on the list', () => {
@@ -125,16 +132,14 @@ describe('List', () => {
     expect(screen.queryByText('Peanut butter')).not.toBeInTheDocument()
   })
 
-  it('ticks things off where they are, and remembers them', () => {
-    const { unmount } = render(<List plan={plan} />)
-    fireEvent.click(screen.getByRole('checkbox', { name: /^Onions/ }))
-    const veg = screen.getByRole('region', { name: 'Fruit and veg' })
-    expect(within(veg).getByRole('checkbox', { name: /^Onions/ })).toBeChecked()
-    expect(screen.queryByRole('region', { name: 'In the trolley' })).not.toBeInTheDocument()
-    unmount()
-
+  it('asks you to sign in before Have it when you are signed out', () => {
+    act(() => setAccountForTests({ available: true, ready: true, user: null }))
     render(<List plan={plan} />)
-    expect(screen.getByRole('checkbox', { name: /^Onions/ })).toBeChecked()
+    expect(screen.getByRole('complementary', { name: 'Log in to save this list for later' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Have Onions' }))
+    expect(screen.getByRole('dialog', { name: 'Sign in to use your pantry' })).toBeInTheDocument()
+    expect(readPantry().onion).toBeUndefined()
+    act(() => setAccountForTests({ available: false, ready: true, user: null }))
   })
 
   it('adds your own extras', () => {
