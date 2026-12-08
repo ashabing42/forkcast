@@ -11,6 +11,7 @@ import type { Route } from './navigation/routes'
 import { cookKeyFromPath, mealKeyFromPath } from './navigation/routes'
 import { usePathname, useRoute } from './navigation/useRoute'
 import { AccountScreen } from './screens/Account'
+import { FirstPlan } from './screens/FirstPlan'
 import { Landing } from './screens/Landing'
 import { MealRecipe } from './screens/MealRecipe'
 import { Cook } from './screens/Cook'
@@ -64,8 +65,8 @@ function App() {
       ) : route === 'new-plan' ? (
         <NewPlan />
       ) : route === 'first-plan' ? (
-        // The end of getting started: when, how many days and which meals, for your first plan.
-        <NewPlan first />
+        // The end of getting started: when, which days, people and meals, then the sample plan.
+        <FirstPlan />
       ) : route === 'recipes' ? (
         <Recipes />
       ) : route === 'list' ? (
