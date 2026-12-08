@@ -4,6 +4,7 @@ import { PeopleStepper } from '../components/PeopleStepper'
 import { StickyNote } from '../components/StickyNote'
 import { signOut, type Account } from '../data/account'
 import { updatePreferences, usePreferences } from '../data/preferences'
+import { navigate } from '../navigation/routes'
 import './Account.css'
 
 /**
@@ -58,7 +59,7 @@ export function AccountScreen({ user }: { user: Account['user'] }) {
           <div className="settings__card">
             <p className="item">{user.name}</p>
             {user.email && user.email !== user.name && <p className="small muted">{user.email}</p>}
-            <Button onClick={() => void signOut()}>Sign out</Button>
+            <Button onClick={() => void signOut().then(() => navigate('about'))}>Sign out</Button>
           </div>
         </section>
       )}

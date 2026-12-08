@@ -100,7 +100,15 @@ export function Landing() {
           <span className="landing__word">Forkcast</span>
         </span>
         {account.available && !account.user && (
-          <button type="button" className="text-link" onClick={() => void signIn()}>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => {
+              // Google brings you back to the address you left from: make that home, not /about.
+              window.history.replaceState(null, '', '/')
+              void signIn()
+            }}
+          >
             Sign in
           </button>
         )}

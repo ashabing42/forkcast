@@ -7,7 +7,7 @@ import { PeopleStepper } from '../components/PeopleStepper'
 import { StickyNote } from '../components/StickyNote'
 import { Warning } from '../components/Warning'
 import { useAccount } from '../data/account'
-import { addingFromGettingStarted, markJustSaved, ownRecipe, saveOwnRecipe, type OwnRecipe } from '../data/ownRecipes'
+import { markJustSaved, ownRecipe, saveOwnRecipe, type OwnRecipe } from '../data/ownRecipes'
 import { mealNames, mealTypes, type MealType } from '../data/planner'
 import type { Equipment } from '../data/preferences'
 import { fullDiet, type DietLabel } from '../data/recipeRules'
@@ -142,14 +142,9 @@ function Back({ label, onClick }: { label: string; onClick: () => void }) {
   )
 }
 
-/** Back to where adding started: My recipes, or the last getting-started question. */
+/** Back to My recipes, where adding started. */
 function BackToStart() {
-  const fromStart = addingFromGettingStarted() !== null
-  return fromStart ? (
-    <Back label="Getting started" onClick={() => navigate('first-plan')} />
-  ) : (
-    <Back label="My recipes" onClick={() => navigate('recipes')} />
-  )
+  return <Back label="My recipes" onClick={() => navigate('recipes')} />
 }
 
 function BackToWays() {

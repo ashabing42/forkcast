@@ -45,23 +45,21 @@ No other technical choices are made in this document.
 
 **What it does:** gets a new user from zero to their first plan, and records what they can eat and what they can cook with, so plans only include recipes they can actually make.
 
-**The first-run journey (decided 4 December 2026, replaces the earlier "sign in at the end of the plan"):**
-1. **Landing page** at the main address, for anyone new (not signed in, no answers, no plan on this phone). Its one main button is **Get started**. A small **Sign in** link at the top is for people coming back on a new phone. The page is always at `/about`.
-2. **Getting started**, 8 steps counted as one flow ("Step 1 of 8" to "Step 8 of 8"), one per screen, no sign-in needed (order decided by Aisling, 7 December 2026):
-   1. **What do you like to eat?** Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything to leave out?" (placeholder: "Allergies or foods you don't eat, like peanuts"). Can skip.
-   2. **How many people do you cook for?** 1 to 12, starts at 2.
-   3. **When do you want to start?** (as New plan, 3.3)
-   4. **How many days are you planning for?**
-   5. **Which days?**
-   6. **Which meals?** (no recipe chips: the recipes question comes last)
-   7. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start. Can skip (assume oven and hob).
-   8. **Add your own recipes.** The main button is **Add my own recipes**, since a plan built from your own dishes is the point of Forkcast. It goes straight to **Add a recipe** (3.2.2), signed out or not; the answers so far are kept. After saving, the recipe page offers **Make my plan** (back to this step) and **Add another recipe**. Back on this step, it lists the recipes added, with **Make my plan** and **Add another recipe**; the first plan uses yours first and the starter recipes fill any gaps (built 7 December 2026). The other button, **Skip for now**, opens a sticky-note pop-up: "Forkcast is designed to work with all of your recipes. You can add them easily from the My recipes tab: paste a link, type one in, or add one step by step. We have some preloaded simple recipes that we can use now, so you can see what your plan will look like." with **Make my plan** and **Go back**.
-3. **First plan** from the starter recipes. They land on home (What's cooking?), with the plan below tonight's meal, and can swap any meal.
-4. **Shopping list**, with the cupboard questions ("Check if you have these at home").
-5. **Sign in**, only now: a card at the bottom of the list, **Sign in to save this list for later** (Google). Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
-6. After that, the main address goes straight to **home** (What's cooking?). Signed-in people coming back always go to home.
+**The first-run journey (decided by Aisling, 8 December 2026; replaces the 8-step version of 7 December):**
+1. **Landing page** at the main address, for anyone new (not signed in, no answers, no plan on this phone). Its one main button is **Get started**. A small **Sign in** link at the top is for people coming back on a new phone; it brings them back to home. The page is always at `/about`.
+2. **Getting started**, 5 steps counted as one flow ("Step 1 of 5" to "Step 5 of 5"), one per screen, no sign-in needed:
+   1. **What do you like to eat?** Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything to leave out?" (placeholder: "Allergies or foods you don't eat, like peanuts"). No skip: nothing picked means no restrictions.
+   2. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start, so it's just **Next**. No skip; nothing picked counts as oven and hob.
+   3. **When are we cooking?** One screen: when to start (**Today**, **Tomorrow** or **Pick a date**; today is allowed here), how many days, and which days (every day is on; tap a day to switch it off).
+   4. **Who's eating, and when?** How many people (1 to 12, starts at 2; saved as the Account number too) and which meals.
+   5. **Your sample plan.** A sticky note, "Sample plan": "Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your own. We'll show you an example meal plan for your week." Two buttons, and both make the plan from the sample recipes:
+      - **Log in to add recipes** (the main button): signs in with Google, then opens **Add a recipe** (3.2.2). The sample plan is waiting on home.
+      - **See sample plan**: goes to home.
+3. **Home** (What's cooking?, the bowl in the middle of the bar), with the sample plan below tonight's meal.
+4. **Shopping list**, with the cupboard questions. Signed out, a card at the bottom offers **Sign in to save this list for later** (Google), so people who chose See sample plan can still sign up. Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
+5. **Coming back:** the main address goes straight to **home**. **Signing out** (on Account) goes to the landing page.
 
-Signed out, people can use the landing page, the questions, home (tonight and the plan), the shopping list, shopping mode and My recipes, including adding their own recipes. Those are kept on the phone, and My recipes offers **Sign in with Google** to keep them in the account too: only saving to the account needs sign-in (decided by Aisling, 7 December 2026). Pantry and Account (where Settings live) show a friendly "Sign in to see…" card.
+**Behind sign-in (decided by Aisling, 8 December 2026):** **Add a recipe**, **Pantry** and **Account** (where Settings live). Signed out, they show a friendly "Sign in to…" card. Signed out, people can still use the landing page, the questions, home, the shopping list, shopping mode and My recipes (looking at recipes, including any already added on this phone, which stay). This replaces the 7 December rule that adding recipes worked signed out.
 
 All onboarding answers can be changed later in Settings, on the Account tab, where changes save straight away.
 
@@ -413,7 +411,7 @@ Needed by link import, the shopping list and cook mode.
 | Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: about 5 starter recipes written by us, link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
 | Shopping without signal | The shopping list must work offline in the shop |
 | Calendar reminders going stale after a skip | Acceptable for phase 1 |
-| Sign-in | No sign-in to get started, make a first plan and see its shopping list. Sign in with Google to save the list (asked at the bottom of the list), to keep your recipes in your account, and to use Pantry and Account (Settings). My recipes works signed out, on the phone. See 3.1. |
+| Sign-in | No sign-in to get started, see a sample plan and its shopping list. Sign in with Google to add recipes, to use Pantry and Account (Settings), and to save the list. Getting started ends with **Log in to add recipes** or **See sample plan**. Signing out goes to the landing page. See 3.1 (decided 8 December 2026). |
 | Plan lock | The plan is locked once shopping starts (meals can move or be skipped, not swapped) |
 | What "balanced" means | General macros (protein, carbs, fat) in the right rough combination, not exact targets |
 

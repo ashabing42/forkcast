@@ -12,6 +12,7 @@ import {
   StarIcon,
 } from '../components/icons'
 import { RecipeCard } from '../components/RecipeCard'
+import { SignInCard } from '../components/SignIn'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
 import { Warning } from '../components/Warning'
@@ -28,7 +29,6 @@ import { loadPreferences } from '../data/preferences'
 import { filtersFor, rulesFrom } from '../data/recipeRules'
 import { deleteSample, restoreAllSamples, restoreSample, useDeletedSamples } from '../data/myRecipes'
 import {
-  addingFromGettingStarted,
   deleteOwnRecipe,
   ownRecipe,
   restoreOwnRecipe,
@@ -91,7 +91,11 @@ export function Recipes() {
     searchRecipes(words, filtersFor(rulesFrom(loadPreferences()))).then((r) => setResults(fromResult(r)))
   }
 
-  if (key !== null && isAdding(key)) return <AddRecipeScreen key={key} which={key} />
+  if (key !== null && isAdding(key)) {
+    // Adding a recipe needs you signed in (PRD 3.1). Recipes already on this phone stay.
+    if (account.available && !account.user) return account.ready ? <SignInToAdd /> : <main className="screen recipe has-tab-bar" />
+    return <AddRecipeScreen key={key} which={key} />
+  }
   if (key !== null && key !== 'find') {
     const mine = key.startsWith('own-') ? ownRecipe(key) : undefined
     if (mine) {
@@ -226,8 +230,7 @@ export function Recipes() {
       {!finding && account.available && !account.user && (
         <section className="recipes__keep" aria-label="Keep your recipes">
           <p className="small">
-            Your recipes are kept on this phone. Sign in to keep them in your account too, so they're safe on a new
-            phone.
+            Sign in to add your own recipes. They're kept in your account, so they're safe on a new phone.
           </p>
           <Button variant="small" onClick={() => void signIn()}>
             Sign in with Google
@@ -374,7 +377,6 @@ function DeleteButton({ title, onDelete }: { title: string; onDelete: () => void
 /** One of your own recipes: Change it or delete it. Right after saving, it says so. */
 function OwnDetail({ recipe, onDelete }: { recipe: OwnRecipe; onDelete?: () => void }) {
   const [saved] = useState(() => wasJustSaved(recipe.id))
-  const fromStart = addingFromGettingStarted() !== null
   return (
     <main className="screen recipe has-tab-bar">
       <BackLink />
@@ -382,14 +384,6 @@ function OwnDetail({ recipe, onDelete }: { recipe: OwnRecipe; onDelete?: () => v
         <Confirmation title={saved.edited ? 'Changes saved.' : 'Saved to My recipes.'}>
           {saved.edited ? 'Plans use the new version from now on.' : 'Your plans can use it now.'}
         </Confirmation>
-      )}
-      {saved && fromStart && (
-        <section className="recipe__section own-recipe__actions" aria-label="What next">
-          <Button variant="primary" onClick={() => navigate('first-plan')}>
-            Make my plan
-          </Button>
-          <Button onClick={() => openRecipe('add')}>Add another recipe</Button>
-        </section>
       )}
       <RecipeBody
         recipe={{ ...recipe, equipment: recipe.needs, source: recipe.source }}
@@ -402,6 +396,20 @@ function OwnDetail({ recipe, onDelete }: { recipe: OwnRecipe; onDelete?: () => v
           <DeleteButton title={recipe.title} onDelete={onDelete} />
         </section>
       )}
+    </main>
+  )
+}
+
+/** Add a recipe, signed out: sign in first. Google brings you back here, to the ways to add one. */
+function SignInToAdd() {
+  return (
+    <main className="screen recipe has-tab-bar">
+      <BackLink />
+      <h1 className="screen-title">Add a recipe</h1>
+      <SignInCard
+        title="Sign in to add your recipes"
+        text="Your recipes are kept in your account, so your plans can use them on any phone."
+      />
     </main>
   )
 }

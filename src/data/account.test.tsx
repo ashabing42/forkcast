@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import App from '../App'
 import { projectAddress, setAccountForTests } from './account'
@@ -31,13 +31,18 @@ describe('Signing in', () => {
     }
   })
 
-  it('lets signed-out people use My recipes, and offers sign-in to keep them in their account', () => {
+  it('lets signed-out people see My recipes, and asks them to sign in before adding one', () => {
     act(() => setAccountForTests(signedOut))
-    open('/recipes')
+    const recipes = open('/recipes')
     expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add a recipe' })).toHaveClass('button--primary')
-    expect(screen.getByText(/Your recipes are kept on this phone/)).toBeInTheDocument()
+    expect(screen.getByText(/Sign in to add your own recipes/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign in with Google' })).toHaveClass('button--secondary')
+    recipes.unmount()
+    open('/recipes/add')
+    expect(screen.getByRole('heading', { name: 'Sign in to add your recipes' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Paste a link/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toHaveClass('button--primary')
   })
 
   it.each([
@@ -76,6 +81,16 @@ describe('Signing in', () => {
     open('/account')
     expect(screen.getByText('Aisling')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+  })
+
+  it('goes to the landing page after signing out', async () => {
+    act(() => setAccountForTests(signedIn))
+    open('/account')
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    })
+    await waitFor(() => expect(window.location.pathname).toBe('/about'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Healthy and homemade, without the homework.' })).toBeInTheDocument()
   })
 
   it("doesn't ask anyone to sign in until sign-in is set up", () => {

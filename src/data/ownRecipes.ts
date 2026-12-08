@@ -144,40 +144,6 @@ export function useOwnRecipes(): OwnRecipe[] {
   return all.filter((r) => !r.deleted).sort((a, b) => b.added - a.added)
 }
 
-// --- Adding a recipe from getting started ------------------------------------------------------
-
-/**
- * Set when "Add my own recipes" is pressed on the last getting-started question, so adding a recipe
- * offers "Make my plan" and goes back to it. Kept for this visit only.
- */
-const FROM_START = 'forkcast:adding-from-start'
-
-export function startAddingFromGettingStarted(answers: unknown) {
-  try {
-    window.sessionStorage.setItem(FROM_START, JSON.stringify(answers))
-  } catch {
-    // No session storage: adding a recipe works, it just won't offer to go back.
-  }
-}
-
-/** The getting-started answers kept while you add recipes, or null when you didn't come from there. */
-export function addingFromGettingStarted(): unknown {
-  try {
-    const raw = window.sessionStorage.getItem(FROM_START)
-    return raw ? (JSON.parse(raw) as unknown) : null
-  } catch {
-    return null
-  }
-}
-
-export function doneAddingFromGettingStarted() {
-  try {
-    window.sessionStorage.removeItem(FROM_START)
-  } catch {
-    // Nothing to forget.
-  }
-}
-
 // --- "Saved to My recipes" ------------------------------------------------------------------------
 
 /** The recipe just saved, so its page can say so for a minute afterwards. */
