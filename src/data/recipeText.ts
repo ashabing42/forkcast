@@ -275,17 +275,67 @@ export type RecipeDraft = {
   source: { name: string; url: string } | null
 }
 
-const ingredientsHeading = /^(ingredients?|you(?:'|’)?ll need|you will need|what you need|shopping list)\s*:?$/i
-const stepsHeading = /^(method|methods|instructions?|directions?|steps?|preparation|how to make it|how to make|to make|cooking instructions)\s*:?$/i
-const otherHeading = /^(notes?|tips?|nutrition.*|equipment|serving suggestions?|to serve|storage)\s*:?$/i
+const ingredientsHeading = /^(ingredients?|you(?:'|’)?ll need|you will need|what you need|shopping list)\b/i
+const stepsHeading = /^(method|methods|instructions?|directions?|steps|preparation|how to make it|how to make|to make|cooking instructions)\s*:?$/i
+const otherHeading = /^(notes?|recipe notes|tips?|nutrition.*|equipment|serving suggestions?|to serve|storage|video|reviews?|comments?)\s*:?$/i
 const prepWords = /\b(overnight|the night before|the day before|in advance|ahead|soak|defrost|thaw|marinate)\b/i
+
+/**
+ * Bits of the page that come along when you copy a recipe, and aren't part of it:
+ * buttons ("Print Recipe"), unit switches ("US Customary Metric"), "1x 2x 3x", difficulty, and
+ * "Step 1" labels on their own line.
+ */
+const junk =
+  /^((print|pin|save|rate|share|jump to|email)( this)?( recipe)?|us customary|metric|imperial|us customary metric|(\d+x\s*)+|easy|medium|hard|more effort|a challenge|step\s*\d{1,2}\s*:?|\d+\s*ratings?|\d+\s*reviews?|cuisine:.*|course:.*|keyword:.*|author:.*|calories:.*)$/i
+
+/** A heading without its marks: "## Method", "**Ingredients:**", "INGREDIENTS (serves 4)" → plain words. */
+function headingText(line: string) {
+  return line.replace(/^[#*_\s]+/, '').replace(/[*_]+$/, '').replace(/[*_]+(?=\s*:?\s*$)/, '').trim()
+}
+
+function isIngredientsHeading(line: string) {
+  const h = headingText(line)
+  // "Ingredients", "Ingredients (serves 4):", "You'll need": short, and nothing else on the line.
+  return ingredientsHeading.test(h) && h.length <= 40 && !/\d+\s*(g|ml|tbsp|tsp)\b/i.test(h)
+}
 
 function looksLikeIngredient(line: string) {
   return new RegExp(String.raw`^[\s•*·\-–—▢□☐]*(${NUMBER}|a |an |one |two |three |half )`, 'i').test(line) && line.length < 90 && !/\.\s+[A-Z]/.test(line)
 }
 
 function stripNumbering(line: string) {
-  return line.replace(/^\s*(?:step\s*)?\d{1,2}\s*[.):-]\s*/i, '').replace(/^[\s•*·\-–—]+/, '').trim()
+  return line
+    .replace(/^\s*(?:step\s*)?\d{1,2}\s*[.):-]\s*/i, '')
+    .replace(/^[\s•*·\-–—▢□☐]+/, '')
+    .trim()
+}
+
+function stripBullet(line: string) {
+  return line.replace(/^[\s•*·\-–—▢□☐◦‣⁃]+/, '').trim()
+}
+
+/** Time from the lines that give one: the total if there is one, otherwise prep and cook added up. */
+function readTime(lines: string[]): number | null {
+  const all = lines.join('  ')
+  const total = all.match(/\b(?:total(?: time)?|ready in|takes)\s*:?\s*([^A-Za-z]*\d[^:]*?)(?=\s{2,}|\s*(?:prep|cook|serv|$))/i)
+  if (total) {
+    const n = readMinutes(total[1])
+    if (n) return n
+  }
+  const parts = [...all.matchAll(/\b(?:prep(?:aration)?(?: time)?|cook(?:ing)?(?: time)?)\s*:?\s*([^A-Za-z]*\d[^:]*?)(?=\s{2,}|\s*(?:prep|cook|total|serv|$))/gi)]
+  if (parts.length) {
+    const sum = parts.reduce((n, m) => n + (readMinutes(m[1]) ?? 0), 0)
+    if (sum > 0) return sum
+  }
+  return lines.length ? readMinutes(lines[0]) : null
+}
+
+/** One long paragraph of method becomes one step per sentence, so cook mode can go a step at a time. */
+function splitSentences(step: string): string[] {
+  return step
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .map((s) => s.trim())
+    .filter(Boolean)
 }
 
 /**
@@ -301,61 +351,84 @@ export function readRecipeText(raw: string): RecipeDraft {
   const draft: RecipeDraft = { title: '', serves: null, minutes: null, ingredients: [], steps: [], prep: '', mealHint: '', image: null, source: null }
   let part: 'top' | 'ingredients' | 'steps' | 'other' = 'top'
   let sawHeadings = false
+  const timeLines: string[] = []
+  // Lines above the first heading that aren't the title: if headings come later, they were a description.
+  const top = { ingredients: [] as string[], steps: [] as string[] }
 
   for (const line of lines) {
     if (!line) continue
-    if (ingredientsHeading.test(line)) {
+    const heading = headingText(line)
+    if (isIngredientsHeading(line)) {
       part = 'ingredients'
       sawHeadings = true
+      draft.serves ??= readServes(heading)
       continue
     }
-    if (stepsHeading.test(line)) {
+    if (stepsHeading.test(heading)) {
       part = 'steps'
       sawHeadings = true
       continue
     }
-    if (otherHeading.test(line)) {
+    if (otherHeading.test(heading)) {
       part = 'other'
       continue
     }
     if (part === 'other') continue
+    if (junk.test(stripBullet(line))) continue
     // Servings and time can be anywhere above the steps.
-    if (part !== 'steps' && line.length < 60 && /\b(serves|makes|feeds|servings?|portions?)\b/i.test(line)) {
+    if (part !== 'steps' && line.length < 80 && /\b(serves|makes|feeds|servings?|portions?|yields?)\b/i.test(line)) {
       draft.serves ??= readServes(line)
       if (draft.serves) continue
     }
-    if (part !== 'steps' && line.length < 60 && /\b(min|mins|minutes|hour|hours|hrs?|time)\b/i.test(line) && !looksLikeIngredient(line)) {
-      draft.minutes ??= readMinutes(line)
-      if (draft.minutes) continue
-    }
-    if (part === 'top') {
-      if (!draft.title && !looksLikeIngredient(line) && line.length <= 80) {
-        draft.title = line.replace(/^(recipe|title)\s*:\s*/i, '')
+    // A time is a label ("Prep: 10 mins", "Total time 45 minutes") or a short line, never a sentence.
+    const timeLabel =
+      /^((prep|preparation|cook|cooking|total|active|hands[- ]on)(\s+time)?\s*:|(prep|cook|cooking|total|active)\s+time\b|ready in\b|time\s*:)/i.test(heading)
+    const shortTime = line.length < 30 && !/[.!]$/.test(line)
+    if (part !== 'steps' && (timeLabel || shortTime) && line.length < 90 && /\b(min|mins|minutes|hour|hours|hrs?|time)\b/i.test(line) && !looksLikeIngredient(line)) {
+      if (readMinutes(line)) {
+        timeLines.push(line)
         continue
       }
-      // No headings: sort by what the line looks like.
-      if (looksLikeIngredient(line) && draft.steps.length === 0) draft.ingredients.push(line)
-      else if (line.length > 25 || /^\s*(step\s*)?\d{1,2}\s*[.)]/i.test(line)) draft.steps.push(stripNumbering(line))
-      else if (draft.steps.length === 0) draft.ingredients.push(line)
-      else draft.steps.push(stripNumbering(line))
+    }
+    if (part === 'top') {
+      if (!draft.title && !looksLikeIngredient(line) && heading.length <= 80) {
+        draft.title = heading.replace(/^(recipe|title)\s*:\s*/i, '')
+        continue
+      }
+      // No headings (yet): sort by what the line looks like.
+      if (looksLikeIngredient(line) && top.steps.length === 0) top.ingredients.push(stripBullet(line))
+      else if (line.length > 25 || /^\s*(step\s*)?\d{1,2}\s*[.)]/i.test(line)) top.steps.push(stripNumbering(line))
+      else if (top.steps.length === 0) top.ingredients.push(stripBullet(line))
+      else top.steps.push(stripNumbering(line))
       continue
     }
     if (part === 'ingredients') {
-      // A sub-heading inside the list, like "For the sauce:", isn't an ingredient.
+      // A sub-heading inside the list, like "For the sauce:" or "For the sauce", isn't an ingredient.
       if (/:$/.test(line) && !looksLikeIngredient(line)) continue
-      draft.ingredients.push(line.replace(/^[\s•*·\-–—▢□☐]+/, ''))
+      if (/^for (the )?[a-z ]{2,30}$/i.test(stripBullet(line))) continue
+      draft.ingredients.push(stripBullet(line))
       continue
     }
     const step = stripNumbering(line)
     if (step && !/:$/.test(step)) draft.steps.push(step)
   }
 
-  // Without headings, a step written as one long paragraph is fine; but if nothing looked like a step,
-  // the long lines in the list probably were steps.
-  if (!sawHeadings && draft.steps.length === 0) {
-    draft.steps = draft.ingredients.filter((l) => !looksLikeIngredient(l) && l.length > 40)
-    draft.ingredients = draft.ingredients.filter((l) => !draft.steps.includes(l))
+  if (!sawHeadings) {
+    draft.ingredients = top.ingredients
+    draft.steps = top.steps
+    // A step written as one long paragraph is fine; but if nothing looked like a step,
+    // the long lines in the list probably were steps.
+    if (draft.steps.length === 0) {
+      draft.steps = draft.ingredients.filter((l) => !looksLikeIngredient(l) && l.length > 40)
+      draft.ingredients = draft.ingredients.filter((l) => !draft.steps.includes(l))
+    }
+  } else {
+    // Headings for one part only: the other part comes from the lines above it.
+    if (!draft.ingredients.length) draft.ingredients = top.ingredients
+    if (!draft.steps.length) draft.steps = top.steps
   }
+  if (draft.steps.length === 1) draft.steps = splitSentences(draft.steps[0])
+  draft.minutes = readTime(timeLines)
   draft.prep = draft.steps.find((s) => prepWords.test(s) && /\b(overnight|night before|day before|in advance|ahead)\b/i.test(s)) ?? ''
   draft.mealHint = draft.title
   return draft
