@@ -17,10 +17,10 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Coming up' })).toBeInTheDocument()
   })
 
-  it('has Recipes, List, home, Pantry and Account in the tab bar, in that order', () => {
+  it('has List, Pantry, home, Recipes and Account in the tab bar, in that order', () => {
     render(<App />)
     const tabs = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link')
-    expect(tabs.map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual(['Recipes', 'List', 'Home', 'Pantry', 'Account'])
+    expect(tabs.map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual(['List', 'Pantry', 'Home', 'Recipes', 'Account'])
   })
 
   it('sends the old Plan and Settings addresses to their new homes', () => {
