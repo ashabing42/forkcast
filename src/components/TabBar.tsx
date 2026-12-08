@@ -7,16 +7,16 @@ import './TabBar.css'
 type Tab = { route: Route; label: string; Icon: ComponentType }
 
 const left: Tab[] = [
-  { route: 'recipes', label: 'Recipes', Icon: BookIcon },
   { route: 'list', label: 'List', Icon: TrolleyIcon },
+  { route: 'pantry', label: 'Pantry', Icon: JarIcon },
 ]
 const right: Tab[] = [
-  { route: 'pantry', label: 'Pantry', Icon: JarIcon },
+  { route: 'recipes', label: 'Recipes', Icon: BookIcon },
   { route: 'account', label: 'Account', Icon: PersonIcon },
 ]
 
 /**
- * The main places, always at the bottom: Recipes, List, home in the middle, Pantry, Account.
+ * The main places, always at the bottom: List, Pantry, home in the middle, Recipes, Account.
  * Home is a round gingham plate in a bump in the middle, with no words under it: its bowl is coral
  * on home and brown elsewhere. The selected tab is blue.
  */

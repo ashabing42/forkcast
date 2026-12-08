@@ -262,7 +262,7 @@ On or off settings: reminders, Keep this stocked.
 
 ### TabBar
 
-The main places, in this order: Recipes, List, home, Pantry, Account. Always at the bottom, 80px tall, white with a `--line` top border (changed 7 December 2026: Tonight and Plan became one home screen).
+The main places, in this order: List, Pantry, home, Recipes, Account. Always at the bottom, 80px tall, white with a `--line` top border (changed 7 December 2026: Tonight and Plan became one home screen; order changed 8 December 2026, decided by Aisling).
 
 - **Home** is in the middle: a round gingham "plate" (86px, 12px `--gingham` checks, 2px white rim, `--shadow-home`) in a round bump in the bar, with a 56px white centre holding the bowl. The bowl is coral on home and `--muted` on the other tabs. No words under it; it's called "Home" for screen readers. (Chosen design E, 8 December 2026.)
 - **Account** uses a little person icon. It holds Settings (people, diet, kitchen) and who you're signed in as. There's no settings gear anywhere else.
