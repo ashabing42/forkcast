@@ -28,6 +28,7 @@ beforeEach(() => window.history.replaceState(null, '', '/recipes'))
 afterEach(() => {
   vi.unstubAllGlobals()
   window.history.replaceState(null, '', '/')
+  window.localStorage.clear()
 })
 
 describe('Recipes', () => {
@@ -123,22 +124,71 @@ describe('Recipes', () => {
     expect(window.location.pathname).toBe('/recipes')
   })
 
-  it('searches Spoonacular only when asked', async () => {
-    const fetchMock = server({ '/api/recipes?q=soup': [200, [soup]] })
+  it('shows popular recipes that fit you as soon as Find new opens, then searches your words', async () => {
+    const fetchMock = server({ '/api/recipes': [200, [curry]], '/api/recipes?q=soup': [200, [soup]] })
     render(<App />)
-    search(' soup ')
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Find new/ }))
+    })
+    expect(await screen.findByText('Prawn curry')).toBeInTheDocument()
+    expect(screen.getByText('Popular recipes for you')).toBeInTheDocument()
+    expect(screen.getByText(/Premium\. Free while/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Find new recipes'), { target: { value: ' soup ' } })
+    fireEvent.submit(screen.getByRole('search'))
     expect(await screen.findByText('Spoonacular soup')).toBeInTheDocument()
     expect(screen.getByText('Recipes for “soup”')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it("doesn't search for nothing, and opening Find new costs nothing", () => {
-    const fetchMock = server({})
+  it('filters by meal, time and diet, and offers to clear them when nothing matches', async () => {
+    const fetchMock = server({
+      '/api/recipes': [200, [curry]],
+      '/api/recipes?meal=dinner': [200, [curry]],
+      '/api/recipes?meal=dinner&maxMinutes=30': [200, [soup]],
+      '/api/recipes?diet=Vegan&meal=dinner&maxMinutes=30': [200, []],
+    })
     render(<App />)
-    search('   ')
-    expect(window.location.pathname).toBe('/recipes/find')
-    expect(screen.getByText(/Premium\. Free while/)).toBeInTheDocument()
-    expect(fetchMock).not.toHaveBeenCalled()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Find new/ }))
+    })
+    await screen.findByText('Prawn curry')
+    fireEvent.click(screen.getByRole('button', { name: 'Dinner' }))
+    expect(screen.getByRole('button', { name: 'Dinner' })).toHaveAttribute('aria-pressed', 'true')
+    await screen.findByText('Prawn curry')
+    fireEvent.click(screen.getByRole('button', { name: 'Under 30 min' }))
+    expect(await screen.findByText('Spoonacular soup')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Vegan' }))
+    expect(await screen.findByText('Nothing matches all of that')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(await screen.findByText('Prawn curry')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Any meal' })).toHaveAttribute('aria-pressed', 'true')
+    expect(fetchMock).toHaveBeenCalledTimes(5)
+  })
+
+  it('starts with your diet picked', async () => {
+    window.localStorage.setItem('forkcast:preferences', JSON.stringify({ diet: ['Vegetarian'], avoid: [] }))
+    const fetchMock = server({ '/api/recipes?diet=Vegetarian': [200, [curry]] })
+    render(<App />)
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Find new/ }))
+    })
+    expect(await screen.findByText('Prawn curry')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Vegetarian' })).toHaveAttribute('aria-pressed', 'true')
+    expect(fetchMock).toHaveBeenCalledWith('/api/recipes?diet=Vegetarian', expect.anything())
+  })
+
+  it('shows more results when there are more', async () => {
+    const page = (from: number) => Array.from({ length: 12 }, (_, i) => ({ ...soup, id: from + i, title: `Soup ${from + i}` }))
+    server({ '/api/recipes': [200, page(1)], '/api/recipes?offset=12': [200, page(13).slice(0, 3)] })
+    render(<App />)
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Find new/ }))
+    })
+    await screen.findByText('Soup 12')
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await screen.findByText('Soup 15')).toBeInTheDocument()
+    expect(screen.getByText('Soup 1')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
   })
 
   it('opens a search result with its ingredients and steps, and goes back to the list', async () => {
@@ -189,8 +239,13 @@ describe('Recipes', () => {
   })
 
   it('offers to try again when the recipe library is out of reach', async () => {
-    const fetchMock = vi.fn().mockRejectedValueOnce(new Error('offline'))
-    fetchMock.mockResolvedValue(new Response(JSON.stringify([soup]), { status: 200 }))
+    // The first call is the popular recipes when Find new opens; the search is the second.
+    let calls = 0
+    const fetchMock = vi.fn(async () => {
+      calls += 1
+      if (calls === 2) throw new Error('offline')
+      return new Response(JSON.stringify([soup]), { status: 200 })
+    })
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
     search('soup')

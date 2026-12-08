@@ -92,7 +92,9 @@ There are three places to find recipes: **Starter recipes**, **Search** and **My
 
 Search is marked with a **Premium** tag. **For now there is no paywall:** Forkcast is a class demo, so everyone can use it. If Forkcast becomes a real product, search is the first candidate for a paid plan.
 
-The Recipes tab doesn't search Spoonacular until the user types something, so just opening the tab uses no points.
+Opening the Recipes tab (My recipes) uses no Spoonacular points.
+
+**Find new, with filters (decided by Aisling, 8 December 2026, inspired by the Lovable version's Discover page):** opening **Find new** shows **Popular recipes for you** straight away, instead of an empty page, so it costs one search. Under the search box are two rows of chips that scroll sideways: **Any meal / Breakfast / Lunch / Dinner**, and **Under 30 min / Vegetarian / Vegan / Gluten free / Dairy free**. The diet chips start as the diet from your answers and can be switched off here; foods you avoid are always left out. Changing a chip searches again (with your words, if any). When nothing matches and a filter is on: "Nothing matches all of that. Try fewer filters, or different words." with **Clear filters**. **Show more** loads the next 12. Each search, filter change and Show more uses some of the daily allowance (about 1.5 points); our server keeps each answer for an hour, so repeating the same search is free. Still only recipe numbers are kept, never the recipes.
 
 1. User searches by name, ingredient or type (e.g. "chicken traybake").
 2. Results come from Spoonacular, filtered by the user's dietary needs and foods to leave out (built December 2026). Equipment isn't filtered in search yet.

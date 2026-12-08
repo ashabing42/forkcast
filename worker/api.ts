@@ -6,7 +6,7 @@
 //   GET /api/plan-recipes?meal=dinner&diet=…   recipes that could go in a plan
 //   GET /api/import?url=https://…              reads a recipe from a recipe website (no Spoonacular)
 // Search and plan recipes take diet=Vegan,Gluten free and avoid=peanuts,mushrooms.
-import { filtersFromParams, type RecipeProblem } from '../src/data/recipes.ts'
+import { filtersFromParams, searchOptionsFromParams, type RecipeProblem } from '../src/data/recipes.ts'
 import { importRecipe, ImportError, type ImportProblem } from './importRecipe.ts'
 import { planCandidates, recipe, recipes, search, SpoonacularError } from './spoonacular.ts'
 
@@ -83,7 +83,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
           ? await recipes(ids, apiKey)
           : match[2]
             ? await recipe(Number(match[2]), apiKey)
-            : await search((url.searchParams.get('q') ?? '').trim().slice(0, 100), apiKey, filters)
+            : await search((url.searchParams.get('q') ?? '').trim().slice(0, 100), apiKey, filters, searchOptionsFromParams(url.searchParams))
     const response = json(data, 200, KEEP_FOR_SECONDS)
     await cache?.put(cacheKey, response.clone())
     return response

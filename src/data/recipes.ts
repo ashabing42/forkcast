@@ -86,11 +86,50 @@ export function filtersFromParams(params: URLSearchParams): Filters {
   return minProtein > 0 && minProtein < 200 ? { ...filters, minProtein: Math.round(minProtein) } : filters
 }
 
+/** How many recipes one search brings back. Each uses a little of Spoonacular's daily allowance. */
+export const RESULTS_PER_PAGE = 12
+
+/** The extra choices on Find new: which meal, how quick, and which page of results. */
+export type SearchOptions = {
+  /** breakfast, lunch, dinner or snacks */
+  meal?: string
+  /** Ready in this many minutes or less. */
+  maxMinutes?: number
+  /** Skip this many results: "Show more". */
+  offset?: number
+}
+
+const SEARCH_MEALS = ['breakfast', 'lunch', 'dinner', 'snacks']
+
+export function searchOptionsToParams(options: SearchOptions, params = new URLSearchParams()) {
+  if (options.meal) params.set('meal', options.meal)
+  if (options.maxMinutes) params.set('maxMinutes', String(options.maxMinutes))
+  if (options.offset) params.set('offset', String(options.offset))
+  return params
+}
+
+/** The other way round, for our server. Anything odd is dropped. */
+export function searchOptionsFromParams(params: URLSearchParams): SearchOptions {
+  const options: SearchOptions = {}
+  const meal = params.get('meal') ?? ''
+  if (SEARCH_MEALS.includes(meal)) options.meal = meal
+  const maxMinutes = Number(params.get('maxMinutes'))
+  if (Number.isInteger(maxMinutes) && maxMinutes > 0 && maxMinutes <= 240) options.maxMinutes = maxMinutes
+  const offset = Number(params.get('offset'))
+  if (Number.isInteger(offset) && offset > 0 && offset <= 900) options.offset = offset
+  return options
+}
+
 /** Search for recipes that fit your diet. With no words, returns popular recipes to start with. */
-export function searchRecipes(query: string, filters: Filters = { diet: [], avoid: [] }): Promise<ApiResult<RecipeSummary[]>> {
+export function searchRecipes(
+  query: string,
+  filters: Filters = { diet: [], avoid: [] },
+  options: SearchOptions = {},
+): Promise<ApiResult<RecipeSummary[]>> {
   const params = filtersToParams(filters)
   const words = query.trim()
   if (words) params.set('q', words)
+  searchOptionsToParams(options, params)
   const qs = params.toString()
   return getJson(qs ? `/api/recipes?${qs}` : '/api/recipes')
 }
