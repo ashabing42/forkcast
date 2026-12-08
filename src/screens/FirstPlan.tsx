@@ -110,8 +110,9 @@ export function FirstPlan({ today }: { today?: Date }) {
       <aside className="sticky-note sticky-note--left">
         <h2 className="sticky-note__title">Sample plan</h2>
         <p className="sticky-note__body">
-          Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your
-          own. We'll show you an example meal plan for your week.
+          Forkcast is designed to work with all of your recipes. You can add them easily from the My Recipes tab: paste a
+          link, type one in, or add it step by step. We have some preloaded simple recipes we can use now so you can see
+          what your plan will look like.
         </p>
       </aside>
     )

@@ -81,7 +81,7 @@ describe('Getting started', () => {
     // 5: the sample plan note, with two buttons
     expect(question()).toBe('Your sample plan')
     expect(step()).toBe('Getting started · Step 5 of 5')
-    expect(screen.getByText(/Forkcast comes with some sample recipes built in/)).toBeInTheDocument()
+    expect(screen.getByText(/Forkcast is designed to work with all of your recipes/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log in to add recipes' })).toHaveClass('button--primary')
     fireEvent.click(screen.getByRole('button', { name: 'See sample plan' }))
 

@@ -52,7 +52,7 @@ No other technical choices are made in this document.
    2. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start, so it's just **Next**. No skip; nothing picked counts as oven and hob.
    3. **When are we cooking?** One screen: when to start (**Today**, **Tomorrow** or **Pick a date**; today is allowed here), how many days, and which days (every day is on; tap a day to switch it off).
    4. **Who's eating, and when?** How many people (1 to 12, starts at 2; saved as the Account number too) and which meals.
-   5. **Your sample plan.** A sticky note, "Sample plan": "Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your own. We'll show you an example meal plan for your week." Two buttons, and both make the plan from the sample recipes:
+   5. **Your sample plan.** A sticky note, "Sample plan": "Forkcast is designed to work with all of your recipes. You can add them easily from the My Recipes tab: paste a link, type one in, or add it step by step. We have some preloaded simple recipes we can use now so you can see what your plan will look like." (text changed by Aisling, 8 December 2026) Two buttons, and both make the plan from the sample recipes:
       - **Log in to add recipes** (the main button): signs in with Google, then opens **Add a recipe** (3.2.2). The sample plan is waiting on home.
       - **See sample plan**: goes to home.
 3. **Home** (What's cooking?, the bowl in the middle of the bar), with the sample plan below tonight's meal.
