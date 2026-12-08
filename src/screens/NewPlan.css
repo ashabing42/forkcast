@@ -195,3 +195,75 @@
   font-size: 16px;
   line-height: 1.5;
 }
+
+/* "Where should recipes come from?": option cards. Picked is a coral border on coral tint with a filled round tick. */
+.recipe-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.recipe-source__option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--touch-min);
+  padding: 14px 16px;
+  border: 2px solid var(--field-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.recipe-source__option--picked {
+  border-color: var(--coral);
+  background: var(--coral-tint);
+}
+.recipe-source__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-md);
+  background: var(--coral-tint);
+  color: var(--coral-text);
+}
+.recipe-source__option--picked .recipe-source__icon {
+  background: var(--surface);
+}
+.recipe-source__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.recipe-source__title {
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.recipe-source__help {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--muted);
+}
+.recipe-source__tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--field-line);
+  border-radius: 50%;
+  color: var(--on-coral);
+}
+.recipe-source__option--picked .recipe-source__tick {
+  border-color: var(--coral);
+  background: var(--coral);
+}
