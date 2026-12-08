@@ -63,8 +63,9 @@ describe('Signing in', () => {
     expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument()
     plan.unmount()
     open('/list')
-    expect(screen.getByRole('button', { name: 'Sign in to save this list for later' })).toHaveClass('button--primary')
-    expect(screen.getByRole('link', { name: 'Go shopping' })).toHaveClass('button--secondary')
+    expect(screen.getByRole('complementary', { name: 'Log in to save this list for later' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toHaveClass('button--small')
+    expect(screen.getByRole('link', { name: 'Go shopping' })).toHaveClass('button--primary')
     expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
   })
 

@@ -124,8 +124,12 @@ export function useShoppingList(plan: Plan) {
     },
     isTicked,
     toggle,
-    /** "Have it": it goes in the pantry, and off the list. */
-    haveIt: (items: ListLine[]) => haveIt(...items.map((l) => l.food)),
+    /** "Have it": it goes in the pantry, and off the list. Gives back a way to undo it. */
+    haveIt: (items: ListLine[]) => {
+      const before = items.map((l) => [pantryKey(l.food), readPantry()[pantryKey(l.food)] ?? null] as const)
+      haveIt(...items.map((l) => l.food))
+      return () => before.forEach(([key, item]) => restore(key, item))
+    },
     /** "I'm actually out": the pantry was wrong. Marks it Ran out, which puts it on the list. */
     actuallyOut: (line: ListLine) => runOut(line.food),
     answer: (keys: string[], a: Answer) =>

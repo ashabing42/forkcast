@@ -56,7 +56,7 @@ No other technical choices are made in this document.
       - **Log in to add recipes** (the main button): signs in with Google, then opens **Add a recipe** (3.2.2). The sample plan is waiting on home.
       - **See sample plan**: goes to home.
 3. **Home** (What's cooking?, the bowl in the middle of the bar), with the sample plan below tonight's meal.
-4. **Shopping list**, with the cupboard questions. Signed out, a card at the bottom offers **Sign in to save this list for later** (Google), so people who chose See sample plan can still sign up. Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
+4. **Shopping list**, with the cupboard questions. Signed out, a note at the top, "Log in to save this list for later", in the calm cream info box style, with a **Sign in with Google** button (changed 8 December 2026, was a card at the bottom), so people who chose See sample plan can still sign up. Their answers, plan, list and pantry carry over. Signed out, **Go shopping** still works.
 5. **Coming back:** the main address goes straight to **home**. **Signing out** (on Account) goes to the landing page.
 
 **Behind sign-in (decided by Aisling, 8 December 2026):** **Add a recipe**, **Pantry** and **Account** (where Settings live). Signed out, they show a friendly "Sign in to…" card. Signed out, people can still use the landing page, the questions, home, the shopping list, shopping mode and My recipes (looking at recipes, including any already added on this phone, which stay). This replaces the 7 December rule that adding recipes worked signed out.
@@ -199,7 +199,9 @@ For each ingredient the plan needs:
 
 **"Check you have these" (decided 7 December 2026, replaces "Check you have enough" and "Using from your pantry"):** everything the plan needs that the pantry says you have sits at the very top of the list, each with how much the pantry has and how much the plan needs. Each has **Enough** (it stays there, marked "Checked") and **Add to list** (it goes on the list for this plan). They aren't on the list unless you add them.
 
-**In the shop:**
+**Have it instead of tick boxes (decided by Aisling, 8 December 2026):** outside shopping mode, list items have no tick box. Each has a **Have it** button instead: the item goes in Pantry (as "have", no amount) and comes off the list, with an Undo message. Signed out, Have it (here and in "Check if you have these at home") opens a pop-up asking you to sign in, because the pantry is kept in your account. Things ticked in shopping mode still show on the list, ticked, marked "In the trolley". Ticking happens only in shopping mode.
+
+**In the shop (shopping mode):**
 - Tap an item to **tick it off** as bought. It moves to **This week's shop**.
 - Or tap **"Actually, I have this at home"**. It moves to **Pantry** and leaves the list.
 - The user can add their own extra items (e.g. "milk") that aren't tied to a recipe.

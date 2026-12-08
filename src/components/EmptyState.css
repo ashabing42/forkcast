@@ -53,3 +53,6 @@
 .info-box__title {
   font-weight: 600;
 }
+.info-box__action {
+  margin-top: var(--space-2);
+}
