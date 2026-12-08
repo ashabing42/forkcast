@@ -60,6 +60,21 @@ describe('our recipe server', () => {
     expect(url.searchParams.get('excludeIngredients')).toBe('nuts,mushrooms')
   })
 
+  it('passes the meal, how quick and which page on to the search, and drops anything odd', async () => {
+    const fetchMock = spoonacularAnswers(200, { results: [] })
+    await get('/api/recipes?meal=breakfast&maxMinutes=30&offset=12')
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0 as never]))
+    expect(url.searchParams.get('type')).toBe('breakfast')
+    expect(url.searchParams.get('maxReadyTime')).toBe('30')
+    expect(url.searchParams.get('offset')).toBe('12')
+
+    await get('/api/recipes?meal=pudding&maxMinutes=-5&offset=abc')
+    const odd = new URL(String(fetchMock.mock.calls[1]?.[0 as never]))
+    expect(odd.searchParams.has('type')).toBe(false)
+    expect(odd.searchParams.has('maxReadyTime')).toBe(false)
+    expect(odd.searchParams.has('offset')).toBe(false)
+  })
+
   it('finds recipes for a plan, with protein and equipment, for one meal', async () => {
     const fetchMock = spoonacularAnswers(200, {
       results: [

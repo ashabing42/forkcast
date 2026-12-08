@@ -18,8 +18,10 @@ import { Tag } from '../components/Tag'
 import { Warning } from '../components/Warning'
 import {
   getRecipe,
+  RESULTS_PER_PAGE,
   searchRecipes,
   type ApiResult,
+  type SearchOptions,
   type Recipe,
   type RecipeProblem,
   type RecipeSummary,
@@ -78,18 +80,48 @@ export function Recipes() {
     ...samples,
   ]
   const stillThere = justDeleted && (justDeleted.own ? ownRecipe(justDeleted.id)?.deleted : deleted.includes(justDeleted.id))
-  // Search results stay here while a recipe is open, so going back shows the same list.
+  // Search results and filters stay here while a recipe is open, so going back shows the same list.
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState('')
   const [results, setResults] = useState<Loadable<RecipeSummary[]> | null>(null)
+  const [find, setFind] = useState<FindFilters>(() => ({ meal: '', quick: false, diet: yourDiet() }))
+  const [more, setMore] = useState<'idle' | 'loading' | 'problem'>('idle')
+  const [lastPage, setLastPage] = useState(false)
 
-  // Spoonacular is only asked when someone searches in Find new: it costs points.
-  const runSearch = (words: string) => {
+  // Spoonacular costs points, so Find new asks once when you open it (popular recipes that fit you),
+  // then again only when you search or change a filter. Our server keeps answers for an hour.
+  const runSearch = (words: string, filters: FindFilters = find) => {
     setSearched(words)
+    setFind(filters)
+    setMore('idle')
+    setLastPage(false)
     setResults({ state: 'loading' })
-    // Only recipes that fit your diet and leave out the foods you avoid (Settings).
-    searchRecipes(words, filtersFor(rulesFrom(loadPreferences()))).then((r) => setResults(fromResult(r)))
+    searchRecipes(words, searchFilters(filters), searchOptions(filters)).then((r) => setResults(fromResult(r)))
   }
+
+  const showMore = () => {
+    if (results?.state !== 'ready') return
+    setMore('loading')
+    const have = results.data
+    searchRecipes(searched, searchFilters(find), { ...searchOptions(find), offset: have.length }).then((r) => {
+      if (!r.ok) return setMore('problem')
+      const seen = new Set(have.map((x) => x.id))
+      setResults({ state: 'ready', data: [...have, ...r.data.filter((x) => !seen.has(x.id))] })
+      setMore('idle')
+      setLastPage(r.data.length < RESULTS_PER_PAGE)
+    })
+  }
+
+  // Opening Find new shows popular recipes that fit you straight away.
+  const opening = key === 'find' && results === null
+  useEffect(() => {
+    if (!opening) return
+    let live = true
+    searchRecipes('', searchFilters(find), searchOptions(find)).then((r) => live && setResults(fromResult(r)))
+    return () => {
+      live = false
+    }
+  }, [opening, find])
 
   if (key !== null && isAdding(key)) {
     // Adding a recipe needs you signed in (PRD 3.1). Recipes already on this phone stay.
@@ -126,8 +158,7 @@ export function Recipes() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
-    const words = query.trim()
-    if (finding && words) runSearch(words)
+    if (finding) runSearch(query.trim())
   }
 
   return (
@@ -180,15 +211,23 @@ export function Recipes() {
             <StarIcon className="recipes__star" />
             Premium. Free while Forkcast is in testing.
           </p>
-          {results ? (
-            <>
-              <h2 className="label">Recipes for “{searched}”</h2>
-              <Results results={results} onRetry={() => runSearch(searched)} />
-              <Credit />
-            </>
-          ) : (
-            <p className="body muted">Type what you fancy and press search on your keyboard.</p>
+          <FindFilterChips filters={find} onChange={(f) => runSearch(searched, f)} />
+          <h2 className="label">{searched ? `Recipes for “${searched}”` : 'Popular recipes for you'}</h2>
+          <Results
+            results={results ?? { state: 'loading' }}
+            filtered={hasFilters(find)}
+            onRetry={() => runSearch(searched)}
+            onClear={() => runSearch(searched, { meal: '', quick: false, diet: [] })}
+          />
+          {results?.state === 'ready' && results.data.length >= RESULTS_PER_PAGE && !lastPage && (
+            <div className="recipes__more">
+              {more === 'problem' && <p className="small muted">Couldn't load more. Check your signal.</p>}
+              <Button onClick={showMore} disabled={more === 'loading'}>
+                {more === 'loading' ? 'Finding more…' : 'Show more'}
+              </Button>
+            </div>
           )}
+          <Credit />
         </section>
       ) : (
         <>
@@ -250,9 +289,29 @@ export function Recipes() {
   )
 }
 
-function Results({ results, onRetry }: { results: Loadable<RecipeSummary[]>; onRetry: () => void }) {
+function Results({
+  results,
+  filtered,
+  onRetry,
+  onClear,
+}: {
+  results: Loadable<RecipeSummary[]>
+  filtered: boolean
+  onRetry: () => void
+  onClear: () => void
+}) {
   if (results.state === 'loading') return <p className="body muted">Finding recipes…</p>
   if (results.state === 'problem') return <Problem problem={results.problem} onRetry={onRetry} />
+  if (results.data.length === 0 && filtered) {
+    return (
+      <>
+        <StickyNote title="Nothing matches all of that">Try fewer filters, or different words.</StickyNote>
+        <button type="button" className="text-link" onClick={onClear}>
+          Clear filters
+        </button>
+      </>
+    )
+  }
   if (results.data.length === 0) {
     return (
       <StickyNote title="Nothing found">Try fewer words, or the name of one main ingredient, like “chicken”.</StickyNote>
@@ -569,6 +628,69 @@ function Credit() {
       </a>
       .
     </p>
+  )
+}
+
+// --- Find new's filters ---------------------------------------------------------------------
+
+type FindFilters = {
+  /** '' for any meal, or breakfast, lunch, dinner. */
+  meal: string
+  /** Ready in 30 minutes or less. */
+  quick: boolean
+  /** Starts as the diet from your answers. Foods you avoid are always left out. */
+  diet: string[]
+}
+
+const findMeals = [
+  ['', 'Any meal'],
+  ['breakfast', 'Breakfast'],
+  ['lunch', 'Lunch'],
+  ['dinner', 'Dinner'],
+] as const
+const findDiets = ['Vegetarian', 'Vegan', 'Gluten free', 'Dairy free']
+const QUICK_MINUTES = 30
+
+function yourDiet() {
+  return filtersFor(rulesFrom(loadPreferences())).diet.filter((d) => findDiets.includes(d))
+}
+
+function searchFilters(f: FindFilters) {
+  return { diet: f.diet, avoid: filtersFor(rulesFrom(loadPreferences())).avoid }
+}
+
+function searchOptions(f: FindFilters): SearchOptions {
+  return { meal: f.meal || undefined, maxMinutes: f.quick ? QUICK_MINUTES : undefined }
+}
+
+function hasFilters(f: FindFilters) {
+  return f.meal !== '' || f.quick || f.diet.length > 0
+}
+
+/** Quick choices under the search box: which meal, how quick, and diet (yours picked to start). */
+function FindFilterChips({ filters, onChange }: { filters: FindFilters; onChange: (f: FindFilters) => void }) {
+  const toggleDiet = (d: string) =>
+    onChange({ ...filters, diet: filters.diet.includes(d) ? filters.diet.filter((x) => x !== d) : [...filters.diet, d] })
+  return (
+    <div className="recipes__filters">
+      <div className="recipes__filter-row" role="group" aria-label="Meal">
+        {findMeals.map(([meal, label]) => (
+          <Chip key={label} picked={filters.meal === meal} onClick={() => onChange({ ...filters, meal })}>
+            {label}
+          </Chip>
+        ))}
+      </div>
+      <div className="recipes__filter-row" role="group" aria-label="Time and diet">
+        <Chip picked={filters.quick} onClick={() => onChange({ ...filters, quick: !filters.quick })}>
+          Under {QUICK_MINUTES} min
+        </Chip>
+        {findDiets.map((d) => (
+          <Chip key={d} picked={filters.diet.includes(d)} onClick={() => toggleDiet(d)}>
+            {d}
+          </Chip>
+        ))}
+      </div>
+    </div>
   )
 }
 

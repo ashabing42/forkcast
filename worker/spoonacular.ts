@@ -1,11 +1,11 @@
 // Talks to Spoonacular and turns its answers into Forkcast's own simpler recipe shape.
 // Runs on our server only, so the key never reaches the browser.
-import type { Filters, Ingredient, PlanCandidate, Recipe, RecipeProblem, RecipeSummary } from '../src/data/recipes.ts'
+import { RESULTS_PER_PAGE, type Filters, type Ingredient, type PlanCandidate, type Recipe, type RecipeProblem, type RecipeSummary, type SearchOptions } from '../src/data/recipes.ts'
 
 const BASE = 'https://api.spoonacular.com'
 
 /** How many results one search returns. Each result uses a little of the free daily allowance. */
-export const RESULTS_PER_SEARCH = 12
+export const RESULTS_PER_SEARCH = RESULTS_PER_PAGE
 
 type SpoonacularMeasure = { amount?: number; unitShort?: string }
 type SpoonacularIngredient = {
@@ -95,7 +95,12 @@ export function filterParams(f: Filters): Record<string, string> {
   return params
 }
 
-export async function search(query: string, apiKey: string, filters: Filters = { diet: [], avoid: [] }): Promise<RecipeSummary[]> {
+export async function search(
+  query: string,
+  apiKey: string,
+  filters: Filters = { diet: [], avoid: [] },
+  options: SearchOptions = {},
+): Promise<RecipeSummary[]> {
   const params: Record<string, string> = {
     number: String(RESULTS_PER_SEARCH),
     addRecipeInformation: 'true',
@@ -105,6 +110,9 @@ export async function search(query: string, apiKey: string, filters: Filters = {
   }
   if (query) params.query = query
   else params.sort = 'popularity'
+  if (options.meal && mealTypes[options.meal]) params.type = mealTypes[options.meal]
+  if (options.maxMinutes) params.maxReadyTime = String(options.maxMinutes)
+  if (options.offset) params.offset = String(options.offset)
   const body = (await call('/recipes/complexSearch', params, apiKey)) as { results?: SpoonacularRecipe[] }
   return (body.results ?? []).map(toSummary)
 }
