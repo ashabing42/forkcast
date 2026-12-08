@@ -17,5 +17,15 @@
     // Any address the app doesn't have a file for gets the app itself, so links like /plan work.
     "not_found_handling": "single-page-application"
   },
-  "preview_urls": true
+  "preview_urls": true,
+  // How often one visitor may ask for recipes that cost Spoonacular points (answers kept from the
+  // last hour don't count), or read a recipe link: 20 a minute is plenty for a person, and stops one
+  // person or a script using up the free daily allowance (about 50 points) for everyone.
+  "ratelimits": [
+    {
+      "name": "RECIPE_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ]
 }

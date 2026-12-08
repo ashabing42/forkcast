@@ -108,3 +108,41 @@ describe('our recipe server', () => {
     expect(url.searchParams.get('ids')).toBe('1,2')
   })
 })
+
+describe('the limit on how often one visitor can ask', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  const limiter = (allow: boolean) => ({ limit: vi.fn(async () => ({ success: allow })) })
+  const ask = (path: string, env: object) =>
+    handleApi(new Request(`https://forkcast.example${path}`, { headers: { 'cf-connecting-ip': '203.0.113.7' } }), env)
+
+  it('lets a visitor ask while they are under the limit, counting them by their address', async () => {
+    spoonacularAnswers(200, { results: [] })
+    const RECIPE_LIMIT = limiter(true)
+    const response = await ask('/api/recipes?q=soup', { SPOONACULAR_API_KEY: KEY, RECIPE_LIMIT })
+    expect(response?.status).toBe(200)
+    expect(RECIPE_LIMIT.limit).toHaveBeenCalledWith({ key: '203.0.113.7' })
+  })
+
+  it('asks them to wait a minute when they ask too often, without calling Spoonacular', async () => {
+    const fetchMock = spoonacularAnswers(200, { results: [] })
+    const response = await ask('/api/recipes?q=soup', { SPOONACULAR_API_KEY: KEY, RECIPE_LIMIT: limiter(false) })
+    expect(response?.status).toBe(429)
+    expect(response?.headers.get('retry-after')).toBe('60')
+    expect(await response?.json()).toEqual({ problem: 'unavailable', detail: 'too-many' })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('limits reading recipe links too', async () => {
+    const fetchMock = spoonacularAnswers(200, {})
+    const response = await ask('/api/import?url=https://example.com/soup', { RECIPE_LIMIT: limiter(false) })
+    expect(response?.status).toBe(429)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('never blocks anyone if the limiter itself breaks', async () => {
+    spoonacularAnswers(200, { results: [] })
+    const RECIPE_LIMIT = { limit: vi.fn(async () => Promise.reject(new Error('down'))) }
+    expect((await ask('/api/recipes?q=soup', { SPOONACULAR_API_KEY: KEY, RECIPE_LIMIT }))?.status).toBe(200)
+  })
+})

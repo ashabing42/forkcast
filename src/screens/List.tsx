@@ -73,7 +73,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
         <h1 className="screen-title">Shopping list</h1>
         <p className="list__range">For {rangeInWords(fromDayKey(plan.start), plan.length)}</p>
         <p className="list__summary">
-          {left === 0 ? 'Nothing left to buy.' : `${left} ${left === 1 ? 'thing' : 'things'} to buy.`}
+          {summary(left, waiting)}
           {got > 0 && ` ${got} ticked off.`}
         </p>
       </header>
@@ -109,7 +109,9 @@ function ShoppingList({ plan }: { plan: Plan }) {
         <StickyNote title={waiting === 'loading' ? 'Getting your recipes…' : "Some recipes didn't load"} tilt="right">
           {waiting === 'loading'
             ? 'Some recipes in your plan come from our recipe library. The list fills in as soon as they arrive.'
-            : "Some recipes in your plan come from our recipe library, and we couldn't reach it. Check your signal, then open the list again."}
+            : waiting === 'limit'
+              ? "Some recipes in your plan come from our recipe library, and we've used up today's look-ups. Their ingredients will be here tomorrow."
+              : "Some recipes in your plan come from our recipe library, and we couldn't reach it. Check your signal, then open the list again."}
         </StickyNote>
       )}
 
@@ -280,4 +282,12 @@ function NoPlan() {
       </ButtonLink>
     </main>
   )
+}
+
+/** "3 things to buy." Recipes still missing means the list isn't finished, not that there's nothing to buy. */
+function summary(left: number, waiting: string | null) {
+  if (left > 0) return `${left} ${left === 1 ? 'thing' : 'things'} to buy.`
+  if (waiting === 'loading') return 'Getting your list ready…'
+  if (waiting) return "Your list isn't ready yet."
+  return 'Nothing left to buy.'
 }

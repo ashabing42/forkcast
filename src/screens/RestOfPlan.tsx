@@ -20,7 +20,7 @@ import {
   type PlannedMeal,
   recipeIdsIn,
 } from '../data/planner'
-import { isOnline, useOnlineRecipes } from '../data/onlineRecipes'
+import { isOnline, missingRecipeWords, useOnlineRecipes } from '../data/onlineRecipes'
 import { daysToMoveTo, mealOn, moveMeal, shoppingStarted, skipMeal } from '../data/skip'
 import { peopleInWords, usePreferences } from '../data/preferences'
 import { wasCooked } from '../data/cook'
@@ -131,7 +131,7 @@ export function RestOfPlan({ plan, today, after, onChange }: RestOfPlanProps) {
                 return (
                   <li key={m.meal} className="plan__empty">
                     <span className="meal-row__kicker">{mealNames[m.meal]}</span>
-                    <span>{online === 'loading' ? 'Getting this recipe…' : "We couldn't get this recipe just now. Check your signal and try again."}</span>
+                    <span>{online === 'loading' ? 'Getting this recipe…' : missingRecipeWords(online).text}</span>
                   </li>
                 )
               }

@@ -3,7 +3,7 @@ import { BackIcon, PlayIcon } from '../components/icons'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { StickyNote } from '../components/StickyNote'
 import { cookRecipe, savedProgress, type CookRecipe } from '../data/cook'
-import { isOnline, useOnlineRecipes } from '../data/onlineRecipes'
+import { isOnline, missingRecipeWords, useOnlineRecipes } from '../data/onlineRecipes'
 import { recipeById, type Plan } from '../data/planner'
 import { loadPreferences } from '../data/preferences'
 import { useShoppingList } from '../data/useShoppingList'
@@ -35,9 +35,7 @@ export function MealRecipe({ recipeId, plan }: MealRecipeProps) {
         {loading ? (
           <StickyNote title="Getting your recipe…">Just a moment.</StickyNote>
         ) : isOnline(recipeId) ? (
-          <StickyNote title="We couldn't get this recipe">
-            It comes from our recipe library, which needs a signal. Check your connection and try again.
-          </StickyNote>
+          <StickyNote title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</StickyNote>
         ) : (
           <StickyNote title="We can't find that recipe">It may have been swapped out of your plan.</StickyNote>
         )}

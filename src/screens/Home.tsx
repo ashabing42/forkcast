@@ -8,6 +8,7 @@ import { Tag } from '../components/Tag'
 import { Warning } from '../components/Warning'
 import { savedProgress, wasCooked } from '../data/cook'
 import { addDays, dayKey, fromDayKey, savePlan, type DayKey, type Plan } from '../data/planner'
+import { missingRecipeWords } from '../data/onlineRecipes'
 import { skipMeal } from '../data/skip'
 import { nextUpFrom, planFinished, tonightFrom, type NightOff, type TonightMeal } from '../data/tonight'
 import { cookPath } from '../navigation/routes'
@@ -136,17 +137,23 @@ function MenuCard({ meal, today, onSkip }: { meal: TonightMeal; today: Date; onS
   const progress = savedProgress()
   const midway = progress?.recipeId === meal.recipeId && progress.stage !== 'start'
   const cooked = wasCooked(meal.recipeId, dayKey(today))
+  const broken = meal.missing && meal.missing !== 'loading' ? missingRecipeWords(meal.missing) : null
   return (
     <>
       <RecipeCard kicker={`On the menu tonight · ${meal.time}`} title={meal.name}>
         <MealFacts meal={meal} cooked={cooked} />
       </RecipeCard>
 
+      {/* Tonight's recipe comes from our library and couldn't be fetched: say why, instead of waiting forever. */}
+      {broken && <StickyNote title={broken.title}>{broken.text}</StickyNote>}
+
       <div className="home__actions">
-        <ButtonLink to="cook" path={cookPath(meal.recipeId)} variant="primary">
-          <PlayIcon />
-          {midway ? 'Carry on cooking' : 'Start cooking'}
-        </ButtonLink>
+        {!broken && (
+          <ButtonLink to="cook" path={cookPath(meal.recipeId)} variant="primary">
+            <PlayIcon />
+            {midway ? 'Carry on cooking' : 'Start cooking'}
+          </ButtonLink>
+        )}
         {/* Once it's cooked there's nothing to skip. */}
         {onSkip && !cooked && !midway && <Button onClick={onSkip}>Skip tonight</Button>}
       </div>
