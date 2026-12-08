@@ -115,6 +115,37 @@ describe('Home: tonight', () => {
   })
 })
 
+describe('Home: plan done', () => {
+  it('asks for a new plan once the last day has gone by', () => {
+    render(<Home plan={plan} today={new Date(2026, 11, 5)} />)
+    expect(screen.getByRole('heading', { name: "That's the plan done" })).toBeInTheDocument()
+    expect(screen.getByText(/Your last plan has finished/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Make a new plan' })).toHaveClass('button--primary')
+    expect(screen.getByRole('link', { name: 'Make a new plan' })).toHaveAttribute('href', '/new-plan')
+    expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
+    // Not the first-time wording.
+    expect(screen.queryByRole('link', { name: 'Make my first plan' })).not.toBeInTheDocument()
+  })
+
+  it('asks for a new plan once everything left on it is cooked, even with days to go', () => {
+    window.localStorage.setItem(
+      'forkcast:cooked',
+      JSON.stringify(['2026-12-02|curry', '2026-12-03|stir-fry', '2026-12-04|bolognese']),
+    )
+    render(<Home plan={plan} today={new Date(2026, 11, 3)} />)
+    expect(screen.getByRole('heading', { name: "That's the plan done" })).toBeInTheDocument()
+    expect(screen.getByText(/You've cooked everything on your plan/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Start cooking' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the plan while a meal is still to cook', () => {
+    window.localStorage.setItem('forkcast:cooked', JSON.stringify(['2026-12-02|curry', '2026-12-03|stir-fry']))
+    render(<Home plan={plan} today={new Date(2026, 11, 3)} />)
+    expect(screen.queryByRole('heading', { name: "That's the plan done" })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Friday 4' })).toHaveTextContent('Spaghetti bolognese')
+  })
+})
+
 describe('Home: coming up', () => {
   const thursday = new Date(2026, 11, 3)
   const week = dinnersFrom(thursday, ['curry', 'stir-fry', '', 'bolognese'])

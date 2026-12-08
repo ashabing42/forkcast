@@ -68,7 +68,7 @@ All onboarding answers can be changed later in Settings, on the Account tab, whe
 - Recipes that break a dietary need are left out of plans and marked in search.
 
 **Also built (December 2026):**
-- **New plan** asks "How many people?" (step 4 of 5), starting from the Settings number. The plan keeps its own number, so changing Settings later doesn't change a plan you've made; the shopping list and cook mode use the plan's number. Plans made before this use the Settings number.
+- **New plan** asks how many people (step 2 of 3, with the meals), starting from the Settings number. The plan keeps its own number, so changing Settings later doesn't change a plan you've made; the shopping list and cook mode use the plan's number. Plans made before this use the Settings number.
 - The answers, and which sample recipes were deleted, are kept on the phone and in the account once signed in, like the pantry and list (needs `supabase/migrations/0003_answers_and_samples.sql` run once).
 - **Settings decide which recipes you're offered (decided 7 December 2026).** See "How Forkcast picks meals" in 3.3. Vegetarian, vegan, gluten free, dairy free, foods to leave out and equipment are hard rules; high protein is a strong preference. They apply to new plans, swaps and recipe search.
 
@@ -140,15 +140,12 @@ The user's own collection. A recipe gets here in three ways:
 **What it does:** builds a meal plan for a chosen number of days.
 
 **Flow:**
-1. User taps **New plan**.
-2. Chooses, one question per step, with a back button on every step:
-   - **Start:** **Tomorrow** (the default), **Day after**, or **Pick a date** (the date picker shows only while that's picked). Today is not offered: you plan before you shop.
-   - **How many days:** a dropdown from 3 to 14 days (not tied to a calendar week), shown in words, e.g. "Thu 3 → Wed 9 (7 days)".
-   - **Which days:** **Every day** or **Just some days**. Just some days shows one circle per day; tap a day to switch it off. Nothing is planned or bought for a day that's off, and it isn't shown in the plan.
-   - **Number of people** (defaults to the onboarding answer).
-   - **Which meals:** breakfast, lunch, dinner, snacks, any combination.
-   - **Where recipes come from:** My Recipes only, new recipes only, or a mix.
-   - **Dietary filter for this plan** (starts from the user's settings; can be adjusted just for this plan, e.g. "high-protein this week").
+1. User taps **New plan** (beside Coming up on home), or **Make a new plan** when the last plan is done.
+2. Answers 3 questions, one per step, with a back button on every step (changed 8 December 2026, decided by Aisling). The first two are the same screens as getting started (3.1), so a change to one shows in both:
+   - **When are we cooking?** Start: **Today**, **Tomorrow** (the default) or **Pick a date** (the date picker shows only while that's picked). **How many days:** a dropdown from 3 to 14 days, shown in words, e.g. "Thu 3 → Wed 9 (7 days)". **Which days:** one circle per day; tap a day to switch it off. Nothing is planned or bought for a day that's off, and it isn't shown in the plan.
+   - **Who's eating, and when?** How many people (starts from the Settings number) and which meals: breakfast, lunch, dinner, snacks, any combination.
+   - **Where should recipes come from?** Three option cards: **My recipes**, **Search new recipes** (Premium) or **A mix of the two**.
+   - Recipes follow the diet, foods to avoid and kitchen in Settings. *Later:* a dietary filter just for this plan (e.g. "high-protein this week"), starting from Settings.
    - Forkcast **remembers** the length, meals and recipe choice for next time. The start date is always fresh.
 3. Forkcast builds the plan.
 4. User reviews it day by day and can **swap** any single meal for another suggestion, or pick one themselves.
@@ -285,7 +282,8 @@ Forkcast tracks food in two places:
 - **Coming up** (the rest of the plan): the dates, a short summary, any notes about the plan, then each day from tonight on (not repeating the meal in the big card; days gone by aren't shown). Each meal has its **⋯** button to swap, move or skip it. **New plan** sits beside the heading.
 - **Tapping a meal opens its recipe page, not cook mode** (decided by Aisling, 8 December 2026). The page is the recipe card on lined paper: dish, time, steps and people, **You will need**, then **Ingredients** with amounts sized for the plan (anything still unticked on the list once shopping has started says **Not bought yet**). Below the card: any do-ahead note and the method. **Start cooking** stays at the bottom of the screen; the tab bar hides, and **Home** at the top goes back.
 - **Shopping list** at the end. It's the coral button when there's nothing to cook tonight.
-- If there's no plan, or it's finished: a clear prompt to make one.
+- **The plan is done** (its last day has gone by, or every meal left on it has been cooked, decided by Aisling 8 December 2026): a card saying **That's the plan done** ("You've cooked everything on your plan. Nice work!" or "Your last plan has finished.") with **Make a new plan** as the coral button, which opens New plan (3.3).
+- No plan at all: **Nothing planned yet** with **Make my first plan**.
 
 ---
 

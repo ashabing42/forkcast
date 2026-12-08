@@ -1,5 +1,6 @@
 // What the Tonight screen shows: tonight's meal from your plan, prep to do now for tomorrow, and
 // fresh food that needs using soon. With no saved plan it uses the sample week (see loadPlan).
+import { wasCooked } from './cook'
 import { goingOffNudges } from './perishables'
 import {
   addDays,
@@ -112,6 +113,18 @@ export function tonightFrom(plan: Plan, today: Date): TonightPlan | null {
     }
   }
   return { meal: null, off: { kind: 'day-off' }, prep, useSoon }
+}
+
+/**
+ * True when the plan is over: its last day has gone by, or every meal from today on has been cooked
+ * (days off and skipped meals don't count). Home then asks you to make a new plan.
+ */
+export function planFinished(plan: Plan, today: Date): boolean {
+  if (!tonightFrom(plan, today)) return true
+  const key = dayKey(today)
+  return plan.days
+    .filter((d) => d.day >= key && !d.off)
+    .every((d) => d.meals.every((m) => wasCooked(m.recipeId, d.day)))
 }
 
 /**

@@ -1,35 +1,15 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '../components/Button'
-import { Chip } from '../components/Chip'
 import { BackIcon } from '../components/icons'
-import { PeopleStepper } from '../components/PeopleStepper'
+import { WhenCookingQuestion, WhoIsEatingQuestion } from '../components/PlanQuestions'
+import { useWhenCooking } from '../components/useWhenCooking'
 import { signIn, useAccount } from '../data/account'
 import { isEmptyPlan, makePlan } from '../data/makePlan'
-import {
-  addDays,
-  dayKey,
-  fromDayKey,
-  lengthOptions,
-  loadChoices,
-  mealNames,
-  mealTypes,
-  planDays,
-  rangeInWords,
-  saveChoices,
-  savePlan,
-  shortDate,
-  type DayKey,
-  type MealType,
-} from '../data/planner'
+import { loadChoices, saveChoices, savePlan, type MealType } from '../data/planner'
 import { loadPreferences, updatePreferences } from '../data/preferences'
 import { navigate, openRecipe } from '../navigation/routes'
 import { BACK_TO_KITCHEN, GETTING_STARTED_STEPS } from './Welcome'
 import './NewPlan.css'
-
-const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
-const fullDate = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
-
-type StartChoice = 'today' | 'tomorrow' | 'date'
 
 /** Getting started numbers on from Welcome's 2 questions: these are steps 3, 4 and 5. */
 const FIRST_STEP = 3
@@ -47,41 +27,25 @@ export function FirstPlan({ today }: { today?: Date }) {
   const account = useAccount()
 
   const [step, setStep] = useState(FIRST_STEP)
-  const [startChoice, setStartChoice] = useState<StartChoice>('tomorrow')
-  const [pickedDate, setPickedDate] = useState<DayKey>('')
-  const [length, setLength] = useState(remembered.days)
-  const [daysOff, setDaysOff] = useState<DayKey[]>([])
+  const when = useWhenCooking(now, remembered.days)
+  const { start, length, offInRange } = when
   const [people, setPeople] = useState(() => loadPreferences().people)
   const [meals, setMeals] = useState<MealType[]>(remembered.meals)
   const [making, setMaking] = useState(false)
   // None of the sample recipes fit your answers: say so, rather than make an empty plan.
   const [nothingFits, setNothingFits] = useState(false)
 
-  const start =
-    startChoice === 'today'
-      ? now
-      : startChoice === 'date' && pickedDate
-        ? fromDayKey(pickedDate)
-        : addDays(now, 1)
-  const days = planDays(start, length)
-  const offInRange = days.filter((d) => daysOff.includes(d))
-  const daysOn = days.length - offInRange.length
-
-  const toggleDay = (day: DayKey) =>
-    setDaysOff((off) => (off.includes(day) ? off.filter((d) => d !== day) : [...off, day]))
   const toggleMeal = (meal: MealType) =>
     setMeals((picked) => (picked.includes(meal) ? picked.filter((m) => m !== meal) : [...picked, meal]))
 
   const problem =
-    step === 3 && startChoice === 'date' && !pickedDate
-      ? 'Pick a date, or choose Today or Tomorrow.'
-      : step === 3 && daysOn === 0
-        ? 'Switch on at least one day.'
-        : step === 4 && meals.length === 0
-          ? 'Pick at least one meal.'
-          : step === 5 && nothingFits
-            ? 'None of our sample recipes fit your diet, foods to avoid and kitchen. Go back and change your answers.'
-            : null
+    step === 3
+      ? when.problem
+      : step === 4 && meals.length === 0
+        ? 'Pick at least one meal.'
+        : step === 5 && nothingFits
+          ? 'None of our sample recipes fit your diet, foods to avoid and kitchen. Go back and change your answers.'
+          : null
 
   const goBack = () => {
     setNothingFits(false)
@@ -136,98 +100,10 @@ export function FirstPlan({ today }: { today?: Date }) {
   let body: ReactNode
   if (step === 3) {
     question = 'When are we cooking?'
-    body = (
-      <>
-        <h2 className="label new-plan__sublabel" id="start-label">
-          Start
-        </h2>
-        <div className="new-plan__chips" role="group" aria-labelledby="start-label">
-          <Chip picked={startChoice === 'today'} onClick={() => setStartChoice('today')}>
-            Today
-          </Chip>
-          <Chip picked={startChoice === 'tomorrow'} onClick={() => setStartChoice('tomorrow')}>
-            Tomorrow
-          </Chip>
-          <Chip picked={startChoice === 'date'} onClick={() => setStartChoice('date')}>
-            Pick a date
-          </Chip>
-        </div>
-        {startChoice === 'date' && (
-          <label className="new-plan__field">
-            <span className="new-plan__help">Start on</span>
-            <input
-              type="date"
-              min={dayKey(now)}
-              value={pickedDate}
-              onChange={(e) => {
-                const value = e.target.value
-                setPickedDate(value && value >= dayKey(now) ? value : '')
-              }}
-            />
-          </label>
-        )}
-        <label className="new-plan__field">
-          <span className="label new-plan__sublabel">How many days</span>
-          <select aria-label="Number of days" value={length} onChange={(e) => setLength(Number(e.target.value))}>
-            {lengthOptions.map((n) => (
-              <option key={n} value={n}>
-                {n} days
-              </option>
-            ))}
-          </select>
-        </label>
-        {(startChoice !== 'date' || pickedDate) && (
-          <>
-            <h2 className="label new-plan__sublabel">Which days</h2>
-            <p className="new-plan__help">Tap a day to switch it off. We won't plan or buy for it.</p>
-            <ul className="day-strip">
-              {days.map((day) => {
-                const date = fromDayKey(day)
-                const on = !daysOff.includes(day)
-                return (
-                  <li key={day}>
-                    <button
-                      type="button"
-                      className={`day-strip__day ${on ? 'day-strip__day--on' : ''}`.trim()}
-                      aria-pressed={on}
-                      aria-label={`${fullDate.format(date)}, ${on ? 'planned' : 'day off'}`}
-                      onClick={() => toggleDay(day)}
-                    >
-                      <span className="day-strip__weekday">{weekday.format(date).slice(0, 2)}</span>
-                      <span className="day-strip__circle">{date.getDate()}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-            <p className="new-plan__answer" aria-live="polite">
-              {offInRange.length === 0
-                ? rangeInWords(start, length)
-                : `Planning ${daysOn} of ${days.length} days. Off: ${offInRange.map((d) => shortDate(fromDayKey(d))).join(', ')}.`}
-            </p>
-          </>
-        )}
-      </>
-    )
+    body = <WhenCookingQuestion when={when} />
   } else if (step === 4) {
     question = 'Who’s eating, and when?'
-    body = (
-      <>
-        <h2 className="label new-plan__sublabel">How many people</h2>
-        <PeopleStepper value={people} onChange={setPeople} />
-        <h2 className="label new-plan__sublabel" id="meals-label">
-          Which meals
-        </h2>
-        <div className="new-plan__chips" role="group" aria-labelledby="meals-label">
-          {mealTypes.map((meal) => (
-            <Chip key={meal} picked={meals.includes(meal)} onClick={() => toggleMeal(meal)}>
-              {mealNames[meal]}
-            </Chip>
-          ))}
-        </div>
-        <p className="new-plan__help">Recipes and your shopping list are sized to fit. We'll remember these for next time.</p>
-      </>
-    )
+    body = <WhoIsEatingQuestion people={people} onPeople={setPeople} meals={meals} onToggleMeal={toggleMeal} />
   } else {
     question = 'Your sample plan'
     body = (

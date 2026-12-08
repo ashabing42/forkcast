@@ -19,17 +19,44 @@ afterEach(() => {
 
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }))
 const question = () => screen.getByRole('heading', { level: 1 }).textContent
+const toRecipes = () => {
+  next()
+  next()
+}
 
 describe('NewPlan', () => {
-  it('starts tomorrow and never offers today', () => {
+  it('asks 3 questions, with a back button on every step', () => {
     render(<NewPlan today={wednesday} />)
-    expect(question()).toBe('When do you want to start?')
-    expect(screen.getByRole('button', { name: 'Tomorrow' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument()
-    expect(screen.getByText('Starting Thursday 3 December')).toBeInTheDocument()
+    expect(screen.getByText('New plan · Step 1 of 3')).toBeInTheDocument()
+    expect(question()).toBe('When are we cooking?')
+    next()
+    expect(question()).toBe('Who’s eating, and when?')
+    next()
+    expect(question()).toBe('Where should recipes come from?')
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(question()).toBe('Who’s eating, and when?')
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(question()).toBe('When are we cooking?')
   })
 
-  it('hides the date picker again when you go back to Tomorrow', () => {
+  it('asks when, how many days and which days on one screen, like getting started', () => {
+    render(<NewPlan today={wednesday} />)
+    expect(screen.getByRole('button', { name: 'Tomorrow' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Today' })).toBeInTheDocument()
+    expect(screen.getByText('Thu 3 → Wed 9 (7 days)')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Number of days'), { target: { value: '5' } })
+    expect(screen.getByText('Thu 3 → Mon 7 (5 days)')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Saturday 5 December, planned' }))
+    expect(screen.getByText('Planning 4 of 5 days. Off: Sat 5.')).toBeInTheDocument()
+  })
+
+  it('can start today', () => {
+    render(<NewPlan today={wednesday} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }))
+    expect(screen.getByText('Wed 2 → Tue 8 (7 days)')).toBeInTheDocument()
+  })
+
+  it('needs a date when Pick a date is chosen', () => {
     const { container } = render(<NewPlan today={wednesday} />)
     fireEvent.click(screen.getByRole('button', { name: 'Pick a date' }))
     expect(container.querySelector('input[type="date"]')).toBeInTheDocument()
@@ -38,60 +65,34 @@ describe('NewPlan', () => {
     expect(container.querySelector('input[type="date"]')).not.toBeInTheDocument()
   })
 
-  it('asks how many days with a dropdown, and shows the dates', () => {
-    render(<NewPlan today={wednesday} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Day after' }))
-    next()
-    expect(question()).toBe('How many days are you planning for?')
-    expect(screen.getByText('Fri 4 → Thu 10 (7 days)')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Number of days'), { target: { value: '5' } })
-    expect(screen.getByText('Fri 4 → Tue 8 (5 days)')).toBeInTheDocument()
-  })
-
-  it('has a back button on every step', () => {
+  it("asks who's eating and which meals on one screen, and needs at least one meal", () => {
     render(<NewPlan today={wednesday} />)
     next()
-    next()
-    expect(question()).toBe('Which days?')
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(question()).toBe('How many days are you planning for?')
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(question()).toBe('When do you want to start?')
-  })
-
-  it('shows the day circles only for "Just some days"', () => {
-    render(<NewPlan today={wednesday} />)
-    next()
-    next()
-    expect(screen.queryByRole('button', { name: /planned$/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Just some days' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Saturday 5 December, planned' }))
-    expect(screen.getByRole('button', { name: 'Saturday 5 December, day off' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByText('Planning 6 of 7 days. Off: Sat 5.')).toBeInTheDocument()
-  })
-
-  it('offers snacks and needs at least one meal', () => {
-    render(<NewPlan today={wednesday} />)
-    next()
-    next()
-    next()
-    next()
-    expect(question()).toBe('Which meals?')
     expect(screen.getByRole('button', { name: 'Snacks' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Dinner' }))
     expect(screen.getByText('Pick at least one meal.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Make my plan' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
   })
 
-  it('remembers your choices for next time and opens your plan', async () => {
+  it('offers My recipes, Search new recipes or a mix, starting from your last choice', () => {
+    window.localStorage.setItem('forkcast:plan-choices', JSON.stringify({ days: 7, meals: ['dinner'], mix: 'new' }))
     render(<NewPlan today={wednesday} />)
-    next()
+    toRecipes()
+    expect(screen.getByRole('radio', { name: /My recipes/ })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('radio', { name: /Search new recipes/ })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(screen.getByRole('radio', { name: /A mix of the two/ }))
+    expect(screen.getByRole('radio', { name: /A mix of the two/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /Search new recipes/ })).toHaveAttribute('aria-checked', 'false')
+    expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
+  })
+
+  it('remembers your choices for next time and goes home', async () => {
+    render(<NewPlan today={wednesday} />)
     fireEvent.change(screen.getByLabelText('Number of days'), { target: { value: '4' } })
     next()
-    next()
-    next()
     fireEvent.click(screen.getByRole('button', { name: 'Snacks' }))
-    fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
+    next()
+    fireEvent.click(screen.getByRole('radio', { name: /Search new recipes/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
     await waitFor(() => expect(window.location.pathname).toBe('/'))
     expect(JSON.parse(window.localStorage.getItem('forkcast:plan-choices')!)).toEqual({
@@ -105,9 +106,6 @@ describe('NewPlan', () => {
     window.localStorage.setItem('forkcast:preferences', JSON.stringify({ people: 3, done: true }))
     render(<NewPlan today={wednesday} />)
     next()
-    next()
-    next()
-    expect(question()).toBe('How many people?')
     expect(screen.getByText('3 people')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'One more person' }))
     expect(screen.getByText('4 people')).toBeInTheDocument()
@@ -118,21 +116,14 @@ describe('NewPlan', () => {
     expect(JSON.parse(window.localStorage.getItem('forkcast:preferences')!).people).toBe(3)
   })
 
-  it('has exactly one coral main action', () => {
-    render(<NewPlan today={wednesday} />)
-    expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
-  })
-
-  it("says so when none of your recipes fit, instead of making an empty plan", async () => {
+  it('says so when none of your recipes fit, instead of making an empty plan', async () => {
     window.localStorage.setItem('forkcast:preferences', JSON.stringify({ diet: ['Vegan'], done: true }))
     render(<NewPlan today={wednesday} />)
     next()
-    next()
-    next()
-    next()
     fireEvent.click(screen.getByRole('button', { name: 'Dinner' }))
     fireEvent.click(screen.getByRole('button', { name: 'Breakfast' }))
-    fireEvent.click(screen.getByRole('button', { name: 'My recipes' }))
+    next()
+    fireEvent.click(screen.getByRole('radio', { name: /My recipes/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
     expect(await screen.findByText(/None of your recipes fit these meals/)).toBeInTheDocument()
     expect(window.localStorage.getItem('forkcast:plan')).toBeNull()
@@ -148,11 +139,8 @@ describe('NewPlan', () => {
     )
     vi.stubGlobal('fetch', fetchMock)
     render(<NewPlan today={wednesday} />)
-    next()
-    next()
-    next()
-    next()
-    fireEvent.click(screen.getByRole('button', { name: 'New ones' }))
+    toRecipes()
+    fireEvent.click(screen.getByRole('radio', { name: /Search new recipes/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Make my plan' }))
     await waitFor(() => expect(window.location.pathname).toBe('/'))
     const plan = JSON.parse(window.localStorage.getItem('forkcast:plan')!)

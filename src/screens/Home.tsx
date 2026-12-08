@@ -9,7 +9,7 @@ import { Warning } from '../components/Warning'
 import { savedProgress, wasCooked } from '../data/cook'
 import { addDays, dayKey, fromDayKey, savePlan, type DayKey, type Plan } from '../data/planner'
 import { skipMeal } from '../data/skip'
-import { nextUpFrom, tonightFrom, type NightOff, type TonightMeal } from '../data/tonight'
+import { nextUpFrom, planFinished, tonightFrom, type NightOff, type TonightMeal } from '../data/tonight'
 import { cookPath } from '../navigation/routes'
 import { RestOfPlan } from './RestOfPlan'
 import './Home.css'
@@ -43,8 +43,10 @@ export function Home({ plan: initial, today }: HomeProps) {
   const [now] = useState(() => today ?? new Date())
   const [plan, setPlan] = useState(initial)
   const [done, setDone] = useState<Done | null>(null)
-  // Null when there's no plan, or it's finished: time for a new one.
-  const tonight = plan ? tonightFrom(plan, now) : null
+  // Over by date, or everything on it is cooked: time for a new one.
+  const finished = plan ? planFinished(plan, now) : false
+  // Null when there's no plan, or it's finished.
+  const tonight = plan && !finished ? tonightFrom(plan, now) : null
 
   const change = (next: Plan, said?: { title: string; text: string }) => {
     setDone(said && plan ? { ...said, before: plan } : null)
@@ -82,8 +84,10 @@ export function Home({ plan: initial, today }: HomeProps) {
         <h1 className="screen-title">What's cooking?</h1>
       </header>
 
-      {!plan || !tonight ? (
+      {!plan ? (
         <NothingPlanned />
+      ) : !tonight ? (
+        <PlanDone allCooked={!!tonightFrom(plan, now)} />
       ) : (
         <>
           {done && (
@@ -197,6 +201,27 @@ function NightOffCard({ off, today }: { off?: NightOff; today: Date }) {
     <RecipeCard kicker="On the menu tonight" title="Night off" withPhoto={false} tilt="left">
       <p className="home__empty-text">{whyNothingTonight(off, today)}</p>
     </RecipeCard>
+  )
+}
+
+/** The plan is over, or everything on it is cooked: on to the next one. */
+function PlanDone({ allCooked }: { allCooked: boolean }) {
+  return (
+    <>
+      <RecipeCard kicker="On the menu tonight" title="That's the plan done" withPhoto={false} tilt="left">
+        <p className="home__empty-text">
+          {allCooked ? "You've cooked everything on your plan. Nice work! " : 'Your last plan has finished. '}
+          Tell us when you're cooking and who's eating, and we'll pick the meals and write your shopping list.
+        </p>
+      </RecipeCard>
+
+      <div className="home__actions">
+        <ButtonLink to="new-plan" variant="primary">
+          <CalendarIcon size={20} strokeWidth={2} />
+          Make a new plan
+        </ButtonLink>
+      </div>
+    </>
   )
 }
 
