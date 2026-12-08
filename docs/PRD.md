@@ -115,7 +115,7 @@ The user's own collection. A recipe gets here in three ways:
 5. If something is missing (e.g. no servings found), Forkcast asks just that question.
 
 **c) Added by hand.** Two options:
-- **Paste or type** the recipe as text. Forkcast tries to sort it into ingredients and steps, then asks the user to check.
+- **Paste or type** the recipe as text. Forkcast tries to sort it into ingredients and steps, then asks the user to check. **Reads real copies (8 December 2026):** it skips the bits that come along when you copy from a recipe site (Print, Pin, "US Customary Metric", "1x 2x 3x", difficulty, "Step 1" labels, notes), understands headings with marks or extra words ("## Method", "**Ingredients (serves 2):**"), leaves out sub-headings like "For the sauce", takes the total time (or prep plus cook), drops a description above the ingredients, and splits a method written as one paragraph into one step per sentence.
 - **Guided add:** a friendly question-and-answer flow, one question at a time:
   "What's it called?", "How many people does it serve?", "What's the first ingredient and how much?" (repeat), "What's the first step?" (repeat), "Any equipment needed?", "Roughly how long does it take?", "Does anything need doing ahead, like soaking or defrosting?"
 - **Voice input:** shown with a "Coming soon" label. Not built in phase 1.
