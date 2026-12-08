@@ -114,3 +114,41 @@ describe('shopping list', () => {
     expect(loadListState({ ...plan, start: '2026-12-10' }).ticked).toEqual([])
   })
 })
+
+describe('shopping list: the same food written differently', () => {
+  const recipes: Record<string, RecipeForList> = {
+    a: {
+      name: 'Curry',
+      serves: 2,
+      ingredients: [
+        { name: 'garlic cloves', amount: 2, unit: '' },
+        { name: 'chopped tomatoes (1 tin)', amount: 400, unit: 'g' },
+        { name: 'chickpeas (1 tin), drained', amount: 400, unit: 'g' },
+        { name: 'chicken thighs (skin on, bone in)', amount: 4, unit: '' },
+      ],
+    },
+    b: {
+      name: 'Soup',
+      serves: 2,
+      ingredients: [
+        { name: 'garlic clove', amount: 1, unit: '' },
+        { name: 'chopped tomatoes', amount: 1, unit: 'can' },
+        { name: 'Garbanzo beans', amount: 1, unit: 'tin' },
+      ],
+    },
+  }
+
+  it('makes one line for each food, in the right part of the shop', () => {
+    const lines = buildShoppingList(planOf(['a', 'b']), made(recipes), 2)
+    expect(lines.filter((l) => l.food === 'garlic clove')).toHaveLength(1)
+    expect(line(lines, 'Garlic cloves')?.amount).toBe('3')
+    expect(line(lines, 'Chicken thighs')).toMatchObject({ amount: '4', section: 'meat-fish' })
+  })
+
+  it('counts tinned food in tins, whether the recipe says grams or tins', () => {
+    const lines = buildShoppingList(planOf(['a', 'b']), made(recipes), 2)
+    expect(lines.filter((l) => l.food === 'chopped tomatoes')).toHaveLength(1)
+    expect(line(lines, 'Chopped tomatoes')).toMatchObject({ amount: '2 tins', section: 'tins' })
+    expect(line(lines, 'Chickpeas')).toMatchObject({ amount: '2 tins', section: 'tins' })
+  })
+})

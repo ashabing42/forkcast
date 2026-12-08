@@ -67,7 +67,8 @@ export function cleanUnit(unit: string) {
 
 function measure({ name, amount, unit }: ListIngredient): Measured {
   if (amount === null || !(amount > 0)) return { kind: 'vague', value: 0, spoons: false }
-  const u = cleanUnit(unit)
+  // "1 can" and "1 tin" are the same thing.
+  const u = cleanUnit(unit) === 'can' ? 'tin' : cleanUnit(unit)
   if (u === '' || sizes.has(u)) return { kind: 'count', value: amount, spoons: false }
   if (u in grams) return { kind: 'g', value: amount * grams[u], spoons: false }
   if (u in millilitres) return { kind: 'ml', value: amount * millilitres[u], spoons: false }
@@ -189,6 +190,19 @@ export function buildShoppingList(
     if (count && weight && gramsEach) {
       count.value += weight.value / gramsEach
       amounts.delete('g')
+    }
+    // Tinned food is bought in tins: "400 g chopped tomatoes" and "1 tin" add up to 2 tins.
+    const tin = food(pile.name).tin
+    if (tin) {
+      let tins = amounts.get('per:tin')?.value ?? 0
+      for (const kind of ['g', 'ml'] as const) {
+        const m = amounts.get(kind)
+        if (m && !m.spoons) {
+          tins += m.value / tin
+          amounts.delete(kind)
+        }
+      }
+      if (tins > 0) amounts.set('per:tin', { kind: 'per:tin', value: tins, spoons: false })
     }
     // "A pinch of salt" doesn't need its own line when the salt is already on the list with an amount.
     if (amounts.size > 1) amounts.delete('vague')

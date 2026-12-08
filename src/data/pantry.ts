@@ -72,12 +72,25 @@ export function pantryKey(name: string) {
   return foodKey(name)
 }
 
+/**
+ * Files each item under the food's name as the list knows it now. Pantries saved before names were
+ * tidied ("garlic cloves", "chickpeas (1 tin)") still match the list.
+ */
+function byFoodKey(saved: Pantry): Pantry {
+  const out: Pantry = {}
+  for (const [key, item] of Object.entries(saved)) {
+    const k = foodKey(key)
+    if (!out[k] || k === key) out[k] = k === key ? item : { ...item, key: k }
+  }
+  return out
+}
+
 function load(): Pantry {
   try {
     const raw = window.localStorage.getItem(PANTRY_KEY)
     if (!raw) return {}
     const saved = JSON.parse(raw) as Pantry
-    return saved && typeof saved === 'object' ? saved : {}
+    return saved && typeof saved === 'object' ? byFoodKey(saved) : {}
   } catch {
     return {}
   }
