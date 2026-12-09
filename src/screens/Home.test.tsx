@@ -259,6 +259,7 @@ describe("Home: tonight's recipe from our library didn't come", () => {
 describe('Home: prep for the sample recipes', () => {
   it("reminds you the night before to soak the chickpeas for the sample curry", () => {
     render(<Home plan={dinnersFrom(wednesday, ['starter:egg-fried-rice', 'starter:chickpea-spinach-curry'])} today={wednesday} />)
-    expect(screen.getByText("For tomorrow's chickpea & spinach curry: soak the chickpeas the night before.")).toBeInTheDocument()
+    expect(screen.getByText('Before bed')).toBeInTheDocument()
+    expect(screen.getByText(/tomorrow's chickpea & spinach curry: soak the chickpeas the night before/i)).toBeInTheDocument()
   })
 })
