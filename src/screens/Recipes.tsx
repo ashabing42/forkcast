@@ -3,6 +3,7 @@ import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Confirmation } from '../components/Confirmation'
+import { DishImage } from '../components/DishImage'
 import {
   BackIcon,
   DishIcon,
@@ -324,13 +325,15 @@ function RecipeGrid({ cards }: { cards: Card[] }) {
               openRecipe(r.key)
             }}
           >
-            {r.image ? (
-              <img className="recipe-tile__photo" src={r.image} alt="" loading="lazy" />
-            ) : (
-              <span className="recipe-tile__photo recipe-tile__photo--empty">
-                <DishIcon size={32} />
-              </span>
-            )}
+            <DishImage
+              className="recipe-tile__photo"
+              src={r.image}
+              fallback={
+                <span className="recipe-tile__photo recipe-tile__photo--empty">
+                  <DishIcon size={32} />
+                </span>
+              }
+            />
             <span className="recipe-tile__text">
               <span className="recipe-tile__name">{r.title}</span>
               <span className="recipe-tile__facts">

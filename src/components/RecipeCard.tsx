@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DishImage } from './DishImage'
 import { PhotoPlaceholder } from './PhotoPlaceholder'
 import './RecipeCard.css'
 
@@ -18,7 +19,7 @@ type RecipeCardProps = {
 export function RecipeCard({ kicker, title, children, withPhoto = true, photo, tilt = 'right' }: RecipeCardProps) {
   return (
     <article className={`recipe-card recipe-card--${tilt} ${withPhoto ? '' : 'recipe-card--no-photo'}`.trim()}>
-      {withPhoto && (photo ? <img className="recipe-card__photo" src={photo} alt="" /> : <PhotoPlaceholder />)}
+      {withPhoto && <DishImage className="recipe-card__photo" src={photo} fallback={<PhotoPlaceholder />} />}
       <div className="recipe-card__paper">
         <span className="recipe-card__kicker">{kicker}</span>
         <h2 className="recipe-card__title">{title}</h2>

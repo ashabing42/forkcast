@@ -145,7 +145,7 @@ function MenuCard({ meal, today, onSkip }: { meal: TonightMeal; today: Date; onS
   const broken = meal.missing && meal.missing !== 'loading' ? missingRecipeWords(meal.missing) : null
   return (
     <>
-      <RecipeCard kicker={`On the menu tonight · ${meal.time}`} title={meal.name}>
+      <RecipeCard kicker={`On the menu tonight · ${meal.time}`} title={meal.name} photo={meal.image}>
         <MealFacts meal={meal} cooked={cooked} />
       </RecipeCard>
 
@@ -199,7 +199,7 @@ function NextUpCard({ meal, off, today }: { meal: TonightMeal; off?: NightOff; t
           <CalendarIcon size={18} strokeWidth={2} />
           {tomorrow ? `Tomorrow, ${dateFormat.format(when)}` : dateFormat.format(when)}
         </p>
-        <RecipeCard kicker={`Next up on the menu · ${meal.time}`} title={meal.name} tilt="left">
+        <RecipeCard kicker={`Next up on the menu · ${meal.time}`} title={meal.name} tilt="left" photo={meal.image}>
           <MealFacts meal={meal} />
         </RecipeCard>
       </section>

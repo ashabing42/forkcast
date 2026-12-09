@@ -1,5 +1,6 @@
 import { ButtonLink } from '../components/Button'
 import { BackIcon, PlayIcon } from '../components/icons'
+import { DishImage } from '../components/DishImage'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { StickyNote } from '../components/StickyNote'
 import { cookRecipe, savedProgress, type CookRecipe } from '../data/cook'
@@ -45,13 +46,14 @@ export function MealRecipe({ recipeId, plan }: MealRecipeProps) {
 
   const progress = savedProgress()
   const midway = progress?.recipeId === recipe.id && progress.stage !== 'start'
-  const prep = recipeById(recipeId)?.prep
+  const planned = recipeById(recipeId)
+  const prep = planned?.prep
   return (
     <main className="screen meal-recipe">
       <BackHome />
 
       <article className="recipe-card recipe-card--left meal-recipe__card">
-        <PhotoPlaceholder />
+        <DishImage className="recipe-card__photo meal-recipe__photo" src={planned?.image} fallback={<PhotoPlaceholder />} />
         <div className="recipe-card__paper meal-recipe__paper">
           <h1 className="meal-recipe__line meal-recipe__title">{recipe.name}</h1>
           <p className="meal-recipe__line meal-recipe__facts">
