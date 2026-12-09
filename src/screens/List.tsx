@@ -4,6 +4,7 @@ import { CrossIcon, TrolleyIcon } from '../components/icons'
 import { BottomSheet } from '../components/BottomSheet'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
+import { Warning } from '../components/Warning'
 import { useUndoMessages } from '../components/useUndoMessages'
 import { InfoBox } from '../components/EmptyState'
 import { offlineText, useOnline } from '../data/online'
@@ -95,14 +96,18 @@ function ShoppingList({ plan }: { plan: Plan }) {
 
       {undo.messages}
 
-      {waiting && (
-        <StickyNote title={waiting === 'loading' ? 'Getting your recipes…' : "Some recipes didn't load"} tilt="right">
-          {waiting === 'loading'
-            ? 'Some recipes in your plan come from our recipe library. The list fills in as soon as they arrive.'
-            : waiting === 'limit'
-              ? "Some recipes in your plan come from our recipe library, and we've used up today's look-ups. Their ingredients will be here tomorrow."
-              : "Some recipes in your plan come from our recipe library, and we couldn't reach it. Check your signal, then open the list again."}
+      {/* Still on its way is what's happening (yellow); didn't load is a problem (red). */}
+      {waiting === 'loading' && (
+        <StickyNote title="Getting your recipes…" tilt="right">
+          Some recipes in your plan come from our recipe library. The list fills in as soon as they arrive.
         </StickyNote>
+      )}
+      {waiting && waiting !== 'loading' && (
+        <Warning title="Some recipes didn't load">
+          {waiting === 'limit'
+            ? "Some recipes in your plan come from our recipe library, and we've used up today's look-ups. Their ingredients will be here tomorrow."
+            : "Some recipes in your plan come from our recipe library, and we couldn't reach it. Check your signal, then open the list again."}
+        </Warning>
       )}
 
       {toCheck.length > 0 && (

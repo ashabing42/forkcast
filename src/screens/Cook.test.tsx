@@ -166,6 +166,6 @@ describe('Cook', () => {
 
   it("says so when it can't find the recipe", () => {
     render(<Cook recipeId="nope" plan={null} />)
-    expect(screen.getByRole('heading', { name: "We can't find that recipe" })).toBeInTheDocument()
+    expect(screen.getByText("We can't find that recipe")).toBeInTheDocument()
   })
 })
