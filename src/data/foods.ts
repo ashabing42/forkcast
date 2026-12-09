@@ -101,6 +101,7 @@ const foods: Record<string, Food> = {
 
   // Rice, pasta and dry food
   'basmati rice': { section: 'dry-food', gramsPerCup: 185 },
+  'dried chickpeas': { section: 'dry-food', gramsPerCup: 200 },
   'caster sugar': { section: 'dry-food', gramsPerCup: 200 },
   'cocoa powder': { section: 'dry-food' },
   couscous: { section: 'dry-food', gramsPerCup: 175 },

@@ -82,7 +82,7 @@ const suggestions: Suggestion[] = [
   { id: 'apple-pb', name: 'Apple & peanut butter', meals: ['snacks'], minutes: 5, diet: [VG, GF], protein: 5, needs: [] },
   { id: 'banana-bread', name: 'Easy banana bread', meals: ['snacks'], minutes: 60, diet: [V], protein: 4, needs: ['Oven'] },
 
-  { id: 'curry', name: 'Chickpea & spinach curry', meals: ['dinner'], minutes: 35, diet: [VG, GF], protein: 15, needs: ['Hob'], prep: 'Soak the chickpeas the night before' },
+  { id: 'curry', name: 'Chickpea & spinach curry', meals: ['dinner'], minutes: 70, diet: [VG, GF], protein: 15, needs: ['Hob'], prep: 'Soak the chickpeas the night before' },
   { id: 'stir-fry', name: 'Beef & broccoli stir-fry', meals: ['dinner'], minutes: 25, diet: [DF], protein: 38, needs: ['Hob'], prep: 'Move the beef to the fridge the night before' },
   { id: 'bolognese', name: 'Spaghetti bolognese', meals: ['dinner'], minutes: 40, diet: [], protein: 38, needs: ['Hob'] },
   { id: 'salmon', name: 'Lemon salmon with potatoes', meals: ['dinner'], minutes: 30, diet: [GF, DF], protein: 30, needs: ['Oven', 'Hob'] },
@@ -107,8 +107,8 @@ export const suggestedRecipes: PlanRecipe[] = suggestions.map(fromSuggestion)
 export const STARTER = 'starter:'
 
 // Starter recipes say what diets they fit but not the rest, so it's written down here.
-const starterExtras: Record<string, { protein: number; needs: Equipment[]; meals: MealType[] }> = {
-  'chickpea-spinach-curry': { protein: 15, needs: ['Hob'], meals: ['dinner'] },
+const starterExtras: Record<string, { protein: number; needs: Equipment[]; meals: MealType[]; prep?: string }> = {
+  'chickpea-spinach-curry': { protein: 15, needs: ['Hob'], meals: ['dinner'], prep: 'Soak the chickpeas the night before' },
   'tomato-red-lentil-soup': { protein: 14, needs: ['Hob'], meals: ['lunch', 'dinner'] },
   'lemon-herb-chicken-traybake': { protein: 40, needs: ['Oven'], meals: ['dinner'] },
   'egg-fried-rice': { protein: 19, needs: ['Hob'], meals: ['dinner'] },
@@ -130,6 +130,7 @@ function fromStarter(r: StarterRecipe): PlanRecipe {
     ingredients: r.ingredients.map(({ name, amount, unit }) => ({ name, amount, unit })),
     equipment: r.equipment,
     steps: r.steps,
+    ...(extra?.prep ? { prep: extra.prep } : {}),
   }
 }
 

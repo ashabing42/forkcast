@@ -20,7 +20,7 @@ describe('Home: tonight', () => {
     expect(screen.getByRole('heading', { level: 1, name: "What's cooking?" })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Chickpea & spinach curry' })).toBeInTheDocument()
     expect(screen.getByText('On the menu tonight · 7:30 pm')).toBeInTheDocument()
-    expect(screen.getByText('35 min')).toBeInTheDocument()
+    expect(screen.getByText('70 min')).toBeInTheDocument()
   })
 
   it('has one coral main action and outline buttons for the rest', () => {
@@ -253,5 +253,12 @@ describe("Home: tonight's recipe from our library didn't come", () => {
     await fetchOnline(['sp:716429'])
     render(<Home plan={dinnersFrom(wednesday, ['sp:716429'])} today={wednesday} />)
     expect(screen.getByText(/Check your connection/)).toBeInTheDocument()
+  })
+})
+
+describe('Home: prep for the sample recipes', () => {
+  it("reminds you the night before to soak the chickpeas for the sample curry", () => {
+    render(<Home plan={dinnersFrom(wednesday, ['starter:egg-fried-rice', 'starter:chickpea-spinach-curry'])} today={wednesday} />)
+    expect(screen.getByText("For tomorrow's chickpea & spinach curry: soak the chickpeas the night before.")).toBeInTheDocument()
   })
 })

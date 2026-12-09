@@ -129,7 +129,7 @@ export const sampleIngredients: Record<string, RecipeIngredients> = {
       i(2, '', 'garlic clove'),
       i(2, 'tbsp', 'curry paste'),
       i(1, 'tin', 'chopped tomatoes'),
-      i(1, 'tin', 'chickpeas'),
+      i(120, 'g', 'dried chickpeas'),
       i(200, 'ml', 'coconut milk'),
       i(150, 'g', 'baby spinach'),
       i(150, 'g', 'basmati rice'),
