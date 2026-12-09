@@ -27,7 +27,7 @@ import { loadPreferences } from '../data/preferences'
 import { useShoppingList } from '../data/useShoppingList'
 import { Link } from '../navigation/Link'
 import { navigate } from '../navigation/routes'
-import { isOnline, useOnlineRecipes } from '../data/onlineRecipes'
+import { isOnline, missingRecipeWords, useOnlineRecipes } from '../data/onlineRecipes'
 import './Cook.css'
 
 type CookProps = {
@@ -49,9 +49,7 @@ export function Cook({ recipeId, plan }: CookProps) {
         {online === 'loading' ? (
           <StickyNote title="Getting your recipe…">Just a moment.</StickyNote>
         ) : (
-          <StickyNote title="We couldn't get this recipe">
-            It comes from our recipe library, which needs a signal. Check your connection and try again.
-          </StickyNote>
+          <StickyNote title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</StickyNote>
         )}
         <ButtonLink to="tonight">Back to tonight</ButtonLink>
       </main>

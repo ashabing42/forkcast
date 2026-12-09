@@ -12,9 +12,42 @@ import { planCandidates, recipe, recipes, search, SpoonacularError } from './spo
 
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks']
 
+/** Cloudflare's rate limiter (see "ratelimits" in wrangler.jsonc). Missing on a computer, where nothing is limited. */
+export type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> }
+
 export type Env = {
   /** Set in Cloudflare as a secret (see docs/deployment.md). Never in a file. */
   SPOONACULAR_API_KEY?: string
+  /**
+   * How often one visitor may ask for something that costs Spoonacular points, or read a recipe link.
+   * Answers we already have (kept for an hour) don't count. It stops one person, or a script, using up
+   * the whole day's free allowance for everyone.
+   */
+  RECIPE_LIMIT?: RateLimiter
+}
+
+/** Who's asking, for the rate limit: their internet address, as Cloudflare sees it. */
+function visitor(request: Request): string {
+  return request.headers.get('cf-connecting-ip') ?? 'unknown'
+}
+
+/** True when this visitor has asked too often in the last minute. Never blocks if the limiter itself fails. */
+async function tooMany(request: Request, env: Env): Promise<boolean> {
+  if (!env.RECIPE_LIMIT) return false
+  try {
+    const { success } = await env.RECIPE_LIMIT.limit({ key: visitor(request) })
+    return !success
+  } catch {
+    return false
+  }
+}
+
+/** Asked too often: wait a minute. Told apart from "today's allowance is used up" (limit). */
+function slowDown(): Response {
+  return new Response(JSON.stringify({ problem: 'unavailable', detail: 'too-many' }), {
+    status: 429,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '60' },
+  })
 }
 
 /** Answers are kept for an hour, so looking at the same recipe twice doesn't use up the daily allowance. */
@@ -54,7 +87,10 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
   if (request.method !== 'GET') return json({ problem: 'not-found' }, 405)
 
   // Reading a recipe from a link needs no Spoonacular key, and uses none of its points.
-  if (url.pathname.replace(/\/$/, '') === '/api/import') return importFromLink(url.searchParams.get('url') ?? '')
+  if (url.pathname.replace(/\/$/, '') === '/api/import') {
+    if (await tooMany(request, env)) return slowDown()
+    return importFromLink(url.searchParams.get('url') ?? '')
+  }
 
   const match = url.pathname.match(/^\/api\/(recipes|plan-recipes)(?:\/(\d+|bulk))?\/?$/)
   if (!match || (match[1] === 'plan-recipes' && match[2])) return problem('not-found')
@@ -73,6 +109,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response | 
   const cacheKey = new Request(url.toString(), { method: 'GET' })
   const cached = await cache?.match(cacheKey)
   if (cached) return cached
+  // Only questions that would reach Spoonacular count towards the limit.
+  if (await tooMany(request, env)) return slowDown()
 
   try {
     const filters = filtersFromParams(url.searchParams)

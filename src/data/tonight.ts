@@ -13,7 +13,7 @@ import {
 } from './planner'
 import { loadPreferences } from './preferences'
 import { whereItWent } from './skip'
-import { isOnline } from './onlineRecipes'
+import { isOnline, onlineStatus, type OnlineStatus } from './onlineRecipes'
 
 export type TonightMeal = {
   /** The recipe in the planner, so Start cooking knows what to cook. */
@@ -28,6 +28,8 @@ export type TonightMeal = {
   /** Which meal it is in the plan, so Skip tonight knows what to skip. Missing in the made-up sample. */
   meal?: MealType
   day?: DayKey
+  /** A recipe from our library that isn't here: still coming ('loading'), or why it couldn't come. */
+  missing?: OnlineStatus
 }
 
 /** Something to do now for a meal that's coming up (shown as a yellow sticky note). */
@@ -82,16 +84,18 @@ export function tonightFrom(plan: Plan, today: Date): TonightPlan | null {
   // A Spoonacular recipe that hasn't arrived yet: show the meal while it loads.
   const loading = planned && !recipe && isOnline(planned.recipeId)
   if (planned && (recipe || loading)) {
+    const missing = recipe ? undefined : onlineStatus([planned.recipeId])
     return {
       meal: {
         recipeId: planned.recipeId,
-        name: recipe ? recipe.name : "Getting tonight's recipe…",
+        name: recipe ? recipe.name : missing === 'loading' ? "Getting tonight's recipe…" : "Tonight's recipe didn't load",
         time: times[planned.meal],
         minutes: recipe ? recipe.minutes : 0,
         serves: plan.people ?? loadPreferences().people,
         diet: [],
         meal: planned.meal,
         day: key,
+        ...(missing ? { missing } : {}),
       },
       prep,
       useSoon,

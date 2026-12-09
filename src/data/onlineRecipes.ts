@@ -1,7 +1,8 @@
 // Spoonacular recipes in a plan. Spoonacular's free plan lets us keep its recipes for an hour, so a
 // plan keeps only each recipe's number ("sp:12345") and the recipe itself is fetched again when it's
 // needed (decided 7 December 2026). Fetched recipes are kept on the phone for up to an hour, then
-// dropped. Our server (worker/) also keeps them for an hour, so a reload doesn't use the allowance.
+// dropped, so opening the app again within the hour costs nothing. Our server (worker/) also keeps
+// them for an hour, so a reload doesn't use the allowance.
 import { useEffect, useSyncExternalStore } from 'react'
 import type { PlanRecipe } from './recipeBook'
 import { fullDiet, needsFrom } from './recipeRules'
@@ -33,7 +34,8 @@ const failed = new Map<string, RecipeProblem>()
 
 function storage(): Storage | null {
   try {
-    return window.sessionStorage
+    // The phone, not just this tab: a fresh open within the hour doesn't fetch (and pay for) them again.
+    return window.localStorage
   } catch {
     return null
   }
@@ -128,6 +130,32 @@ export async function fetchOnline(ids: string[]): Promise<void> {
 }
 
 export type OnlineStatus = 'ready' | 'loading' | RecipeProblem
+
+/**
+ * What to say when a recipe from our library isn't here, for each reason. Running out of the day's
+ * look-ups isn't a signal problem, so it says so, and that the recipe is back tomorrow.
+ */
+export function missingRecipeWords(status: OnlineStatus): { title: string; text: string } {
+  switch (status) {
+    case 'ready':
+    case 'loading':
+      return { title: 'Getting your recipe…', text: 'Just a moment.' }
+    case 'limit':
+      return {
+        title: 'Back tomorrow',
+        text: "This recipe comes from our recipe library, and we've used up today's look-ups. It'll be back tomorrow. Cooking now? Swap it for one of your recipes.",
+      }
+    case 'not-found':
+      return { title: 'This recipe has gone', text: "Our recipe library doesn't have it any more. Swap it for another meal." }
+    case 'not-set-up':
+      return { title: 'Recipe library not switched on', text: "Recipes from our library aren't switched on yet. Swap it for one of your recipes." }
+    default:
+      return {
+        title: "We couldn't get this recipe",
+        text: 'It comes from our recipe library, which needs a signal. Check your connection and try again.',
+      }
+  }
+}
 
 /** Whether every Spoonacular recipe in this list is here. */
 export function onlineStatus(ids: string[]): OnlineStatus {

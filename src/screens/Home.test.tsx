@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { freshProgress, saveProgress } from '../data/cook'
+import { fetchOnline, forgetOnline } from '../data/onlineRecipes'
 import { readSavedPlan, savePlan } from '../data/planner'
 import { emptyListState, saveListState } from '../data/shoppingList'
 import { dinnersFrom } from '../test/plans'
@@ -223,5 +224,30 @@ describe('Home: tapping a meal', () => {
     const thursday = new Date(2026, 11, 3)
     render(<Home plan={dinnersFrom(thursday, ['curry', 'stir-fry'])} today={thursday} />)
     expect(screen.getByRole('link', { name: 'Beef & broccoli stir-fry' })).toHaveAttribute('href', '/meal/stir-fry')
+  })
+})
+
+describe("Home: tonight's recipe from our library didn't come", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    forgetOnline()
+  })
+
+  it("says the day's look-ups are used up, instead of waiting forever", async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ problem: 'limit' }), { status: 429 })))
+    await fetchOnline(['sp:716429'])
+    render(<Home plan={dinnersFrom(wednesday, ['sp:716429'])} today={wednesday} />)
+    expect(screen.getByRole('heading', { name: "Tonight's recipe didn't load" })).toBeInTheDocument()
+    expect(screen.getByText('Back tomorrow')).toBeInTheDocument()
+    expect(screen.getByText(/used up today's look-ups/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Start cooking' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Skip tonight' })).toBeInTheDocument()
+  })
+
+  it('blames the signal only when the library could not be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('offline'))))
+    await fetchOnline(['sp:716429'])
+    render(<Home plan={dinnersFrom(wednesday, ['sp:716429'])} today={wednesday} />)
+    expect(screen.getByText(/Check your connection/)).toBeInTheDocument()
   })
 })
