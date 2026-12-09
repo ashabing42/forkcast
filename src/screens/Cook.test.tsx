@@ -48,7 +48,7 @@ describe('Cook mode recipe', () => {
     expect(amount('cheddar')).toBe('55 g')
     expect(amount('basmati rice')).toBe('95 g')
     expect(amount('salt')).toBe('½ pinch')
-    expect(amount('eggs')).toBe('1')
+    expect(amount('egg')).toBe('1')
     expect(forTwo.steps).toEqual(['Cook it.'])
     forgetOnline()
   })

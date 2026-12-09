@@ -42,6 +42,8 @@ type Food = {
   gramsEach?: number
   /** What a cup of it weighs, for recipes that measure in cups. */
   gramsPerCup?: number
+  /** What one tin holds (g or ml), so "400 g chopped tomatoes" and "1 tin" add up, and the list says "2 tins". */
+  tin?: number
 }
 
 const foods: Record<string, Food> = {
@@ -91,9 +93,9 @@ const foods: Record<string, Food> = {
   'tortilla wrap': { section: 'bakery' },
 
   // Tins and jars
-  chickpeas: { section: 'tins' },
-  'chopped tomatoes': { section: 'tins' },
-  'coconut milk': { section: 'tins' },
+  chickpeas: { section: 'tins', tin: 400 },
+  'chopped tomatoes': { section: 'tins', tin: 400 },
+  'coconut milk': { section: 'tins', tin: 400 },
   'tinned sweetcorn': { section: 'tins' },
   'tinned tuna': { section: 'tins' },
 
@@ -132,15 +134,87 @@ const foods: Record<string, Food> = {
   'ground turmeric': { section: 'herbs-spices' },
   salt: { section: 'herbs-spices' },
   'vegetable stock cube': { section: 'herbs-spices' },
+  'vegetable stock': { section: 'herbs-spices' },
+  'chicken stock': { section: 'herbs-spices' },
 
   // Frozen
   'frozen berries': { section: 'frozen' },
   'frozen peas': { section: 'frozen' },
 }
 
-/** The name we file a food under: lower case, single spaces. */
+/**
+ * Other ways recipes say a food we know, so they're added together on the list: "garbanzo beans" are
+ * chickpeas, "medium curry paste" is curry paste. Spoonacular's (American) names are here too.
+ */
+const sameAs: Record<string, string> = {
+  'canned tomatoes': 'chopped tomatoes',
+  'tinned tomatoes': 'chopped tomatoes',
+  'tinned chopped tomatoes': 'chopped tomatoes',
+  'canned chopped tomatoes': 'chopped tomatoes',
+  'diced tomatoes': 'chopped tomatoes',
+  'canned diced tomatoes': 'chopped tomatoes',
+  'garbanzo beans': 'chickpeas',
+  'canned chickpeas': 'chickpeas',
+  'tinned chickpeas': 'chickpeas',
+  'clove garlic': 'garlic clove',
+  'cloves garlic': 'garlic clove',
+  'garlic cloves': 'garlic clove',
+  'medium curry paste': 'curry paste',
+  'mild curry paste': 'curry paste',
+  'grated parmesan': 'parmesan',
+  'parmesan cheese': 'parmesan',
+  'scallion': 'spring onion',
+  'green onion': 'spring onion',
+  'red bell pepper': 'red pepper',
+  'extra virgin olive oil': 'olive oil',
+  'ground beef': 'beef mince',
+  'minced beef': 'beef mince',
+  'boneless skinless chicken breast': 'chicken breast',
+  'boneless skinless chicken thigh': 'chicken thigh',
+  'kosher salt': 'salt',
+  'sea salt': 'salt',
+  'ground black pepper': 'black pepper',
+  'ginger': 'fresh ginger',
+  'yellow onion': 'onion',
+  'brown onion': 'onion',
+  'lemons': 'lemon',
+}
+
+/** Words that say how a food is prepared, not what it is: "finely chopped onion" is onion. */
+const preparedAs = new Set(['fresh', 'chopped', 'diced', 'minced', 'sliced', 'grated', 'finely', 'roughly', 'large', 'medium', 'small', 'ripe', 'peeled'])
+
+/** A food we know by this name, or by its one-of form: "eggs" → "egg", "tomatoes" → "tomato". */
+function knownAs(name: string): string | null {
+  for (const form of [name, name.replace(/es$/, ''), name.replace(/s$/, '')]) {
+    const k = sameAs[form] ?? form
+    if (foods[k]) return k
+  }
+  return null
+}
+
+/**
+ * The name we file a food under, so the same food from different recipes ends up on one line and
+ * matches the pantry: lower case, single spaces, no notes in brackets or after a comma
+ * ("chickpeas (1 tin), drained" → "chickpeas"), and the name we know it by
+ * ("garlic cloves" → "garlic clove", "finely chopped onion" → "onion"). Foods we don't know keep their name.
+ */
 export function foodKey(name: string) {
-  return name.trim().toLowerCase().replace(/\s+/g, ' ')
+  const simple = name.trim().toLowerCase().replace(/\s+/g, ' ')
+  const plain =
+    simple
+      .replace(/\([^)]*\)/g, ' ')
+      .split(',')[0]
+      .replace(/\s+/g, ' ')
+      .trim() || simple
+  const known = knownAs(plain)
+  if (known) return known
+  // Take off how it's prepared, a word at a time, as long as what's left is a food we know.
+  const words = plain.split(' ')
+  for (let i = 1; i < words.length && preparedAs.has(words[i - 1]); i++) {
+    const rest = knownAs(words.slice(i).join(' '))
+    if (rest) return rest
+  }
+  return plain
 }
 
 export function food(name: string): Food {
@@ -154,10 +228,10 @@ export function food(name: string): Food {
 /** "onion" → "onions", "tomato" → "tomatoes". */
 export function plural(name: string) {
   const key = foodKey(name)
-  const known = foods[key]?.plural
-  if (known) return known
+  const known = foods[key]
+  if (known?.plural && name.trim().toLowerCase() === key) return known.plural
   // Already plural: recipes often say "2 garlic cloves" or "3 eggs", filed as "garlic clove" and "egg".
-  if (!foods[key] && (foods[key.replace(/es$/, '')] || foods[key.replace(/s$/, '')])) return name
+  if (known && name.trim().toLowerCase().replace(/\s+/g, ' ') !== key) return name
   if (/(s|sh|ch|x)$/.test(name)) return `${name}es`
   return `${name}s`
 }

@@ -123,3 +123,15 @@ describe('Pantry', () => {
     expect(readPantry().milk).toBeUndefined()
   })
 })
+
+describe('pantries saved before food names were tidied', () => {
+  it('still match the list: "garlic cloves" is filed as garlic clove', () => {
+    window.localStorage.setItem(
+      'forkcast:pantry',
+      JSON.stringify({ 'garlic cloves': { key: 'garlic cloves', name: 'Garlic cloves', status: 'have', keepStocked: false, onList: false } }),
+    )
+    window.dispatchEvent(new CustomEvent('forkcast:came-from-account', { detail: 'pantry' }))
+    expect(readPantry()['garlic clove']).toMatchObject({ key: 'garlic clove', name: 'Garlic cloves', status: 'have' })
+    expect(readPantry()['garlic cloves']).toBeUndefined()
+  })
+})
