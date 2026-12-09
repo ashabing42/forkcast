@@ -53,7 +53,7 @@ export function MealRecipe({ recipeId, plan }: MealRecipeProps) {
       <BackHome />
 
       <article className="recipe-card recipe-card--left meal-recipe__card">
-        <DishImage className="recipe-card__photo meal-recipe__photo" src={planned?.image} fallback={<PhotoPlaceholder />} />
+        <DishImage className="recipe-card__photo meal-recipe__photo" src={planned?.image} eager fallback={<PhotoPlaceholder />} />
         <div className="recipe-card__paper meal-recipe__paper">
           <h1 className="meal-recipe__line meal-recipe__title">{recipe.name}</h1>
           <p className="meal-recipe__line meal-recipe__facts">
