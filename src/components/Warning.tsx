@@ -2,12 +2,22 @@ import type { ReactNode } from 'react'
 import { ClockIcon } from './icons'
 import './Warning.css'
 
-/** Pinky red, for real problems only, like food about to go off. One short sentence. */
-export function Warning({ children }: { children: ReactNode }) {
+type WarningProps = {
+  /** A short bold first line, when the message needs one: "We couldn't get this recipe". */
+  title?: string
+  /** One short sentence that says what to do. */
+  children: ReactNode
+}
+
+/** Pinky red, for important things: a reminder to do something, something that changed, a problem. */
+export function Warning({ title, children }: WarningProps) {
   return (
-    <p className="warning" role="note">
+    <div className="warning" role="note">
       <ClockIcon />
-      <span>{children}</span>
-    </p>
+      <p className="warning__text">
+        {title && <strong className="warning__title">{title}</strong>}
+        <span>{children}</span>
+      </p>
+    </div>
   )
 }

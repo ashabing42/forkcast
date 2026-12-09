@@ -2,6 +2,7 @@ import { ButtonLink } from '../components/Button'
 import { BackIcon, PlayIcon } from '../components/icons'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { StickyNote } from '../components/StickyNote'
+import { Warning } from '../components/Warning'
 import { cookRecipe, savedProgress, type CookRecipe } from '../data/cook'
 import { isOnline, missingRecipeWords, useOnlineRecipes } from '../data/onlineRecipes'
 import { recipeById, type Plan } from '../data/planner'
@@ -35,9 +36,9 @@ export function MealRecipe({ recipeId, plan }: MealRecipeProps) {
         {loading ? (
           <StickyNote title="Getting your recipe…">Just a moment.</StickyNote>
         ) : isOnline(recipeId) ? (
-          <StickyNote title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</StickyNote>
+          <Warning title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</Warning>
         ) : (
-          <StickyNote title="We can't find that recipe">It may have been swapped out of your plan.</StickyNote>
+          <Warning title="We can't find that recipe">It may have been swapped out of your plan.</Warning>
         )}
       </main>
     )

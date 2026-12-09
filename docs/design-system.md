@@ -218,6 +218,7 @@ Pinky red, for important things:
 - something that went wrong: a recipe page we could not read, a recipe that wouldn't load.
 
 - `--warn` text and icon on `--warn-bg`, 12px corners, one short sentence.
+- It can have a short bold first line when the problem needs a name ("We couldn't get this recipe", "Some recipes didn't load"). "Getting your recipe…" is what's happening, so it stays a sticky note.
 - Say what to do if there is something to do.
 - Never use it for decoration or tips (those are sticky notes). If everything is red, nothing is.
 

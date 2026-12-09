@@ -150,7 +150,7 @@ function MenuCard({ meal, today, onSkip }: { meal: TonightMeal; today: Date; onS
       </RecipeCard>
 
       {/* Tonight's recipe comes from our library and couldn't be fetched: say why, instead of waiting forever. */}
-      {broken && <StickyNote title={broken.title}>{broken.text}</StickyNote>}
+      {broken && <Warning title={broken.title}>{broken.text}</Warning>}
 
       <div className="home__actions">
         {!broken && (
