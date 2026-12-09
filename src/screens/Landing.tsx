@@ -59,6 +59,18 @@ const faqs: [string, string][] = [
     "There are no boxes and nothing to order days ahead. Forkcast plans with the dishes you know and what's already at home, and you shop wherever you like. That means less planning and less waste, without paying for a box.",
   ],
   [
+    'Will it help me eat healthier?',
+    "Most of us know what we should be eating. What gets in the way is time and headspace, not willpower. Cooking at home is usually healthier than takeaway or ready meals, and Forkcast makes it the easy option: your week is planned, the ingredients are in, and the prep is remembered for you. It doesn't tell you what's healthy. It helps you eat the way you already want to.",
+  ],
+  [
+    'Is it a diet app or a meal plan?',
+    "No. Forkcast won't tell you what to eat or which diet to follow. You choose the dishes: your own recipes, or ones you add. It just makes it easier to stick to the food you already know is good for you, by planning your week, writing the shopping list and keeping track of what's in your kitchen. If you don't eat meat or have an allergy, tell it once and it plans around that.",
+  ],
+  [
+    'Does it count calories or nutrition?',
+    "No. There are no calories, macros or nutrition scores, and it isn't a nutritionist. It just makes it easier to cook your own meals at home.",
+  ],
+  [
     'I always follow a recipe. Is it for me?',
     "Yes, it's made for that. Every meal comes with its recipe: your own favourites, or one of our simple starter recipes. Forkcast does the planning and the list, so you only have to cook.",
   ],
@@ -190,8 +202,8 @@ export function Landing() {
               <div className="landing__promise">
                 <h3>Easier homemade food</h3>
                 <p>
-                  The ingredients are in, the prep is done, the recipe is on screen. A healthy dinner at home becomes the
-                  easy choice, not the takeaway.
+                  You know what you want to eat. Forkcast keeps the ingredients in and the prep on track, so a
+                  home-cooked meal wins over takeaway.
                 </p>
               </div>
             </div>
