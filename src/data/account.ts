@@ -5,7 +5,7 @@
 // Without them, sign-in simply isn't offered and the app works as before, on this phone only.
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
-import { PLAN_SAVED, readSavedPlan, savePlan, type Plan } from './planner'
+import { PLAN_SAVED, planChangedAt, readSavedPlan, savePlan, type Plan } from './planner'
 import {
   lastChanged,
   markSent,
@@ -71,14 +71,14 @@ function start() {
   sb.auth.getSession().then(({ data }) => {
     set({ ready: true, user: toUser(data.session?.user) })
     if (data.session) {
-      void syncPlan(data.session.user.id)
+      void syncPlan(sb, data.session.user.id)
       void syncSaved(sb, data.session.user.id)
     }
   })
   sb.auth.onAuthStateChange((event, session) => {
     set({ ready: true, user: toUser(session?.user) })
     if (event === 'SIGNED_IN' && session) {
-      void syncPlan(session.user.id)
+      void syncPlan(sb, session.user.id)
       void syncSaved(sb, session.user.id)
     }
   })
@@ -88,7 +88,7 @@ function start() {
     if (!sb2) return
     void sb2.auth.getUser().then(({ data }) => {
       const plan = readSavedPlan()
-      if (data.user && plan) void uploadPlan(data.user.id, plan)
+      if (data.user && plan) void uploadPlan(sb2, data.user.id, plan, planChangedAt() || Date.now())
     })
   })
   // The pantry, list and cooking: send a copy a moment after each change (one send for a quick run of ticks).
@@ -108,7 +108,10 @@ function start() {
   })
   // Back from no signal, or back in the app after a while: catch up both ways.
   const catchUp = () => void signedInId(sb).then((id) => {
-      if (id) void syncSaved(sb, id)
+      if (id) {
+        void syncPlan(sb, id)
+        void syncSaved(sb, id)
+      }
     })
   window.addEventListener('online', catchUp)
   document.addEventListener('visibilitychange', () => {
@@ -145,22 +148,46 @@ export async function signOut() {
   await supabase()?.auth.signOut()
 }
 
-async function uploadPlan(userId: string, plan: Plan) {
-  await supabase()
-    ?.from('plans')
-    .upsert({ user_id: userId, plan, updated_at: new Date().toISOString() })
+async function uploadPlan(sb: SavedTable, userId: string, plan: Plan, changedAt: number) {
+  try {
+    await sb.from('plans').upsert({ user_id: userId, plan, updated_at: new Date(changedAt).toISOString() })
+  } catch {
+    // No signal: it goes up next time.
+  }
 }
 
+let syncingPlan: Promise<void> | null = null
+
 /**
- * Right after signing in: the plan made on this phone goes into your account (so it carries over).
- * If this phone has none, the plan in your account comes down instead.
+ * Brings the plan on this phone and the one in your account level: whichever changed last wins, so
+ * opening the app on an old phone never replaces a newer plan made on another. A sample plan from
+ * getting started never replaces a plan already in your account. If the account can't be reached,
+ * nothing is changed either way.
  */
-async function syncPlan(userId: string) {
-  const local = readSavedPlan()
-  if (local) return uploadPlan(userId, local)
-  const { data } = (await supabase()?.from('plans').select('plan').eq('user_id', userId).maybeSingle()) ?? {}
-  const remote = (data as { plan?: Plan } | null)?.plan
-  if (remote && Array.isArray(remote.days)) savePlan(remote, { quiet: true })
+export function syncPlan(sb: SavedTable, userId: string): Promise<void> {
+  syncingPlan ??= (async () => {
+    try {
+      const local = readSavedPlan()
+      const localAt = local && !local.sample ? planChangedAt() : 0
+      const { data, error } = await sb.from('plans').select('plan, updated_at').eq('user_id', userId).maybeSingle()
+      if (error) return
+      const row = data as { plan?: Plan; updated_at?: string } | null
+      const remote = row?.plan && Array.isArray(row.plan.days) && row.plan.days.length ? row.plan : null
+      const remoteAt = Date.parse(row?.updated_at ?? '') || 0
+      if (remote && (!local || remoteAt > localAt)) {
+        savePlan(remote, { quiet: true, changedAt: remoteAt })
+        // Screens draw the plan from the phone: tell them to look again.
+        set({})
+      } else if (local && (!remote || localAt > remoteAt)) {
+        await uploadPlan(sb, userId, local, localAt || Date.now())
+      }
+    } catch {
+      // No signal. Try again when it's back.
+    } finally {
+      syncingPlan = null
+    }
+  })()
+  return syncingPlan
 }
 
 // --- The pantry, the shopping list and cooking ----------------------------------------------------

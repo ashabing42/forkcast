@@ -81,7 +81,8 @@ export function FirstPlan({ today }: { today?: Date }) {
       setNothingFits(true)
       return false
     }
-    savePlan(plan)
+    // A sample plan: if you then sign in to an account that already has a plan, that one wins.
+    savePlan({ ...plan, sample: true })
     return true
   }
 

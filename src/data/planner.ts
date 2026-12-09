@@ -157,6 +157,11 @@ export type Plan = {
   /** Every recipe that fitted, for each meal, in the order they're offered. Swaps pick from these. */
   pools?: Partial<Record<MealType, string[]>>
   notes?: PlanNote[]
+  /**
+   * Made from the sample recipes at the end of getting started. On a phone you sign in on, a plan
+   * already in your account always wins over a sample one.
+   */
+  sample?: boolean
 }
 
 /** The least a planner needs to know about a recipe to pick it. Spoonacular results have no ingredients yet. */
@@ -299,13 +304,29 @@ export function recipeIdsIn(plan: Plan): string[] {
 /** Announced whenever the plan changes, so a signed-in account can keep a copy. */
 export const PLAN_SAVED = 'forkcast:plan-saved'
 
-export function savePlan(plan: Plan, { quiet = false }: { quiet?: boolean } = {}) {
+const PLAN_CHANGED_KEY = 'forkcast:changed:plan'
+
+/**
+ * Saves the plan on the phone, and when it changed (so the newest plan wins between your phones).
+ * quiet: it came from your account, so it isn't sent back up; changedAt is when it changed there.
+ */
+export function savePlan(plan: Plan, { quiet = false, changedAt }: { quiet?: boolean; changedAt?: number } = {}) {
   try {
     storage()?.setItem(PLAN_KEY, JSON.stringify(plan))
+    storage()?.setItem(PLAN_CHANGED_KEY, String(changedAt ?? Date.now()))
   } catch {
     // Not saved, but the plan still shows on screen.
   }
   if (!quiet) window.dispatchEvent(new Event(PLAN_SAVED))
+}
+
+/** When the plan on this phone last changed (milliseconds), or 0 if we don't know (saved before we kept this). */
+export function planChangedAt(): number {
+  try {
+    return Number(storage()?.getItem(PLAN_CHANGED_KEY)) || 0
+  } catch {
+    return 0
+  }
 }
 
 /** The plan made on this phone, or null if there isn't one. */
