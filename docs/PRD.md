@@ -52,7 +52,7 @@ No other technical choices are made in this document.
    2. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start, so it's just **Next**. No skip; nothing picked counts as oven and hob.
    3. **When are we cooking?** One screen: when to start (**Today**, **Tomorrow** or **Pick a date**; today is allowed here), how many days, and which days (every day is on; tap a day to switch it off).
    4. **Who's eating, and when?** How many people (1 to 12, starts at 2; saved as the Account number too) and which meals.
-   5. **Your sample plan.** A sticky note, "Sample plan": "Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your own. We'll show you an example meal plan for your week." Two buttons, and both make the plan from the sample recipes:
+   5. **Your sample plan.** A pop-up notice in front of step 4 (the app greyed out behind it; decided by Aisling, 8 December 2026), titled "Your sample plan": "Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your own. We'll show you an example meal plan for your week." Two buttons, and both make the plan from the sample recipes:
       - **Log in to add recipes** (the main button): signs in with Google, then opens **Add a recipe** (3.2.2). The sample plan is waiting on home.
       - **See sample plan**: goes to home.
 3. **Home** (What's cooking?, the bowl in the middle of the bar), with the sample plan below tonight's meal.
@@ -235,7 +235,7 @@ Forkcast tracks food in two places:
 - Pantry items don't need exact amounts. "Have it" is enough for things like spices. Amounts are tracked where they matter (e.g. 300 g rice left).
 - **Adding by hand asks how much (decided, December 2026):** a number and a unit (g, kg, ml, litres or items), with the likely unit picked already. The sheet has one button, **Add to pantry** (or **Save**), and **Cancel**. Leave the amount empty and it's added as "Some" (changed December 2026, replacing "Skip, I just have some"). The amount can be changed by tapping the item's name. "Have it" on the list stays one tap and doesn't ask.
 - **Ran out (decided, December 2026):** the button and section say **Ran out**, not "Run out". Tapping it opens a sheet: **Add to list now** or **When a plan needs it** (or Cancel). Keep stocked items skip the question and go on the list.
-- **How it looks (decided, December 2026):** items grouped by type (rice, pasta and dry food; oils, sauces and spreads; herbs, spices and stock; tins and jars; fridge, freezer and fresh), each with a **Ran out** button and "About 500 g" when you've said how much, or "Some" when you haven't. Tapping a name opens a sheet with the amount, the **Keep this stocked** switch and **Remove from pantry**. Marking Ran out shows a confirmation with **Undo**.
+- **How it looks (decided, December 2026):** items grouped by type (rice, pasta and dry food; oils, sauces and spreads; herbs, spices and stock; tins and jars; fridge, freezer and fresh), each with a **Ran out** button and "About 500 g" when you've said how much, or "Some" when you haven't. Tapping a name opens a sheet with the amount, the **Keep this stocked** switch and **Remove from pantry**. Marking Ran out, or Remove from pantry, shows a red Undo message at the top: one for each tap, each gone after 5 seconds (decided by Aisling, 8 December 2026).
 
 ---
 

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { BackIcon } from '../components/icons'
+import { PopupNotice } from '../components/PopupNotice'
 import { WhenCookingQuestion, WhoIsEatingQuestion } from '../components/PlanQuestions'
 import { useWhenCooking } from '../components/useWhenCooking'
 import { signIn, useAccount } from '../data/account'
@@ -17,7 +18,7 @@ const FIRST_STEP = 3
 /**
  * The end of getting started (PRD 3.1): your first plan, made from our sample recipes.
  * Step 3: when to start, how many days and which days, on one screen (today is allowed).
- * Step 4: how many people and which meals. Step 5: the sample plan note, with two ways on:
+ * Step 4: how many people and which meals. Step 5: the sample plan note pops up in front, with two ways on:
  * "Log in to add recipes" (makes the plan, signs you in, then opens Add a recipe) or
  * "See sample plan" (makes the plan and goes home). Either way the plan is waiting on home.
  */
@@ -97,25 +98,17 @@ export function FirstPlan({ today }: { today?: Date }) {
     if (account.available && !account.user) void signIn()
   }
 
+  // Step 5 isn't a page of its own: the sample plan note pops up in front of step 4, because
+  // it's the end of getting started, not one more question.
+  const showing = step === 5 ? 4 : step
   let question: string
   let body: ReactNode
-  if (step === 3) {
+  if (showing === 3) {
     question = 'When are we cooking?'
     body = <WhenCookingQuestion when={when} />
-  } else if (step === 4) {
+  } else {
     question = 'Who’s eating, and when?'
     body = <WhoIsEatingQuestion people={people} onPeople={setPeople} meals={meals} onToggleMeal={toggleMeal} />
-  } else {
-    question = 'Your sample plan'
-    body = (
-      <aside className="sticky-note sticky-note--left">
-        <h2 className="sticky-note__title">Sample plan</h2>
-        <p className="sticky-note__body">
-          Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your
-          own. We'll show you an example meal plan for your week.
-        </p>
-      </aside>
-    )
   }
 
   return (
@@ -145,27 +138,49 @@ export function FirstPlan({ today }: { today?: Date }) {
         {body}
       </section>
 
-      <div className="new-plan__bottom">
-        {problem && (
-          <p className="new-plan__problem" role="status">
-            {problem}
-          </p>
-        )}
-        {step < GETTING_STARTED_STEPS ? (
+      {/* Behind the pop-up there's no Next: the pop-up's buttons are the way on. */}
+      {step < 5 && (
+        <div className="new-plan__bottom">
+          {problem && (
+            <p className="new-plan__problem" role="status">
+              {problem}
+            </p>
+          )}
           <Button variant="primary" onClick={goNext} disabled={problem !== null}>
             Next
           </Button>
-        ) : (
-          <>
-            <Button variant="primary" onClick={() => void logInToAddRecipes()} disabled={making || nothingFits}>
-              {making ? 'Finding recipes…' : 'Log in to add recipes'}
-            </Button>
-            <Button onClick={() => void seeSamplePlan()} disabled={making || nothingFits}>
-              See sample plan
-            </Button>
-          </>
-        )}
-      </div>
+        </div>
+      )}
+
+      {step === 5 && (
+        <PopupNotice
+          title="Your sample plan"
+          onClose={goBack}
+          actions={
+            <>
+              {problem && (
+                <p className="new-plan__problem" role="status">
+                  {problem}
+                </p>
+              )}
+              <Button variant="primary" onClick={() => void logInToAddRecipes()} disabled={making || nothingFits}>
+                {making ? 'Finding recipes…' : 'Log in to add recipes'}
+              </Button>
+              <Button onClick={() => void seeSamplePlan()} disabled={making || nothingFits}>
+                See sample plan
+              </Button>
+              <button type="button" className="text-link" onClick={goBack}>
+                Back
+              </button>
+            </>
+          }
+        >
+          <p>
+            Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your own.
+            We'll show you an example meal plan for your week.
+          </p>
+        </PopupNotice>
+      )}
     </main>
   )
 }

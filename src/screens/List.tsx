@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Button, ButtonLink } from '../components/Button'
 import { CrossIcon, TrolleyIcon } from '../components/icons'
 import { BottomSheet } from '../components/BottomSheet'
-import { Confirmation } from '../components/Confirmation'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
+import { useUndoMessages } from '../components/useUndoMessages'
 import { InfoBox } from '../components/EmptyState'
 import { offlineText, useOnline } from '../data/online'
 import { signIn, useAccount } from '../data/account'
@@ -42,16 +42,16 @@ function ShoppingList({ plan }: { plan: Plan }) {
   const askToSignIn = account.available && account.ready && !account.user
   // Signed out, "Have it" asks you to sign in first: the pantry is kept in your account.
   const [signInFirst, setSignInFirst] = useState(false)
-  const [moved, setMoved] = useState<{ title: string; undo: () => void } | null>(null)
+  const undo = useUndoMessages()
 
   const haveIt = (items: ListLine[]) => {
     if (askToSignIn) {
       setSignInFirst(true)
       return
     }
-    const undo = putInPantry(items)
+    const putBack = putInPantry(items)
     const title = items.length === 1 ? `${items[0].name} is in your pantry.` : 'In your pantry.'
-    setMoved({ title, undo })
+    undo.show({ title, text: "It's off the list.", onUndo: putBack })
   }
   const online = useOnline()
 
@@ -93,17 +93,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
 
       {!online && <InfoBox>{offlineText}</InfoBox>}
 
-      {moved && (
-        <Confirmation
-          title={moved.title}
-          onUndo={() => {
-            moved.undo()
-            setMoved(null)
-          }}
-        >
-          It's off the list.
-        </Confirmation>
-      )}
+      {undo.messages}
 
       {waiting && (
         <StickyNote title={waiting === 'loading' ? 'Getting your recipes…' : "Some recipes didn't load"} tilt="right">
@@ -213,7 +203,9 @@ function ShoppingList({ plan }: { plan: Plan }) {
             <ul className="list__rows">
               {state.extras.map((x) => (
                   <ShoppingRow key={x.key} name={x.name} ticked={ticked(x.key)}>
-                    <button type="button" className="list__remove" aria-label={`Remove ${x.name}`} onClick={() => removeExtra(x.key)}>
+                    <button type="button" className="list__remove" aria-label={`Remove ${x.name}`} onClick={() =>
+                        undo.show({ title: `${x.name}: taken off`, text: "It's off the list.", onUndo: removeExtra(x.key) })
+                      }>
                       <CrossIcon size={20} />
                     </button>
                   </ShoppingRow>

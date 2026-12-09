@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+import { useModal } from './useModal'
 
 type BottomSheetProps = {
   /** Shown in the handwritten face at the top of the sheet. */
@@ -13,8 +14,6 @@ type BottomSheetProps = {
   actions?: ReactNode
 }
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
-
 /**
  * A panel that slides up over the screen for a quick choice.
  * Closes on Esc or a tap outside, keeps the keyboard inside while open,
@@ -22,42 +21,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  */
 export function BottomSheet({ title, label, onClose, children, actions }: BottomSheetProps) {
   const titleId = useId()
-  const sheet = useRef<HTMLDivElement>(null)
-  // The latest onClose, so the effect below runs only when the sheet opens.
-  const close = useRef(onClose)
-  useEffect(() => {
-    close.current = onClose
-  })
-
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null
-    sheet.current?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        close.current()
-        return
-      }
-      if (e.key !== 'Tab' || !sheet.current) return
-      const items = [...sheet.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
-      if (!items.length) return
-      const first = items[0]
-      const last = items[items.length - 1]
-      const at = document.activeElement
-      if (e.shiftKey && (at === first || at === sheet.current)) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && at === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      if (before?.isConnected) before.focus()
-    }
-  }, [])
+  const sheet = useModal(onClose)
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>

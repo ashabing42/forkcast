@@ -4,6 +4,7 @@ import { EmptyState, InfoBox } from '../components/EmptyState'
 import { BackIcon, ForwardIcon, TickIcon } from '../components/icons'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
+import { Warning } from '../components/Warning'
 import { shopSections, type ShopSection } from '../data/foods'
 import { fromDayKey, longDate, recipeById, type Plan } from '../data/planner'
 import { lineDetail } from '../data/shoppingList'
@@ -286,10 +287,11 @@ function Finished({ plan, got, notGot, inPantry }: { plan: Plan; got: number; no
         </section>
       )}
 
+      {/* Reminders to do something ahead are important: red, like on home. */}
       {prep.map((p) => (
-        <StickyNote key={p.text} title={p.when}>
-          {p.text}
-        </StickyNote>
+        <Warning key={p.text}>
+          {p.when}: {p.text.charAt(0).toLowerCase() + p.text.slice(1)}
+        </Warning>
       ))}
 
       <ButtonLink to="tonight" variant="primary">

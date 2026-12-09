@@ -17,10 +17,10 @@ A sunny country kitchen on your phone: plain white pages, a blue gingham tablecl
 | --- | --- | --- |
 | Main | `coral` with `on-coral` text | Primary buttons, ticks, progress, picked chips (border), finished section tabs, the logo fork |
 | Outline | `deep-coral` | Secondary and small buttons, links, icon buttons |
-| Picked / done | `coral-tint`, `coral-text` | Picked chips and options, confirmations |
+| Picked / done | `coral-tint`, `coral-text` | Picked chips and options, "done" confirmations (Saved, Marked as cooked) |
 | Accent | `blue`, `blue-tint` | Gingham, small info tags, the selected bottom tab, the current section tab |
-| Warning | `warn` on `warn-bg` | Real problems only |
-| Reminder | `on-note` on `note` | Sticky notes |
+| Important | `warn` on `warn-bg` | Reminders to do something, things that changed (Undo messages), problems |
+| How-to | `on-note` on `note` | Sticky notes: how the app works and what's happening |
 | Surfaces | `surface` (white), `card`, `card-line`, `line` | Page, cards, dividers |
 | Text | `ink`, `muted` | Warm browns, never pure black |
 | Photo | `photo`, `on-photo` | Grey dish placeholders |
@@ -28,7 +28,7 @@ A sunny country kitchen on your phone: plain white pages, a blue gingham tablecl
 Rules:
 - Coral is the main colour. Blue is the tablecloth and a few small accents, never a button fill.
 - No green anywhere.
-- Pinky red only for warnings; yellow only for sticky notes.
+- Pinky red only for important things (see Notices below); yellow only for sticky notes.
 - Text on coral is always dark (`on-coral`), never white.
 
 ## Type
@@ -71,14 +71,14 @@ Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Pl
 | `coral` | `#F7936F` | The main colour. Primary button fill, picked chips (border), ticks, progress bars, the logo fork, a finished section tab. Text on it is on-coral. |
 | `on-coral` | `#3A2416` | Text and icons on a coral fill. Never white on coral. |
 | `deep-coral` | `#A9452A` | Secondary buttons: 2px outline and label on white. Also text links and small icon buttons (swap, back). |
-| `coral-tint` | `#FFEDE5` | Background of a picked chip or option card, and of coral confirmations ("Swapped"). |
+| `coral-tint` | `#FFEDE5` | Background of a picked chip or option card, and of coral "done" confirmations ("Saved to My recipes"). |
 | `coral-text` | `#A3402A` | Text on coral-tint, and small reminder notes in a list ("You marked this as run out"). |
 | `blue` | `#2F5DA8` | Accent only: the selected bottom tab, the current section tab in shopping mode, small info tags (time, Keep stocked). Never a button fill. |
 | `blue-tint` | `#E6EDF8` | Background of small blue tags and the current section tab. |
 | `gingham` | `rgba(47,93,168,0.35)` | The gingham check in the 18px strip at the top of every screen, and in the logo tile. Decoration only. |
-| `warn-bg` | `#FFF1F0` | Background of real warnings only: food going off, something not bought, a page we could not read. |
-| `warn` | `#B23A48` | Text and icon on warn-bg. Pinky red. Never used for anything that is not a warning. |
-| `note` | `#FFF3B8` | Sticky notes: reminders and tips (Prep ahead, Before bed, Check you have these). |
+| `warn-bg` | `#FFF1F0` | Background of important notices only: a reminder to do something (take it out of the freezer), food going off, something that changed (Undo messages), something that went wrong. |
+| `warn` | `#B23A48` | Text, icon and border on warn-bg. Pinky red. Never used for tips or decoration. |
+| `note` | `#FFF3B8` | Sticky notes: how the app works and what's happening (Check if you have these at home, Getting your recipes…, Tip). |
 | `on-note` | `#3B2A1E` | Text on a sticky note. |
 | `surface` | `#FFFFFF` | Page background. Plain white, always. |
 | `card` | `#FFFDF6` | Recipe cards, plan days, list sections, settings groups. A warm off-white. |
@@ -150,6 +150,8 @@ Fonts (Google Fonts): Kalam 400/700, DM Sans 400/500/600/700.
 | `shadow-note` | `0 3px 8px rgba(80,50,20,0.12)` | Sticky notes. |
 | `shadow-sheet` | `0 -6px 24px rgba(58,36,22,0.18)` | Bottom sheets. |
 | `scrim` | `rgba(58,36,22,0.35)` | The dimmed screen behind a bottom sheet. |
+| `scrim-strong` | `rgba(58,36,22,0.55)` | The greyed-out app behind a pop-up notice. |
+| `shadow-popup` | `0 14px 34px rgba(40,25,10,0.32)` | A pop-up notice. |
 
 ## Components
 
@@ -183,22 +185,52 @@ A small label of information. Never tappable.
 - Coral tint (`--coral-text` on `--coral-tint`) for a fresh change, like "Just swapped" or "On your list".
 - 12px bold, fully round, 3px by 10px padding.
 
+### Notices: which one, when (decided by Aisling, 8 December 2026)
+
+Five kinds of message, each with one job. Pick by what the message is for, never by how it looks.
+
+| What it's for | Use | Looks like |
+| --- | --- | --- |
+| How the app works, or what it's doing right now | **StickyNote** | Yellow post-it, in the page |
+| Something important: do this, this changed, this went wrong | **Warning** | Pinky red box, in the page |
+| A change you might want back | **Undo message** | Pinky red, over the top of the screen, gone after 5 seconds |
+| A step that can't be undone | **BottomSheet** asking "Are you sure?" | Slides up from the bottom, screen dimmed |
+| A rare moment outside the everyday flow | **PopupNotice** | White card with a gingham top, in front of the greyed-out app |
+
+"It worked" with nothing to undo (Saved, Marked as cooked) is a coral **Confirmation**.
+
 ### StickyNote
 
-A yellow post-it for reminders and tips: Prep ahead, Before bed, Check you have these, "This is how it shows up".
+A yellow post-it for how the app works and what's happening: Check if you have these at home, Check you have these, Getting your recipes…, About this plan, Tip, Do ahead (on a recipe), Coming soon.
 
 - `--note` background, `--on-note` text, `--shadow-note`, 4px corners.
 - Tilted very slightly (about 0.6 to 0.8 degrees, either way).
 - Heading in the handwritten face at 20px, then one or two short lines in the body face.
-- It can hold a text link, but not a filled button. Never use yellow for warnings.
+- It can hold a text link, but never a button. Never use yellow for warnings, reminders to act or anything that went wrong.
+- Use the `StickyNote` component; don't build one by hand with its classes.
 
 ### Warning
 
-Pinky red, for real problems only: food about to go off, something not bought yet, a recipe page we could not read, the beef can't be moved again.
+Pinky red, for important things:
+- a reminder to do something: Before bed, take the beef out of the freezer (prep reminders on home and after shopping);
+- food about to go off, something not bought yet;
+- something that changed without you (a meal moved);
+- something that went wrong: a recipe page we could not read, a recipe that wouldn't load.
 
 - `--warn` text and icon on `--warn-bg`, 12px corners, one short sentence.
 - Say what to do if there is something to do.
-- Never use it for decoration, reminders or tips (those are sticky notes).
+- Never use it for decoration or tips (those are sticky notes). If everything is red, nothing is.
+
+### Undo message
+
+Right after a change you might want back: Ran out, Taken out of the pantry, In your pantry, Taken off the list, Tonight's skipped, a meal moved or swapped, a recipe deleted.
+
+- Pinky red: 2px `--warn` border on `--warn-bg`, 12px corners, `--shadow-card`. First line says what happened (bold), second what it changed. A pinky red outline **Undo** pill on the right.
+- Slides in over the top of the screen, just under the gingham strip. It doesn't push the page down.
+- One message for each change: tap Ran out three times and you get three. The newest is in front and the older ones peek out just under it, so a pile never covers more of the screen than one. At most 3 at once; the oldest goes first.
+- Each leaves by itself after 5 seconds; a thin line along its bottom runs down to show the time left. It stays while your finger or keyboard is on it.
+- On home, Undo puts back the plan from before the latest change only, so a new change replaces the message.
+- Use `useUndoMessages()` from `src/components/useUndoMessages.ts`. Don't put Undo in a Confirmation.
 
 ### EmptyState and InfoBox
 
@@ -208,11 +240,11 @@ Pinky red, for real problems only: food about to go off, something not bought ye
 
 ### Confirmation
 
-Shows that a change worked (Swapped, Tonight's skipped, Lemons instead of limes, All done here).
+Shows that something worked and needs nothing more (Saved to My recipes, Changes saved, Marked as cooked).
 
 - 2px `--coral` border on `--coral-tint`, 16px corners, coral round tick.
-- First line says what happened; second says what it changed (the list, the calendar).
-- Always offer Undo when the change can be undone.
+- First line says what happened; second, if needed, what it changed.
+- No Undo here: a change you might want back gets an Undo message instead.
 - Use the `Confirmation` component (`src/components/Confirmation.tsx`). Don't build a new coral box on a screen.
 
 ### RecipeCard
@@ -281,13 +313,24 @@ The supermarket sections across the top of shopping mode. Swipe sideways anywher
 
 ### BottomSheet
 
-A panel that slides up over the screen for a quick choice: press-and-hold on a shopping item, pick a substitute.
+A panel that slides up over the screen for a quick choice (press-and-hold on a shopping item, pick a substitute, Ran out?, a meal's options), and for **"Are you sure?"** before a step that can't be undone.
 
 - White, 24px top corners, a grab handle, `--shadow-sheet`, the screen behind dimmed.
 - Title in the handwritten face, one line of context, then the choices.
-- Always has a way out (Cancel or Keep looking).
+- Always has a way out (Cancel, Keep looking, No, keep it).
+- "Are you sure?" sheets: the title is the question ("Delete Chickpea curry?"), the line under it says what happens, then "Yes, …" and "No, keep it". Today only **Delete this recipe** asks. If Undo can fix it, don't ask: do it and show an Undo message.
 - Use the `BottomSheet` component (`src/components/BottomSheet.tsx`). It handles the dimmed screen, the handle and the title, closes on Esc or a tap outside, and keeps the keyboard inside the sheet while it's open.
 - The dimmed screen behind uses `--scrim`.
+
+### PopupNotice
+
+A card in front of the app, for rare moments outside the everyday flow. More important than a sticky note, so the app behind is greyed out. Today: the end of getting started ("Your sample plan").
+
+- White, 24px corners, `--shadow-popup`, the app behind greyed out with `--scrim-strong`.
+- A gingham top with the Forkcast logo sitting on its edge: the round gingham plate with the coral bowl, the same as the home button.
+- Title in the handwritten face, a short paragraph, then the buttons: one coral, the rest outline, and a quiet text link back if there's a way out.
+- At most once per moment. Never for problems, tips, "done" messages or anything that shows up every week.
+- Use the `PopupNotice` component (`src/components/PopupNotice.tsx`). Like the bottom sheet, it keeps the keyboard inside and closes on Esc when there's a way back.
 
 ### Gingham
 

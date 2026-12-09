@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Button, ButtonLink } from '../components/Button'
-import { Confirmation } from '../components/Confirmation'
 import { CalendarIcon, PlayIcon, TrolleyIcon } from '../components/icons'
 import { RecipeCard } from '../components/RecipeCard'
 import { StickyNote } from '../components/StickyNote'
 import { Tag } from '../components/Tag'
+import { useUndoMessages } from '../components/useUndoMessages'
 import { Warning } from '../components/Warning'
 import { savedProgress, wasCooked } from '../data/cook'
 import { addDays, dayKey, fromDayKey, savePlan, type DayKey, type Plan } from '../data/planner'
@@ -33,9 +33,6 @@ type HomeProps = {
   today?: Date
 }
 
-/** Something that just changed in the plan, and the plan from before it, for Undo. */
-export type Done = { title: string; text: string; before: Plan }
-
 /**
  * Home, the bowl in the middle of the tab bar. Answers "what am I cooking tonight?" with no decisions
  * needed, then shows the rest of the plan below, where each meal can be swapped, moved or skipped.
@@ -43,22 +40,32 @@ export type Done = { title: string; text: string; before: Plan }
 export function Home({ plan: initial, today }: HomeProps) {
   const [now] = useState(() => today ?? new Date())
   const [plan, setPlan] = useState(initial)
-  const [done, setDone] = useState<Done | null>(null)
+  const undo = useUndoMessages()
   // Over by date, or everything on it is cooked: time for a new one.
   const finished = plan ? planFinished(plan, now) : false
   // Null when there's no plan, or it's finished.
   const tonight = plan && !finished ? tonightFrom(plan, now) : null
 
+  /** Every change to the plan says what it did, with Undo. Undo puts back the plan from before the latest change only. */
   const change = (next: Plan, said?: { title: string; text: string }) => {
-    setDone(said && plan ? { ...said, before: plan } : null)
+    const before = plan
     setPlan(next)
     savePlan(next)
-  }
-  const undo = () => {
-    if (!done) return
-    setPlan(done.before)
-    savePlan(done.before)
-    setDone(null)
+    if (said && before) {
+      undo.show(
+        {
+          ...said,
+          onUndo: () => {
+            setPlan(before)
+            savePlan(before)
+          },
+        },
+        { only: true },
+      )
+    } else {
+      // An older Undo would put back a plan from before this change too.
+      undo.clear()
+    }
   }
 
   const skipTonight = (meal: TonightMeal) => {
@@ -85,17 +92,14 @@ export function Home({ plan: initial, today }: HomeProps) {
         <h1 className="screen-title">What's cooking?</h1>
       </header>
 
+      {undo.messages}
+
       {!plan ? (
         <NothingPlanned />
       ) : !tonight ? (
         <PlanDone allCooked={!!tonightFrom(plan, now)} />
       ) : (
         <>
-          {done && (
-            <Confirmation title={done.title} onUndo={undo}>
-              {done.text}
-            </Confirmation>
-          )}
 
           {tonight.meal ? (
             <MenuCard meal={tonight.meal} today={now} onSkip={tonight.meal.meal ? () => skipTonight(tonight.meal!) : undefined} />
@@ -105,10 +109,11 @@ export function Home({ plan: initial, today }: HomeProps) {
             <NightOffCard off={tonight.off} today={now} />
           )}
 
+          {/* Reminders to do something ahead (take it out of the freezer, soak the beans) are important: red. */}
           {tonight.prep.map((p) => (
-            <StickyNote key={p.text} title={p.when}>
-              {p.text}
-            </StickyNote>
+            <Warning key={p.text}>
+              {p.when}: {lowerFirst(p.text)}
+            </Warning>
           ))}
           {tonight.useSoon.map((n) => (
             <Warning key={n.text}>{n.text}</Warning>
@@ -253,4 +258,9 @@ function NothingPlanned() {
       <StickyNote title="Tip">Adding a few recipes you love first makes your plans feel more like you.</StickyNote>
     </>
   )
+}
+
+/** "For tomorrow's curry…" reads on from "Before bed: ". */
+function lowerFirst(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1)
 }

@@ -41,8 +41,9 @@ If you add or upgrade packages, commit the updated `bun.lock`. The Bun version i
 - Use the CSS variables in `src/styles/tokens.css`. Never hard-code a colour, font, radius or shadow.
 - **Coral leads.** Coral fill (`--coral`) with dark text (`--on-coral`, never white) is the one main action per screen. Every other action is a deep coral outline.
 - **Blue** is only for the gingham, the selected tab or section, and small info tags. Never a button fill.
-- **Pinky red** (`--warn` on `--warn-bg`) only for real warnings.
-- **Yellow** (`--note`) only for sticky notes.
+- **Pinky red** (`--warn` on `--warn-bg`) only for important things: reminders to do something, changes (Undo messages) and problems.
+- **Yellow** (`--note`) only for sticky notes: how the app works and what's happening.
+- Which notice to use (sticky note, red warning, Undo message, "Are you sure?" sheet, pop-up): see "Notices" in docs/design-system.md.
 - **No green anywhere.**
 - **Kalam** for screen titles (and empty-screen headings), dish names and sticky-note headings only. **DM Sans** for everything else, including all buttons.
 - Every button is a pill. Phone first: 390px wide, 20px side gutter, 44px minimum tap targets.

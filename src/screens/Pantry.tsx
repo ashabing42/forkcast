@@ -4,10 +4,10 @@ import { answerLeftToCheck, leftToCheck, type LeftToCheck } from '../data/cook'
 import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Chip } from '../components/Chip'
-import { Confirmation } from '../components/Confirmation'
 import { EmptyState, InfoBox } from '../components/EmptyState'
 import { JarIcon, PlusIcon } from '../components/icons'
 import { Tag } from '../components/Tag'
+import { useUndoMessages } from '../components/useUndoMessages'
 import {
   addToPantry,
   amountInWords,
@@ -33,7 +33,7 @@ export function Pantry() {
   const pantry = usePantry()
   const [filling, setFilling] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
-  const [undo, setUndo] = useState<{ item: PantryItem; onList: boolean } | null>(null)
+  const undo = useUndoMessages()
   const [adding, setAdding] = useState('')
   // On an empty pantry the add box stays hidden until you tap "Add one thing".
   const [addingOne, setAddingOne] = useState(false)
@@ -62,8 +62,15 @@ export function Pantry() {
     else setRanOut(item.key)
   }
   const markOut = (item: PantryItem, onList: boolean) => {
-    setUndo({ item, onList: onList || item.keepStocked })
     runOut(item.key, onList)
+    undo.show({
+      title: `${item.name}: ran out`,
+      text:
+        onList || item.keepStocked
+          ? "It's off your pantry and on your shopping list now."
+          : "It's off your pantry. It goes on your shopping list when a plan needs it.",
+      onUndo: () => restore(item.key, item),
+    })
     setRanOut(null)
   }
 
@@ -112,19 +119,7 @@ export function Pantry() {
         </section>
       )}
 
-      {undo && (
-        <Confirmation
-          title={`${undo.item.name}: ran out`}
-          onUndo={() => {
-            restore(undo.item.key, undo.item)
-            setUndo(null)
-          }}
-        >
-          {undo.onList
-            ? "It's off your pantry and on your shopping list now."
-            : "It's off your pantry. It goes on your shopping list when a plan needs it."}
-        </Confirmation>
-      )}
+      {undo.messages}
 
       {have.length === 0 && (
         <>
@@ -201,7 +196,15 @@ export function Pantry() {
         </section>
       )}
 
-      {openItem && <ItemSheet item={openItem} onClose={() => setOpen(null)} />}
+      {openItem && (
+        <ItemSheet
+          item={openItem}
+          onClose={() => setOpen(null)}
+          onRemoved={(item) =>
+            undo.show({ title: `${item.name}: taken out`, text: "It's off your pantry.", onUndo: () => restore(item.key, item) })
+          }
+        />
+      )}
       {ranOutItem && (
         <RanOutSheet item={ranOutItem} onPick={(onList) => markOut(ranOutItem, onList)} onClose={() => setRanOut(null)} />
       )}
@@ -230,8 +233,16 @@ export function Pantry() {
   )
 }
 
-/** Tap an item's name: Keep this stocked, or take it out of the pantry. */
-function ItemSheet({ item, onClose }: { item: PantryItem; onClose: () => void }) {
+/** Tap an item's name: Keep this stocked, or take it out of the pantry (with Undo). */
+function ItemSheet({
+  item,
+  onClose,
+  onRemoved,
+}: {
+  item: PantryItem
+  onClose: () => void
+  onRemoved: (item: PantryItem) => void
+}) {
   return (
     <BottomSheet
       title={item.name}
@@ -245,6 +256,7 @@ function ItemSheet({ item, onClose }: { item: PantryItem; onClose: () => void })
             onClick={() => {
               removeFromPantry(item.key)
               onClose()
+              onRemoved(item)
             }}
           >
             Remove from pantry
