@@ -82,6 +82,8 @@ export function fromSpoonacular(r: Recipe, protein: number | null = null): PlanR
     ingredients: r.ingredients.map(({ name, amount, unit }) => ({ name, amount, unit })),
     equipment: r.equipment,
     steps: r.steps,
+    // Spoonacular's own photo address. Kept only with the recipe, for up to an hour.
+    image: r.image,
   }
 }
 

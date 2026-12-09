@@ -58,6 +58,10 @@ Simple line icons, 2px rounded strokes, 20-24px, in `deep-coral` when tappable a
 
 We eat with our eyes: every recipe has room for a photo. Until there is one, show the grey dish placeholder, never a coloured block.
 
+- The recipes that come with Forkcast (starter recipes and suggestions) each have a real photo, free to use under the Unsplash License. They're listed in `src/data/dishPhotos.ts` and [photo-credits.md](photo-credits.md). Recipes you add bring their own photo, and Spoonacular recipes bring theirs.
+- If a photo doesn't load (no signal, a broken link), the grey placeholder shows instead (`DishImage`).
+- Choose bright, close-up, overhead or three-quarter shots of the plated dish, cropped to fill.
+
 ## Where this comes from
 
 Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Plan → Shop → Cook, Adding recipes, Pantry, When plans change, Reminders & settings). The browsable version lives in Claude Design: https://claude.ai/artifact/Epd27tfo2FpknS7DTQqWLs . This file is the plain copy for the codebase; keep the two in sync. There is no dark mode yet.

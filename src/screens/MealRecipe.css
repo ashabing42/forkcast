@@ -21,8 +21,9 @@
   text-decoration: none;
 }
 
-.meal-recipe__card .photo-placeholder {
-  height: 120px;
+.meal-recipe__card .photo-placeholder,
+.meal-recipe__photo {
+  height: 160px;
 }
 
 /* Every line sits on one of the paper's ruled lines, 32px apart. */

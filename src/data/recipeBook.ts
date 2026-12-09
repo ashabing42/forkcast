@@ -10,6 +10,7 @@
 import type { Equipment } from './preferences'
 import type { DietLabel } from './recipeRules'
 import type { MealType } from './planner'
+import { dishPhoto } from './dishPhotos'
 import { deletedSamples } from './myRecipes'
 import { isOnline, onlineRecipe } from './onlineRecipes'
 import { allOwnRecipes, ownRecipe, type OwnRecipe } from './ownRecipes'
@@ -42,6 +43,8 @@ export type PlanRecipe = {
   steps: string[]
   /** Something to do ahead, like "Soak the chickpeas the night before". */
   prep?: string
+  /** Web address of a photo of the dish, or null for the grey placeholder. */
+  image: string | null
 }
 
 // --- Forkcast's own suggestions ---------------------------------------------------------------
@@ -95,7 +98,7 @@ const suggestions: Suggestion[] = [
 function fromSuggestion(s: Suggestion): PlanRecipe {
   const { serves, ingredients } = sampleIngredients[s.id]
   const { equipment, steps } = sampleSteps[s.id]
-  return { ...s, diet: fullDiet(s.diet), serves, source: 'new', ingredients, equipment, steps }
+  return { ...s, diet: fullDiet(s.diet), serves, source: 'new', ingredients, equipment, steps, image: dishPhoto(s.id)?.src ?? null }
 }
 
 /** Forkcast's own suggestions: what "New ones" picks from. */
@@ -130,6 +133,7 @@ function fromStarter(r: StarterRecipe): PlanRecipe {
     ingredients: r.ingredients.map(({ name, amount, unit }) => ({ name, amount, unit })),
     equipment: r.equipment,
     steps: r.steps,
+    image: r.image,
   }
 }
 
@@ -154,6 +158,7 @@ function fromOwn(r: OwnRecipe): PlanRecipe {
     ingredients: r.ingredients.map(({ name, amount, unit }) => ({ name, amount, unit })),
     equipment: [],
     steps: r.steps,
+    image: r.image,
     ...(r.prep ? { prep: r.prep } : {}),
   }
 }
