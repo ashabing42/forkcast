@@ -21,6 +21,10 @@
   background: var(--photo);
   color: var(--on-photo);
 }
+.meal-row__thumb--photo {
+  display: block;
+  object-fit: cover;
+}
 .meal-row__text {
   display: flex;
   flex-direction: column;

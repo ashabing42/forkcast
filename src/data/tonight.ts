@@ -30,6 +30,8 @@ export type TonightMeal = {
   day?: DayKey
   /** A recipe from our library that isn't here: still coming ('loading'), or why it couldn't come. */
   missing?: OnlineStatus
+  /** Web address of the dish photo, when there is one. */
+  image?: string | null
 }
 
 /** Something to do now for a meal that's coming up (shown as a yellow sticky note). */
@@ -95,6 +97,7 @@ export function tonightFrom(plan: Plan, today: Date): TonightPlan | null {
         diet: [],
         meal: planned.meal,
         day: key,
+        image: recipe?.image ?? null,
         ...(missing ? { missing } : {}),
       },
       prep,
@@ -152,6 +155,7 @@ export function nextUpFrom(plan: Plan, today: Date): TonightMeal | null {
       diet: [],
       meal: planned.meal,
       day: day.day,
+      image: recipe?.image ?? null,
     }
   }
   return null

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '../navigation/Link'
+import { DishImage } from './DishImage'
 import { DishIcon, MoreIcon } from './icons'
 import './MealRow.css'
 
@@ -15,15 +16,23 @@ type MealRowProps = {
   onChange?: () => void
   /** Where tapping the dish goes: its recipe page (/meal/curry). */
   recipePath?: string
+  /** Web address of the dish photo. Without one, the grey placeholder shows. */
+  photo?: string | null
 }
 
 /** One meal in Your plan: thumbnail, meal and time, dish name, an optional prep note and a button to change it. */
-export function MealRow({ kicker, name, prep, children, onChange, recipePath }: MealRowProps) {
+export function MealRow({ kicker, name, prep, children, onChange, recipePath, photo }: MealRowProps) {
   return (
     <li className="meal-row">
-      <div className="meal-row__thumb" role="img" aria-label="Photo of the dish">
-        <DishIcon size={26} strokeWidth={1.4} />
-      </div>
+      <DishImage
+        className="meal-row__thumb meal-row__thumb--photo"
+        src={photo}
+        fallback={
+          <div className="meal-row__thumb" role="img" aria-label="Photo of the dish">
+            <DishIcon size={26} strokeWidth={1.4} />
+          </div>
+        }
+      />
       <div className="meal-row__text">
         <span className="meal-row__kicker">{kicker}</span>
         <h3 className="meal-row__name">

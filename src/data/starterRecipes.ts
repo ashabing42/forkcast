@@ -1,5 +1,6 @@
 // Starter recipes: written by us, built into the app, so every new user has something to cook
 // straight away. They cost no Spoonacular points and never expire. (PRD 3.2.0)
+import { dishPhoto } from './dishPhotos'
 import type { Ingredient, Recipe } from './recipes'
 
 export type StarterRecipe = Omit<Recipe, 'id'> & {
@@ -17,7 +18,7 @@ export const starterRecipes: StarterRecipe[] = [
   {
     slug: 'chickpea-spinach-curry',
     title: 'Chickpea & spinach curry',
-    image: null,
+    image: dishPhoto('chickpea-spinach-curry')?.src ?? null,
     minutes: 70,
     serves: 2,
     diet: ['Vegan'],
@@ -47,7 +48,7 @@ export const starterRecipes: StarterRecipe[] = [
   {
     slug: 'tomato-red-lentil-soup',
     title: 'Tomato & red lentil soup',
-    image: null,
+    image: dishPhoto('tomato-red-lentil-soup')?.src ?? null,
     minutes: 35,
     serves: 2,
     diet: ['Vegan', 'Gluten free'],
@@ -75,7 +76,7 @@ export const starterRecipes: StarterRecipe[] = [
   {
     slug: 'lemon-herb-chicken-traybake',
     title: 'Lemon & herb chicken traybake',
-    image: null,
+    image: dishPhoto('lemon-herb-chicken-traybake')?.src ?? null,
     minutes: 45,
     serves: 2,
     diet: ['Gluten free', 'Dairy free'],
@@ -101,7 +102,7 @@ export const starterRecipes: StarterRecipe[] = [
   {
     slug: 'egg-fried-rice',
     title: 'Egg fried rice with peas',
-    image: null,
+    image: dishPhoto('egg-fried-rice')?.src ?? null,
     minutes: 20,
     serves: 2,
     diet: ['Vegetarian', 'Dairy free'],
@@ -126,7 +127,7 @@ export const starterRecipes: StarterRecipe[] = [
   {
     slug: 'creamy-mushroom-pasta',
     title: 'Creamy mushroom pasta',
-    image: null,
+    image: dishPhoto('creamy-mushroom-pasta')?.src ?? null,
     minutes: 25,
     serves: 2,
     diet: ['Vegetarian'],

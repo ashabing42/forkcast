@@ -49,7 +49,7 @@ export function Cook({ recipeId, plan }: CookProps) {
         {online === 'loading' ? (
           <StickyNote title="Getting your recipe…">Just a moment.</StickyNote>
         ) : (
-          <StickyNote title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</StickyNote>
+          <Warning title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</Warning>
         )}
         <ButtonLink to="tonight">Back to tonight</ButtonLink>
       </main>
@@ -58,7 +58,7 @@ export function Cook({ recipeId, plan }: CookProps) {
   if (!recipe) {
     return (
       <main className="screen cook">
-        <StickyNote title="We can't find that recipe">It may have been swapped out of your plan.</StickyNote>
+        <Warning title="We can't find that recipe">It may have been swapped out of your plan.</Warning>
         <ButtonLink to="tonight">Back to tonight</ButtonLink>
       </main>
     )

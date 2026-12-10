@@ -13,3 +13,11 @@
 .warning svg {
   flex: none;
 }
+.warning__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.warning__title {
+  font-weight: 700;
+}

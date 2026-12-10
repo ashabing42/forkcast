@@ -1,7 +1,9 @@
 import { ButtonLink } from '../components/Button'
 import { BackIcon, PlayIcon } from '../components/icons'
+import { DishImage } from '../components/DishImage'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { StickyNote } from '../components/StickyNote'
+import { Warning } from '../components/Warning'
 import { cookRecipe, savedProgress, type CookRecipe } from '../data/cook'
 import { isOnline, missingRecipeWords, useOnlineRecipes } from '../data/onlineRecipes'
 import { recipeById, type Plan } from '../data/planner'
@@ -35,9 +37,9 @@ export function MealRecipe({ recipeId, plan }: MealRecipeProps) {
         {loading ? (
           <StickyNote title="Getting your recipe…">Just a moment.</StickyNote>
         ) : isOnline(recipeId) ? (
-          <StickyNote title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</StickyNote>
+          <Warning title={missingRecipeWords(online).title}>{missingRecipeWords(online).text}</Warning>
         ) : (
-          <StickyNote title="We can't find that recipe">It may have been swapped out of your plan.</StickyNote>
+          <Warning title="We can't find that recipe">It may have been swapped out of your plan.</Warning>
         )}
       </main>
     )
@@ -45,13 +47,14 @@ export function MealRecipe({ recipeId, plan }: MealRecipeProps) {
 
   const progress = savedProgress()
   const midway = progress?.recipeId === recipe.id && progress.stage !== 'start'
-  const prep = recipeById(recipeId)?.prep
+  const planned = recipeById(recipeId)
+  const prep = planned?.prep
   return (
     <main className="screen meal-recipe">
       <BackHome />
 
       <article className="recipe-card recipe-card--left meal-recipe__card">
-        <PhotoPlaceholder />
+        <DishImage className="recipe-card__photo meal-recipe__photo" src={planned?.image} eager fallback={<PhotoPlaceholder />} />
         <div className="recipe-card__paper meal-recipe__paper">
           <h1 className="meal-recipe__line meal-recipe__title">{recipe.name}</h1>
           <p className="meal-recipe__line meal-recipe__facts">

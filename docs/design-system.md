@@ -15,7 +15,7 @@ A sunny country kitchen on your phone: plain white pages, a blue gingham tablecl
 
 | Role | Token | Used for |
 | --- | --- | --- |
-| Main | `coral` with `on-coral` text | Primary buttons, ticks, progress, picked chips (border), finished section tabs, the logo fork |
+| Main | `coral` with `on-coral` text | Primary buttons, ticks, progress, picked chips (border), finished section tabs, the logo bowl |
 | Outline | `deep-coral` | Secondary and small buttons, links, icon buttons |
 | Picked / done | `coral-tint`, `coral-text` | Picked chips and options, "done" confirmations (Saved, Marked as cooked) |
 | Accent | `blue`, `blue-tint` | Gingham, small info tags, the selected bottom tab, the current section tab |
@@ -58,6 +58,10 @@ Simple line icons, 2px rounded strokes, 20-24px, in `deep-coral` when tappable a
 
 We eat with our eyes: every recipe has room for a photo. Until there is one, show the grey dish placeholder, never a coloured block.
 
+- The recipes that come with Forkcast (starter recipes and suggestions) each have a real photo, free to use under the Unsplash License. They're listed in `src/data/dishPhotos.ts` and [photo-credits.md](photo-credits.md). Recipes you add bring their own photo, and Spoonacular recipes bring theirs.
+- If a photo doesn't load (no signal, a broken link), the grey placeholder shows instead (`DishImage`).
+- Choose bright, close-up, overhead or three-quarter shots of the plated dish, cropped to fill.
+
 ## Where this comes from
 
 Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Plan → Shop → Cook, Adding recipes, Pantry, When plans change, Reminders & settings). The browsable version lives in Claude Design: https://claude.ai/artifact/Epd27tfo2FpknS7DTQqWLs . This file is the plain copy for the codebase; keep the two in sync. There is no dark mode yet.
@@ -68,14 +72,14 @@ Built from the Forkcast mock-up in Claude Design (all flows: Getting started, Pl
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `coral` | `#F7936F` | The main colour. Primary button fill, picked chips (border), ticks, progress bars, the logo fork, a finished section tab. Text on it is on-coral. |
+| `coral` | `#F7936F` | The main colour. Primary button fill, picked chips (border), ticks, progress bars, the logo bowl, a finished section tab. Text on it is on-coral. |
 | `on-coral` | `#3A2416` | Text and icons on a coral fill. Never white on coral. |
 | `deep-coral` | `#A9452A` | Secondary buttons: 2px outline and label on white. Also text links and small icon buttons (swap, back). |
 | `coral-tint` | `#FFEDE5` | Background of a picked chip or option card, and of coral "done" confirmations ("Saved to My recipes"). |
 | `coral-text` | `#A3402A` | Text on coral-tint, and small reminder notes in a list ("You marked this as run out"). |
 | `blue` | `#2F5DA8` | Accent only: the selected bottom tab, the current section tab in shopping mode, small info tags (time, Keep stocked). Never a button fill. |
 | `blue-tint` | `#E6EDF8` | Background of small blue tags and the current section tab. |
-| `gingham` | `rgba(47,93,168,0.35)` | The gingham check in the 18px strip at the top of every screen, and in the logo tile. Decoration only. |
+| `gingham` | `rgba(47,93,168,0.35)` | The gingham check in the 18px strip at the top of every screen, and in the logo's round plate. Decoration only. |
 | `warn-bg` | `#FFF1F0` | Background of important notices only: a reminder to do something (take it out of the freezer), food going off, something that changed (Undo messages), something that went wrong. |
 | `warn` | `#B23A48` | Text, icon and border on warn-bg. Pinky red. Never used for tips or decoration. |
 | `note` | `#FFF3B8` | Sticky notes: how the app works and what's happening (Check if you have these at home, Getting your recipes…, Tip). |
@@ -218,6 +222,7 @@ Pinky red, for important things:
 - something that went wrong: a recipe page we could not read, a recipe that wouldn't load.
 
 - `--warn` text and icon on `--warn-bg`, 12px corners, one short sentence.
+- It can have a short bold first line when the problem needs a name ("We couldn't get this recipe", "Some recipes didn't load"). "Getting your recipe…" is what's happening, so it stays a sticky note.
 - Say what to do if there is something to do.
 - Never use it for decoration or tips (those are sticky notes). If everything is red, nothing is.
 
@@ -337,6 +342,7 @@ A card in front of the app, for rare moments outside the everyday flow. More imp
 The blue gingham strip and the logo: the country-kitchen tablecloth.
 
 - **Strip**: 18px tall across the top of every screen (and top and bottom of the welcome screen). Two crossing 50% stripes of `--gingham` on white, 18px checks.
-- **Logo**: a coral fork on a white plate on a gingham tile. Tile corners about 23% of its size, plate 64% of its size, fork 40% of the tile tall.
+- **Logo**: the coral soup bowl from the home button, on a white centre in a round gingham plate, so the logo and the app match. White centre about 68% of the plate across, bowl about half the plate across. Its two wisps of steam and the round bowl look a little like a smiley face.
+- **Browser tab icon (favicon)**: the coral bowl on its own, no gingham, so it stays clear at tiny sizes.
 - Wordmark: "Forkcast" in Kalam bold, in `--ink`.
 - Gingham is decoration. Never put text on it or use it as a button.

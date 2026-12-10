@@ -146,6 +146,7 @@ export function RestOfPlan({ plan, today, after, onChange }: RestOfPlanProps) {
                   prep={recipe.prep}
                   onChange={canChange ? () => setOpen({ day: d.day, meal: m.meal, step: 'choose' }) : undefined}
                   recipePath={mealPath(m.recipeId)}
+                  photo={recipe.image}
                 >
                   {m.swapped && <Tag tone="coral">Just swapped</Tag>}
                   {cooked && <Tag tone="coral">Cooked</Tag>}

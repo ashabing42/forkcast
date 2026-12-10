@@ -243,6 +243,8 @@ describe("Home: tonight's recipe from our library didn't come", () => {
     render(<Home plan={dinnersFrom(wednesday, ['sp:716429'])} today={wednesday} />)
     expect(screen.getByRole('heading', { name: "Tonight's recipe didn't load" })).toBeInTheDocument()
     expect(screen.getByText('Back tomorrow')).toBeInTheDocument()
+    // A recipe that won't load is a problem: red, not a sticky note.
+    expect(screen.getByText('Back tomorrow').closest('.warning')).not.toBeNull()
     expect(screen.getByText(/used up today's look-ups/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Start cooking' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Skip tonight' })).toBeInTheDocument()
