@@ -14,6 +14,8 @@ export const keepsForDays: Record<string, number> = {
   'beef mince': 3,
   'beef stir-fry strips': 3,
   'salmon fillet': 3,
+  'turkey mince': 3,
+  'white fish fillet': 3,
   // Salad leaves and herbs
   'baby spinach': 4,
   'little gem lettuce': 4,
@@ -28,6 +30,8 @@ export const keepsForDays: Record<string, number> = {
   'cherry tomatoes': 6,
   tomato: 6,
   cucumber: 6,
+  avocado: 4,
+  blueberries: 5,
 }
 
 /** The short name people use: "chicken breast" → "chicken", "salmon fillet" → "salmon". */
@@ -36,6 +40,8 @@ const shortNames: Record<string, string> = {
   'chicken thigh': 'chicken',
   'beef stir-fry strips': 'beef',
   'salmon fillet': 'salmon',
+  'turkey mince': 'turkey',
+  'white fish fillet': 'fish',
   'baby spinach': 'spinach',
   'little gem lettuce': 'lettuce',
 }

@@ -82,7 +82,7 @@ There are three places to find recipes: **Starter recipes**, **Search** and **My
 
 #### 3.2.0 Starter recipes
 
-- About 5 simple, easy recipes, written by us (not Spoonacular), always there for every user, with or without signing in.
+- 26 simple, easy recipes, written by us (not Spoonacular), always there for every user, with or without signing in. Changed from about 5 by Aisling, 11 December 2026: there are samples for every meal (breakfast, lunch, dinner, snacks) and for every diet, so a plan from My recipes works for most people straight away. Each one has a photo (see docs/photo-credits.md).
 - Shown first on the Recipes tab, so a new user has something to plan with straight away.
 - Each one follows the same rules as a saved recipe (title, servings, exact metric quantities, steps, equipment).
 - They can be planned like any recipe in My Recipes.
@@ -378,7 +378,7 @@ Needed by link import, the shopping list and cook mode.
 ### In scope for phase 1
 - Google sign-in
 - Onboarding: dietary needs, kitchen equipment, default number of people
-- Starter recipes (about 5, written by us)
+- Starter recipes (26, written by us, for every meal and diet)
 - Recipe search (Spoonacular), marked Premium, with no paywall yet
 - My Recipes: save from search, import from link, paste/type, guided add
 - Planner: 3 to 14 days, people, meals, recipe source, per-plan diet filter, swap meals
@@ -412,7 +412,7 @@ Needed by link import, the shopping list and cook mode.
 
 | Question | Decision |
 |---|---|
-| Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: about 5 starter recipes written by us, link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
+| Spoonacular's free daily limit | About 50 points a day for the whole app, and recipes can only be kept for an hour. So: starter recipes written by us (26 since 11 December 2026), link import done by Forkcast itself, and Spoonacular only for search, marked Premium (no paywall yet, as Forkcast is a class demo). |
 | Shopping without signal | The shopping list must work offline in the shop |
 | Calendar reminders going stale after a skip | Acceptable for phase 1 |
 | Sign-in | No sign-in to get started, see a sample plan and its shopping list. Sign in with Google to add recipes, to use Pantry and Account (Settings), and to save the list. Getting started ends with **Log in to add recipes** or **See sample plan**. Signing out goes to the landing page. See 3.1 (decided 8 December 2026). |

@@ -89,14 +89,16 @@ describe('picking recipes that fit your settings', () => {
   })
 
   it('repeats recipes when there are not enough of yours, and says so', () => {
-    const plan = buildPlan(thursday, { days: 7, meals: ['dinner'], mix: 'mine' }, [], 2, { rules: rules(['Vegan']) })
-    expect(new Set(picked(plan).map((r) => r.id)).size).toBe(2)
+    // Lentil soup, the sweet potato chilli and the lentil shepherd's pie.
+    const plan = buildPlan(thursday, { days: 7, meals: ['dinner'], mix: 'mine' }, [], 2, { rules: rules(['Vegan', 'Gluten free']) })
+    expect(new Set(picked(plan).map((r) => r.id)).size).toBe(3)
     expect(picked(plan)).toHaveLength(7)
     expect(plan.notes).toContainEqual({ meal: 'dinner', kind: 'repeats' })
   })
 
   it('leaves a meal out, and says so, when nothing fits', () => {
-    const plan = buildPlan(thursday, { days: 3, meals: ['breakfast', 'dinner'], mix: 'mine' })
+    // The vegan breakfasts are the chia pudding and the banana pancakes.
+    const plan = buildPlan(thursday, { days: 3, meals: ['breakfast', 'dinner'], mix: 'mine' }, [], 2, { rules: rules(['Vegan'], 'chia, bananas') })
     expect(plan.mealTypes).toEqual(['dinner'])
     expect(plan.notes).toContainEqual({ meal: 'breakfast', kind: 'none' })
   })

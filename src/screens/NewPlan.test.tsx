@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgetOnline } from '../data/onlineRecipes'
+import { starterRecipes } from '../data/starterRecipes'
 import { NewPlan } from './NewPlan'
 
 const wednesday = new Date(2026, 11, 2)
@@ -120,7 +121,8 @@ describe('NewPlan', () => {
   })
 
   it('says so when none of your recipes fit, instead of making an empty plan', async () => {
-    window.localStorage.setItem('forkcast:preferences', JSON.stringify({ diet: ['Vegan'], done: true }))
+    // The vegan breakfasts are the chia pudding and the banana pancakes.
+    window.localStorage.setItem('forkcast:preferences', JSON.stringify({ diet: ['Vegan'], avoid: 'chia, bananas', done: true }))
     render(<NewPlan today={wednesday} />)
     next()
     fireEvent.click(screen.getByRole('button', { name: 'Dinner' }))
@@ -186,8 +188,9 @@ describe('NewPlan', () => {
     expect(question()).toBe('Where should recipes come from?')
   })
 
-  /** Seven days of dinner from My recipes: more days than our sample dinners. */
+  /** Seven days of dinner from My recipes, with only the first 5 samples left: more days than those have dinners. */
   const askForTooMany = async () => {
+    window.localStorage.setItem('forkcast:deleted-samples', JSON.stringify(starterRecipes.slice(5).map((r) => r.slug)))
     render(<NewPlan today={wednesday} />)
     toRecipes()
     fireEvent.click(screen.getByRole('radio', { name: /My recipes/ }))

@@ -116,6 +116,28 @@ const starterExtras: Record<string, { protein: number; needs: Equipment[]; meals
   'lemon-herb-chicken-traybake': { protein: 40, needs: ['Oven'], meals: ['dinner'] },
   'egg-fried-rice': { protein: 19, needs: ['Hob'], meals: ['dinner'] },
   'creamy-mushroom-pasta': { protein: 20, needs: ['Hob'], meals: ['dinner'] },
+  // Added 11 Dec 2026
+  'banana-oat-pancakes': { protein: 10, needs: ['Hob'], meals: ['breakfast'] },
+  'avocado-egg-toast': { protein: 18, needs: ['Hob'], meals: ['breakfast'] },
+  'berry-chia-pudding': { protein: 9, needs: [], meals: ['breakfast'], prep: 'Make it the night before' },
+  'spinach-feta-omelette': { protein: 24, needs: ['Hob'], meals: ['breakfast'] },
+  'greek-chickpea-salad': { protein: 17, needs: [], meals: ['lunch'] },
+  'minestrone-soup': { protein: 12, needs: ['Hob'], meals: ['lunch', 'dinner'] },
+  'cheesy-jacket-potatoes': { protein: 17, needs: ['Oven', 'Hob'], meals: ['lunch', 'dinner'] },
+  'black-bean-quesadillas': { protein: 25, needs: ['Hob'], meals: ['lunch'] },
+  'butternut-squash-soup': { protein: 6, needs: ['Oven', 'Hob'], meals: ['lunch'] },
+  'chicken-noodle-soup': { protein: 38, needs: ['Hob'], meals: ['lunch', 'dinner'] },
+  'crispy-roasted-chickpeas': { protein: 8, needs: ['Oven'], meals: ['snacks'] },
+  'banana-oat-cookies': { protein: 4, needs: ['Oven'], meals: ['snacks'] },
+  'guacamole-veg-sticks': { protein: 4, needs: [], meals: ['snacks'] },
+  'sweet-potato-black-bean-chilli': { protein: 16, needs: ['Hob'], meals: ['dinner'] },
+  'turkey-meatball-spaghetti': { protein: 40, needs: ['Hob'], meals: ['dinner'] },
+  'thai-green-chicken-curry': { protein: 38, needs: ['Hob'], meals: ['dinner'] },
+  'tofu-veg-noodles': { protein: 24, needs: ['Hob'], meals: ['dinner'] },
+  'baked-fish-lemon-tomatoes': { protein: 30, needs: ['Oven'], meals: ['dinner'], prep: 'Move the fish to the fridge the night before, if it\'s frozen' },
+  'lentil-shepherds-pie': { protein: 16, needs: ['Oven', 'Hob'], meals: ['dinner'] },
+  'veggie-flatbread-pizzas': { protein: 22, needs: ['Oven'], meals: ['dinner'] },
+  'pesto-pasta-tomatoes': { protein: 17, needs: ['Hob'], meals: ['dinner'] },
 }
 
 function fromStarter(r: StarterRecipe): PlanRecipe {

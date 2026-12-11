@@ -1,6 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { starterRecipes } from '../data/starterRecipes'
+
+const samples = starterRecipes.length
 
 const curry = { id: 7, title: 'Prawn curry', image: null, minutes: 35, serves: 2, diet: ['Gluten free'] }
 const soup = { id: 8, title: 'Spoonacular soup', image: null, minutes: 20, serves: 4, diet: [] }
@@ -38,7 +41,7 @@ describe('Recipes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'My recipes' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mine' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: /^Find new\s*\(Premium\)$/ })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(5)
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(samples)
     expect(screen.queryByText(/Serves/)).not.toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -46,7 +49,7 @@ describe('Recipes', () => {
   it('marks our made-up recipes as samples, and lets you delete one and undo it', () => {
     server({})
     render(<App />)
-    expect(screen.getByText('5 sample recipes to get you started')).toBeInTheDocument()
+    expect(screen.getByText(`${samples} sample recipes to get you started`)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Chickpea & spinach curry/ })).toHaveTextContent('Sample')
     act(() => {
       fireEvent.click(screen.getByRole('link', { name: /Chickpea & spinach curry/ }))
@@ -69,29 +72,29 @@ describe('Recipes', () => {
     expect(window.location.pathname).toBe('/recipes')
     expect(screen.getByText('Deleted Chickpea & spinach curry.')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Chickpea & spinach curry/ })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(4)
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(samples - 1)
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(5)
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(samples)
     window.localStorage.clear()
   })
 
   it('offers the samples back when every one is deleted', () => {
     window.localStorage.setItem(
       'forkcast:deleted-samples',
-      JSON.stringify(['chickpea-spinach-curry', 'tomato-red-lentil-soup', 'lemon-herb-chicken-traybake', 'egg-fried-rice', 'creamy-mushroom-pasta']),
+      JSON.stringify(starterRecipes.map((r) => r.slug)),
     )
     server({})
     render(<App />)
     expect(screen.getByRole('heading', { name: 'No recipes yet' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Bring back the sample recipes' }))
-    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(5)
+    expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(samples)
     window.localStorage.clear()
   })
 
   it('finds a recipe in My recipes by name', () => {
     server({})
     render(<App />)
-    fireEvent.change(screen.getByLabelText('Search my recipes'), { target: { value: 'soup' } })
+    fireEvent.change(screen.getByLabelText('Search my recipes'), { target: { value: 'lentil soup' } })
     expect(screen.getAllByRole('link', { name: /min/ })).toHaveLength(1)
     expect(screen.getByText('Tomato & red lentil soup')).toBeInTheDocument()
   })
