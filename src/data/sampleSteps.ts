@@ -140,13 +140,14 @@ export const sampleSteps: Record<string, RecipeMethod> = {
 
   // Dinner
   curry: {
-    equipment: ['large frying pan', 'saucepan', 'sieve'],
+    equipment: ['large frying pan', '2 saucepans', 'sieve'],
     steps: [
-      'Rinse the rice, then cook it in a pan of boiling water for 10 to 12 minutes. Drain.',
+      'Drain the soaked chickpeas and rinse them. Put them in a saucepan, cover with fresh water and boil for 10 minutes, then simmer for 40 to 45 minutes until soft. Drain.',
+      'While they simmer, rinse the rice, then cook it in a pan of boiling water for 10 to 12 minutes. Drain.',
       'Meanwhile, peel and chop the onion. Peel and crush the garlic.',
       'Heat the oil in the frying pan over a medium heat. Fry the onion for 5 minutes until soft.',
       'Add the garlic and curry paste. Stir for 1 minute.',
-      'Drain the chickpeas. Add them to the pan with the tomatoes and coconut milk. Simmer for 10 minutes, stirring now and then.',
+      'Add the chickpeas to the pan with the tomatoes and coconut milk. Simmer for 10 minutes, stirring now and then.',
       'Stir in the spinach until it wilts, about 1 minute. Serve with the rice.',
     ],
   },

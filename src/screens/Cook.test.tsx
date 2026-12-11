@@ -14,7 +14,7 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name })
 /** Through the first screen and every step, to the leftovers check. */
 function cookToTheEnd() {
   fireEvent.click(button('Start step 1'))
-  for (let i = 0; i < 5; i++) fireEvent.click(button('Next'))
+  for (let i = 0; i < 6; i++) fireEvent.click(button('Next'))
   fireEvent.click(button('Cooked it'))
 }
 
@@ -54,7 +54,7 @@ describe('Cook mode recipe', () => {
   })
 
   it('only asks about things that might have some left (weighed food), not spoonfuls, tins or onions', () => {
-    expect(toCheck(cookRecipe('curry')!).map((i) => i.food)).toEqual(['coconut milk', 'baby spinach', 'basmati rice'])
+    expect(toCheck(cookRecipe('curry')!).map((i) => i.food)).toEqual(['dried chickpeas', 'coconut milk', 'baby spinach', 'basmati rice'])
   })
 })
 
@@ -73,7 +73,7 @@ describe('Cook', () => {
     render(<Cook recipeId="curry" plan={null} />)
     fireEvent.click(button('Start step 1'))
     expect(screen.getByRole('heading', { name: 'Step 1' })).toBeInTheDocument()
-    expect(screen.getByText(/Rinse the rice/)).toBeInTheDocument()
+    expect(screen.getByText(/Drain the soaked chickpeas/)).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
     fireEvent.click(button('Next'))
     expect(screen.getByRole('heading', { name: 'Step 2' })).toBeInTheDocument()
@@ -104,9 +104,9 @@ describe('Cook', () => {
     render(<Cook recipeId="curry" plan={null} />)
     cookToTheEnd()
     expect(wasCooked('curry', dayKey(new Date()))).toBe(true)
-    expect(screen.getByRole('heading', { name: 'Coconut milk' })).toBeInTheDocument()
-    expect(screen.getByText(/You used 200 ml\. Finished, or how much is left\?/)).toBeInTheDocument()
-    expect(screen.getByText('1 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Dried chickpeas' })).toBeInTheDocument()
+    expect(screen.getByText(/You used 120 g\. Finished, or how much is left\?/)).toBeInTheDocument()
+    expect(screen.getByText('1 of 4')).toBeInTheDocument()
   })
 
   it('puts leftovers in the pantry and takes finished things out', () => {
@@ -114,6 +114,7 @@ describe('Cook', () => {
     setKeepStocked('basmati rice', true)
     render(<Cook recipeId="curry" plan={null} />)
     cookToTheEnd()
+    fireEvent.click(button('Finished')) // dried chickpeas
     fireEvent.click(button('About half left')) // coconut milk
     fireEvent.click(button('Enter amount')) // spinach
     fireEvent.change(screen.getByLabelText('How much is left?'), { target: { value: '50' } })
@@ -134,7 +135,7 @@ describe('Cook', () => {
   it('finished things the pantry never knew about are just used up', () => {
     render(<Cook recipeId="curry" plan={null} />)
     cookToTheEnd()
-    for (let i = 0; i < 3; i++) fireEvent.click(button('Finished'))
+    for (let i = 0; i < 4; i++) fireEvent.click(button('Finished'))
     expect(readPantry()).toEqual({})
   })
 
@@ -147,7 +148,7 @@ describe('Cook', () => {
     expect(readPantry()['basmati rice'].amount).toEqual({ value: 350, unit: 'g' })
     expect(readPantry()['coconut milk'].status).toBe('out')
     expect(screen.getByText("Next time you open Pantry, it'll ask how much is left.")).toBeInTheDocument()
-    expect(leftToCheck().map((c) => c.food)).toEqual(['coconut milk', 'baby spinach', 'basmati rice'])
+    expect(leftToCheck().map((c) => c.food)).toEqual(['dried chickpeas', 'coconut milk', 'baby spinach', 'basmati rice'])
   })
 
   it("warns about things on the list that weren't bought", () => {

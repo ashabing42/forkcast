@@ -17,6 +17,7 @@ describe('Pantry', () => {
     // It already took off what the recipe used, as a first guess.
     expect(card).toHaveTextContent('About 350 g?')
 
+    fireEvent.click(within(card).getByRole('button', { name: 'Dried chickpeas: finished' }))
     fireEvent.click(within(card).getByRole('button', { name: 'Coconut milk: finished' }))
     expect(readPantry()['coconut milk'].status).toBe('out')
 
