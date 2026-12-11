@@ -101,7 +101,10 @@ function roundUp(value: number) {
 
 function metric(value: number, small: string, big: string) {
   const v = roundUp(value)
-  return v < 1000 ? `${v} ${small}` : `${Math.ceil(v / 100 - 1e-9) / 10} ${big}`
+  if (v < 1000) return `${v} ${small}`
+  const n = Math.ceil(v / 100 - 1e-9) / 10
+  // "1 litre", "1.5 litres"
+  return `${n} ${n === 1 ? big.replace(/s$/, '') : big}`
 }
 
 function halves(n: number) {

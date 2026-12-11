@@ -5,6 +5,7 @@ import { setAccountForTests } from '../data/account'
 import { allOwnRecipes } from '../data/ownRecipes'
 import { buildPlan } from '../data/planner'
 import { buildShoppingList, planRecipe } from '../data/shoppingList'
+import { starterRecipes } from '../data/starterRecipes'
 
 const signedIn = { available: true, ready: true, user: { name: 'Aisling', email: 'a@example.com' } }
 
@@ -78,7 +79,7 @@ describe('Adding your own recipe', () => {
     act(() => {
       fireEvent.click(screen.getByRole('link', { name: 'My recipes' }))
     })
-    expect(screen.getByText('1 of yours, and 5 samples')).toBeInTheDocument()
+    expect(screen.getByText(`1 of yours, and ${starterRecipes.length} samples`)).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /min/ })[0]).toHaveTextContent('Weeknight chilli')
   })
 
