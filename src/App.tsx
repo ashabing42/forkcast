@@ -21,7 +21,6 @@ import { Pantry } from './screens/Pantry'
 import { Recipes } from './screens/Recipes'
 import { Shop } from './screens/Shop'
 import { Home } from './screens/Home'
-import { Welcome } from './screens/Welcome'
 
 
 // Signed out, you can get started, make a plan, see its shopping list (that's where we ask you to
@@ -58,14 +57,12 @@ function App() {
         ) : (
           <main className={`screen ${showTabBar ? 'has-tab-bar' : ''}`.trim()} />
         )
-      ) : route === 'welcome' ? (
-        <Welcome />
       ) : route === 'account' ? (
         <AccountScreen user={account.user} />
       ) : route === 'new-plan' ? (
         <NewPlan />
-      ) : route === 'first-plan' ? (
-        // The end of getting started: when, which days, people and meals, then the sample plan.
+      ) : route === 'welcome' || route === 'first-plan' ? (
+        // Getting started: when, people and meals, food, kitchen, then the sample plan.
         <FirstPlan />
       ) : route === 'recipes' ? (
         <Recipes />
