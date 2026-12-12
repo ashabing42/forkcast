@@ -47,12 +47,12 @@ No other technical choices are made in this document.
 
 **The first-run journey (decided by Aisling, 8 December 2026; replaces the 8-step version of 7 December):**
 1. **Landing page** at the main address, for anyone new (not signed in, no answers, no plan on this phone). Its one main button is **Get started**. A small **Sign in** link at the top is for people coming back on a new phone; it brings them back to home. The page is always at `/about`.
-2. **Getting started**, 5 steps counted as one flow ("Step 1 of 5" to "Step 5 of 5"), one per screen, no sign-in needed:
-   1. **What do you like to eat?** Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything to leave out?" (placeholder: "Allergies or foods you don't eat, like peanuts"). No skip: nothing picked means no restrictions.
-   2. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start, so it's just **Next**. No skip; nothing picked counts as oven and hob.
-   3. **When are we cooking?** One screen: when to start (**Today**, **Tomorrow** or **Pick a date**; today is allowed here), how many days, and which days (every day is on; tap a day to switch it off).
-   4. **Who's eating, and when?** How many people (1 to 12, starts at 2; saved as the Account number too) and which meals.
-   5. **Your sample plan.** A pop-up notice in front of step 4 (the app greyed out behind it; decided by Aisling, 8 December 2026), titled "Your sample plan": "Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your own. We'll show you an example meal plan for your week." Two buttons, and both make the plan from the sample recipes:
+2. **Getting started**, 5 steps counted as one flow ("Step 1 of 5" to "Step 5 of 5"), one per screen, no sign-in needed. Order changed by Aisling on 12 December 2026: the plan questions come first, then food, then kitchen (it was food, kitchen, when, who):
+   1. **When are we cooking?** One screen: when to start (**Today**, **Tomorrow** or **Pick a date**; today is allowed here), how many days, and which days (every day is on; tap a day to switch it off).
+   2. **Who's eating, and when?** How many people (1 to 12, starts at 2; saved as the Account number too) and which meals.
+   3. **What do you like to eat?** Vegetarian, Vegan, High protein, Gluten free, Dairy free, plus a free-text "Anything to leave out?" (placeholder: "Allergies or foods you don't eat, like peanuts"). No skip: nothing picked means no restrictions.
+   4. **What's in your kitchen?** Oven, Hob, Microwave, Air fryer, Slow cooker, Thermomix. Oven and hob are picked to start, so it's just **Next**. No skip; nothing picked counts as oven and hob.
+   5. **Your sample plan.** A pop-up notice in front of step 4, the kitchen question (the app greyed out behind it; decided by Aisling, 8 December 2026), titled "Your sample plan": "Forkcast comes with some sample recipes built in, but to get the most out of the app you should add your own. We'll show you an example meal plan for your week." Two buttons, and both make the plan from the sample recipes:
       - **Log in to add recipes** (the main button): signs in with Google, then opens **Add a recipe** (3.2.2). The sample plan is waiting on home.
       - **See sample plan**: goes to home.
 3. **Home** (What's cooking?, the bowl in the middle of the bar), with the sample plan below tonight's meal.

@@ -36,27 +36,10 @@ describe('Getting started', () => {
     expect(window.location.pathname).toBe('/start')
     expect(document.querySelector('.tab-bar')).not.toBeInTheDocument()
 
-    // 1: what you like to eat, with no skip
-    expect(question()).toBe('What do you like to eat?')
-    expect(step()).toBe('Getting started · Step 1 of 5')
-    expect(screen.queryByRole('button', { name: /Skip/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Vegetarian' }))
-    fireEvent.change(screen.getByLabelText('Anything to leave out?'), { target: { value: 'peanuts ' } })
-    next()
-
-    // 2: kitchen, oven and hob picked to start, just Next
-    expect(question()).toBe("What's in your kitchen?")
-    expect(step()).toBe('Getting started · Step 2 of 5')
-    expect(screen.getByRole('button', { name: 'Oven' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Hob' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByRole('button', { name: /Skip/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Air fryer' }))
-    act(() => next())
-
-    // 3: when, how many days and which days, on one screen
-    expect(window.location.pathname).toBe('/start/plan')
+    // 1: when, how many days and which days, on one screen, with no Back
     expect(question()).toBe('When are we cooking?')
-    expect(step()).toBe('Getting started · Step 3 of 5')
+    expect(step()).toBe('Getting started · Step 1 of 5')
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Today' }))
     fireEvent.change(screen.getByLabelText('Number of days'), { target: { value: '9' } })
     expect(screen.getAllByRole('button', { name: /planned$/ })).toHaveLength(9)
@@ -67,15 +50,37 @@ describe('Getting started', () => {
     for (const day of screen.getAllByRole('button', { name: /day off$/ })) fireEvent.click(day)
     next()
 
-    // 4: people and meals
+    // 2: people and meals
     expect(question()).toBe('Who’s eating, and when?')
-    expect(step()).toBe('Getting started · Step 4 of 5')
+    expect(step()).toBe('Getting started · Step 2 of 5')
     fireEvent.click(screen.getByRole('button', { name: 'One more person' }))
     // Back keeps your answers.
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(question()).toBe('When are we cooking?')
     expect(screen.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-pressed', 'true')
     next()
+    next()
+
+    // 3: what you like to eat, with no skip
+    expect(question()).toBe('What do you like to eat?')
+    expect(step()).toBe('Getting started · Step 3 of 5')
+    expect(screen.queryByRole('button', { name: /Skip/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Vegetarian' }))
+    fireEvent.change(screen.getByLabelText('Anything to leave out?'), { target: { value: 'peanuts ' } })
+    // Back to people and meals, and forward again, keeps the answers.
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(question()).toBe('Who’s eating, and when?')
+    next()
+    expect(screen.getByRole('button', { name: 'Vegetarian' })).toHaveAttribute('aria-pressed', 'true')
+    next()
+
+    // 4: kitchen, last, oven and hob picked to start
+    expect(question()).toBe("What's in your kitchen?")
+    expect(step()).toBe('Getting started · Step 4 of 5')
+    expect(screen.getByRole('button', { name: 'Oven' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Hob' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: /Skip/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Air fryer' }))
     next()
 
     // 5: the sample plan note pops up in front, with two buttons
@@ -106,7 +111,9 @@ describe('Getting started', () => {
 
   it('"Log in to add recipes" makes the sample plan, then opens Add a recipe', async () => {
     act(() => setAccountForTests(signedIn))
-    open('/start/plan')
+    open('/start')
+    next()
+    next()
     next()
     next()
     fireEvent.click(screen.getByRole('button', { name: 'Log in to add recipes' }))
@@ -117,7 +124,9 @@ describe('Getting started', () => {
 
   it('signed out, "Log in to add recipes" asks to sign in on Add a recipe', async () => {
     act(() => setAccountForTests(signedOut))
-    open('/start/plan')
+    open('/start')
+    next()
+    next()
     next()
     next()
     fireEvent.click(screen.getByRole('button', { name: 'Log in to add recipes' }))
@@ -125,22 +134,16 @@ describe('Getting started', () => {
     expect(screen.getByRole('heading', { name: 'Sign in to add your recipes' })).toBeInTheDocument()
   })
 
-  it('goes back from the first plan question to the kitchen question', () => {
-    open('/start/plan')
-    act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    })
-    expect(window.location.pathname).toBe('/start')
-    expect(question()).toBe("What's in your kitchen?")
-  })
-
   it('treats no diet and no kitchen picks as no restrictions and an oven and a hob', () => {
     open('/start')
     next()
+    next()
+    next()
+    expect(question()).toBe("What's in your kitchen?")
     fireEvent.click(screen.getByRole('button', { name: 'Oven' }))
     fireEvent.click(screen.getByRole('button', { name: 'Hob' }))
-    act(() => next())
-    expect(question()).toBe('When are we cooking?')
+    next()
+    expect(screen.getByRole('dialog', { name: 'Your sample plan' })).toBeInTheDocument()
     expect(loadPreferences()).toMatchObject({ people: 2, diet: [], avoid: '', equipment: ['Oven', 'Hob'], done: true })
   })
 
@@ -152,15 +155,12 @@ describe('Getting started', () => {
 
   it('has one coral main action on every step', () => {
     open('/start')
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 5; i++) {
       expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
-      act(() => next())
-    }
-    for (let i = 0; i < 3; i++) {
-      expect(document.querySelectorAll('.button--primary')).toHaveLength(1)
-      if (i < 2) next()
+      if (i < 4) next()
     }
   })
+
 })
 
 describe('Settings, in Account', () => {
