@@ -186,6 +186,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
                   detail={lineAmount(line)}
                   note={ticked(line.key) ? 'In the trolley' : pantryNote(line)}
                   ticked={ticked(line.key)}
+                  side
                 >
                   {/* A small pantry jar on the right: you have it, so it goes in your pantry. */}
                   {!ticked(line.key) && (

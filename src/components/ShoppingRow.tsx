@@ -15,10 +15,12 @@ type ShoppingRowProps = {
   children?: ReactNode
   /** Shopping mode: bigger rows, easier to hit with a trolley in the other hand. */
   big?: boolean
+  /** The button sits on the right of the name (a small icon button), not under it. */
+  side?: boolean
 }
 
 /** One thing to buy. Tap anywhere on the row to tick it off; tap again to put it back. */
-export function ShoppingRow({ name, detail, note, ticked = false, onTick, children, big = false }: ShoppingRowProps) {
+export function ShoppingRow({ name, detail, note, ticked = false, onTick, children, big = false, side = false }: ShoppingRowProps) {
   const text = (
     <span className="shopping-row__text">
       <span className="shopping-row__name">{name}</span>
@@ -27,7 +29,7 @@ export function ShoppingRow({ name, detail, note, ticked = false, onTick, childr
     </span>
   )
   return (
-    <li className={['shopping-row', ticked && 'shopping-row--ticked', big && 'shopping-row--big'].filter(Boolean).join(' ')}>
+    <li className={['shopping-row', ticked && 'shopping-row--ticked', big && 'shopping-row--big', side && 'shopping-row--side'].filter(Boolean).join(' ')}>
       {onTick ? (
         <label className="shopping-row__tick">
           <input type="checkbox" checked={ticked} onChange={onTick} />
