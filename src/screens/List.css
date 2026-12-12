@@ -63,6 +63,25 @@
   cursor: pointer;
 }
 
+/* "Have it" on the list: a round pantry-jar button, deep coral outline, full tap size. */
+.list__pantry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 2px solid var(--deep-coral);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--deep-coral);
+  cursor: pointer;
+}
+.list__pantry:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
 .list__add {
   display: flex;
   gap: var(--space-2);

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Button, ButtonLink } from '../components/Button'
-import { CrossIcon, TrolleyIcon } from '../components/icons'
+import { CrossIcon, JarIcon, TrolleyIcon } from '../components/icons'
 import { BottomSheet } from '../components/BottomSheet'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
@@ -11,7 +11,7 @@ import { offlineText, useOnline } from '../data/online'
 import { signIn, useAccount } from '../data/account'
 import { shopSections } from '../data/foods'
 import { fromDayKey, rangeInWords, type Plan } from '../data/planner'
-import { checkGroup, lineDetail, type ListLine } from '../data/shoppingList'
+import { checkGroup, lineAmount, type ListLine } from '../data/shoppingList'
 import { useShoppingList } from '../data/useShoppingList'
 import './List.css'
 
@@ -28,12 +28,12 @@ function ShoppingList({ plan }: { plan: Plan }) {
     toCheck,
     toBuy,
     waiting,
-    isChecked,
     checkDetail,
     pantryNote,
     isTicked: ticked,
     haveIt: putInPantry,
     answer,
+    clearAnswer,
     addExtra,
     removeExtra,
   } = useShoppingList(plan)
@@ -53,6 +53,11 @@ function ShoppingList({ plan }: { plan: Plan }) {
     const putBack = putInPantry(items)
     const title = items.length === 1 ? `${items[0].name} is in your pantry.` : 'In your pantry.'
     undo.show({ title, text: "It's off the list.", onUndo: putBack })
+  }
+  // "Enough": it's in the pantry, so it leaves the pantry check, with a way to bring it back.
+  const enough = (line: ListLine) => {
+    answer([line.key], 'have')
+    undo.show({ title: `${line.name} is in your pantry.`, text: "You said there's enough.", onUndo: () => clearAnswer([line.key]) })
   }
   const online = useOnline()
 
@@ -111,23 +116,16 @@ function ShoppingList({ plan }: { plan: Plan }) {
       )}
 
       {toCheck.length > 0 && (
-        <section className="list__check" aria-label="Check you have these">
-          <StickyNote title="Check you have these" tilt="right">
+        <section className="list__check" aria-label="Double-check your pantry goods">
+          <StickyNote title="Double-check your pantry goods" tilt="right">
             Your pantry says you have these, so they're not on the list. Have a quick look that there's enough.
           </StickyNote>
           <ul className="list__rows list__card">
             {toCheck.map((line) => (
-              <ShoppingRow
-                key={line.key}
-                name={line.name}
-                detail={checkDetail(line)}
-                note={isChecked(line) ? 'Checked: you have enough' : undefined}
-              >
-                {!isChecked(line) && (
-                  <Button variant="small" onClick={() => answer([line.key], 'have')} aria-label={`Enough ${line.name}`}>
-                    Enough
-                  </Button>
-                )}
+              <ShoppingRow key={line.key} name={line.name} detail={checkDetail(line)}>
+                <Button variant="small" onClick={() => enough(line)} aria-label={`Enough ${line.name}`}>
+                  Enough
+                </Button>
                 <Button variant="small" onClick={() => answer([line.key], 'buy')} aria-label={`Add ${line.name} to list`}>
                   Add to list
                 </Button>
@@ -150,7 +148,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
                 <div className="list__card">
                   <ul className="list__rows">
                     {inGroup.map((line) => (
-                      <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)}>
+                      <ShoppingRow key={line.key} name={line.name} detail={lineAmount(line)}>
                         <Button variant="small" onClick={() => haveIt([line])} aria-label={`Have ${line.name}`}>
                           Have it
                         </Button>
@@ -185,14 +183,22 @@ function ShoppingList({ plan }: { plan: Plan }) {
                 <ShoppingRow
                   key={line.key}
                   name={line.name}
-                  detail={lineDetail(line)}
+                  detail={lineAmount(line)}
                   note={ticked(line.key) ? 'In the trolley' : pantryNote(line)}
                   ticked={ticked(line.key)}
+                  side
                 >
+                  {/* A small pantry jar on the right: you have it, so it goes in your pantry. */}
                   {!ticked(line.key) && (
-                    <Button variant="small" onClick={() => haveIt([line])} aria-label={`Have ${line.name}`}>
-                      Have it
-                    </Button>
+                    <button
+                      type="button"
+                      className="list__pantry"
+                      onClick={() => haveIt([line])}
+                      aria-label={`Have ${line.name}`}
+                      title="Have it: put in pantry"
+                    >
+                      <JarIcon size={22} />
+                    </button>
                   )}
                 </ShoppingRow>
               ))}

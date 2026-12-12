@@ -259,6 +259,12 @@ export function lineDetail(line: ListLine) {
   return line.amount ? `${line.amount} · ${recipes}` : `A little · ${recipes}`
 }
 
+/** A row's second line on the shopping list (not shopping mode): just the amount, "450 g". */
+export function lineAmount(line: ListLine) {
+  if (!line.recipes.length) return line.reason ?? 'From your pantry'
+  return line.amount ?? 'A little'
+}
+
 // --- What's at home ------------------------------------------------------------------------
 
 /** Your answer on this list: "Add to list" (buy), or "Enough" (have). */
@@ -271,7 +277,7 @@ export type Place =
   /** "Check if you have these at home": the pantry has never heard of it. */
   | 'ask'
   /**
-   * "Check you have these", at the top: the pantry says you have it, so it's not on the list, but
+   * "Double-check your pantry goods", at the top: the pantry says you have it, so it's not on the list, but
    * it's shown with how much the pantry has and how much the plan needs (decided 7 December 2026).
    */
   | 'check'
@@ -282,7 +288,7 @@ export type Place =
  * - Marked Ran out: straight onto the list.
  * - "Add to list" on this list.
  * - In the pantry: if it knows how much you have and that's too little, on the list.
- *   Otherwise under "Check you have these" at the top, with both amounts.
+ *   Otherwise under "Double-check your pantry goods" at the top, with both amounts.
  * - Never asked about: cupboard food and anything "to taste" is asked about. Fresh food goes on the list.
  */
 export function whereItGoes(
@@ -314,7 +320,7 @@ export function pantryAmountNote(pantry: PantryItem | undefined) {
   return pantry?.status === 'have' && pantry.amount ? `You have about ${amountInWords(pantry.amount)}` : undefined
 }
 
-/** "In your pantry: about 500 g · This plan needs 300 g", for "Check you have these". */
+/** "In your pantry: about 500 g · This plan needs 300 g", for "Double-check your pantry goods". */
 export function checkDetail(line: ListLine, pantry: PantryItem | undefined) {
   const have = pantry?.status === 'have' && pantry.amount ? `about ${amountInWords(pantry.amount)}` : 'some'
   const need = line.amount ?? 'a little'

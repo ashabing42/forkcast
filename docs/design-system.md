@@ -166,7 +166,7 @@ Every button is a pill. Coral fill means "the main thing to do here"; a deep cor
 #### The button rule
 - **Primary**: coral fill (`--coral`), dark text (`--on-coral`), 54px tall, 17px bold. One per screen, usually at the bottom.
 - **Secondary**: white with a 2px `--deep-coral` outline and deep coral label, same 54px pill. Use it for every other action (Skip tonight, Add another, Start a new plan).
-- **Small**: the secondary style at 38px, for actions inside a card or list row (Have it, Add to list, Undo, Enough).
+- **Small**: the secondary style at 38px, for actions inside a card or list row (Have it, Add to list, Undo, Enough). On shopping list rows, Have it is a round 44px icon button instead: the pantry jar in a deep coral outline.
 - **Text link**: deep coral, bold, for quiet actions (Search all my recipes, Cancel, Keep looking).
 - If it has no outline and no fill, it is information, not a button. Never style a button like a sticky note or a tag.
 - No blue buttons and no green anywhere.
@@ -205,7 +205,7 @@ Five kinds of message, each with one job. Pick by what the message is for, never
 
 ### StickyNote
 
-A yellow post-it for how the app works and what's happening: Check if you have these at home, Check you have these, Getting your recipes…, About this plan, Tip, Do ahead (on a recipe), Coming soon.
+A yellow post-it for how the app works and what's happening: Check if you have these at home, Double-check your pantry goods, Getting your recipes…, About this plan, Tip, Do ahead (on a recipe), Coming soon.
 
 - `--note` background, `--on-note` text, `--shadow-note`, 4px corners.
 - Tilted very slightly (about 0.6 to 0.8 degrees, either way).
