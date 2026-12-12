@@ -106,13 +106,12 @@ export function useShoppingList(plan: Plan) {
     waiting,
     state,
     toAsk: lines.filter((l) => place(l) === 'ask'),
-    /** "Check you have these": in your pantry, so not on the list. Not yet checked first. */
-    toCheck: lines
-      .filter((l) => place(l) === 'check')
-      .sort((a, b) => Number(state.answers[a.key] === 'have') - Number(state.answers[b.key] === 'have')),
+    /**
+     * "Double-check your pantry goods": in your pantry, so not on the list. Once you say Enough,
+     * it leaves this section too (it's in the pantry, so there's nothing to buy).
+     */
+    toCheck: lines.filter((l) => place(l) === 'check' && state.answers[l.key] !== 'have'),
     toBuy: lines.filter((l) => place(l) === 'buy'),
-    /** You've said there's enough of this one. */
-    isChecked: (line: ListLine) => state.answers[line.key] === 'have',
     /** "In your pantry: about 500 g · This plan needs 300 g" */
     checkDetail: (line: ListLine) => checkDetail(line, pantry[pantryKey(line.food)]),
     /** "You marked this as run out", for lines on the list because the pantry says so. */
@@ -134,6 +133,9 @@ export function useShoppingList(plan: Plan) {
     actuallyOut: (line: ListLine) => runOut(line.food),
     answer: (keys: string[], a: Answer) =>
       update((s) => ({ ...s, answers: { ...s.answers, ...Object.fromEntries(keys.map((k) => [k, a])) } })),
+    /** Forgets your answer, for Undo after "Enough". */
+    clearAnswer: (keys: string[]) =>
+      update((s) => ({ ...s, answers: Object.fromEntries(Object.entries(s.answers).filter(([k]) => !keys.includes(k))) })),
     addExtra: (name: string) => update((s) => ({ ...s, extras: [...s.extras, { key: `extra|${Date.now()}`, name }] })),
     /** Takes one of your extras off. Returns a function that puts it back, ticked or not (for Undo). */
     removeExtra: (key: string) => {

@@ -28,12 +28,12 @@ function ShoppingList({ plan }: { plan: Plan }) {
     toCheck,
     toBuy,
     waiting,
-    isChecked,
     checkDetail,
     pantryNote,
     isTicked: ticked,
     haveIt: putInPantry,
     answer,
+    clearAnswer,
     addExtra,
     removeExtra,
   } = useShoppingList(plan)
@@ -53,6 +53,11 @@ function ShoppingList({ plan }: { plan: Plan }) {
     const putBack = putInPantry(items)
     const title = items.length === 1 ? `${items[0].name} is in your pantry.` : 'In your pantry.'
     undo.show({ title, text: "It's off the list.", onUndo: putBack })
+  }
+  // "Enough": it's in the pantry, so it leaves the pantry check, with a way to bring it back.
+  const enough = (line: ListLine) => {
+    answer([line.key], 'have')
+    undo.show({ title: `${line.name} is in your pantry.`, text: "You said there's enough.", onUndo: () => clearAnswer([line.key]) })
   }
   const online = useOnline()
 
@@ -111,23 +116,16 @@ function ShoppingList({ plan }: { plan: Plan }) {
       )}
 
       {toCheck.length > 0 && (
-        <section className="list__check" aria-label="Check you have these">
-          <StickyNote title="Check you have these" tilt="right">
+        <section className="list__check" aria-label="Double-check your pantry goods">
+          <StickyNote title="Double-check your pantry goods" tilt="right">
             Your pantry says you have these, so they're not on the list. Have a quick look that there's enough.
           </StickyNote>
           <ul className="list__rows list__card">
             {toCheck.map((line) => (
-              <ShoppingRow
-                key={line.key}
-                name={line.name}
-                detail={checkDetail(line)}
-                note={isChecked(line) ? 'Checked: you have enough' : undefined}
-              >
-                {!isChecked(line) && (
-                  <Button variant="small" onClick={() => answer([line.key], 'have')} aria-label={`Enough ${line.name}`}>
-                    Enough
-                  </Button>
-                )}
+              <ShoppingRow key={line.key} name={line.name} detail={checkDetail(line)}>
+                <Button variant="small" onClick={() => enough(line)} aria-label={`Enough ${line.name}`}>
+                  Enough
+                </Button>
                 <Button variant="small" onClick={() => answer([line.key], 'buy')} aria-label={`Add ${line.name} to list`}>
                   Add to list
                 </Button>

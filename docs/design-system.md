@@ -205,7 +205,7 @@ Five kinds of message, each with one job. Pick by what the message is for, never
 
 ### StickyNote
 
-A yellow post-it for how the app works and what's happening: Check if you have these at home, Check you have these, Getting your recipes…, About this plan, Tip, Do ahead (on a recipe), Coming soon.
+A yellow post-it for how the app works and what's happening: Check if you have these at home, Double-check your pantry goods, Getting your recipes…, About this plan, Tip, Do ahead (on a recipe), Coming soon.
 
 - `--note` background, `--on-note` text, `--shadow-note`, 4px corners.
 - Tilted very slightly (about 0.6 to 0.8 degrees, either way).

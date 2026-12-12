@@ -191,15 +191,15 @@ For each ingredient the plan needs:
 
 | What the pantry says | What the shopping list does |
 |---|---|
-| Have it, with enough (e.g. about 500 g rice, plan needs 300 g) | Left off the list. Shown under **"Check you have these"** at the top: "In your pantry: about 500 g · This plan needs 300 g". |
+| Have it, with enough (e.g. about 500 g rice, plan needs 300 g) | Left off the list. Shown under **"Double-check your pantry goods"** at the top: "In your pantry: about 500 g · This plan needs 300 g". |
 | Have it, but not enough (e.g. about 100 g rice, plan needs 300 g) | On the list, with a note: "You have about 100 g". |
-| Have it, no amount (spices, oils, rice) | Left off the list. Shown under **"Check you have these"** at the top: "In your pantry: some · This plan needs 1 tsp". |
+| Have it, no amount (spices, oils, rice) | Left off the list. Shown under **"Double-check your pantry goods"** at the top: "In your pantry: some · This plan needs 1 tsp". |
 | Marked Run out | Straight onto the list. No need to ask. |
 | Never asked about | Under **"Check if you have these at home"** at the top: **Have it** (moves to Pantry) or **Add to list**. |
 
 **First shop:** the app knows nothing yet, so "Check if you have these at home" is longer. Items there are grouped (oils and sauces, herbs and spices, rice and pasta), each group with a **Have all of these** button.
 
-**"Check you have these" (decided 7 December 2026, replaces "Check you have enough" and "Using from your pantry"):** everything the plan needs that the pantry says you have sits at the very top of the list, each with how much the pantry has and how much the plan needs. Each has **Enough** (it stays there, marked "Checked") and **Add to list** (it goes on the list for this plan). They aren't on the list unless you add them.
+**"Double-check your pantry goods" (decided 7 December 2026, replaces "Check you have enough" and "Using from your pantry"; renamed from "Check you have these" by Aisling, 12 December 2026):** everything the plan needs that the pantry says you have sits at the very top of the list, each with how much the pantry has and how much the plan needs. The sticky note says: "Your pantry says you have these, so they're not on the list. Have a quick look that there's enough." Each has **Enough** (it disappears from this section, with an Undo message: it's in the pantry, so there's nothing to do) and **Add to list** (it goes on the list for this plan). They aren't on the list unless you add them.
 
 **Have it instead of tick boxes (decided by Aisling, 8 December 2026):** outside shopping mode, list items have no tick box. Each has a **Have it** button instead: the item goes in Pantry (as "have", no amount) and comes off the list, with an Undo message. Signed out, Have it (here and in "Check if you have these at home") opens a pop-up asking you to sign in, because the pantry is kept in your account. Things ticked in shopping mode still show on the list, ticked, marked "In the trolley". Ticking happens only in shopping mode.
 
@@ -357,7 +357,7 @@ Needed by link import, the shopping list and cook mode.
 | **Several skipped meals in a row** | Same rules; if food will clearly go off, the nudge suggests cooking it anyway, freezing it, or letting it go. |
 | **Ingredient forgotten while shopping** | It stays on the list, unticked. In cook mode Forkcast shows it as "not bought yet" so the user isn't surprised. |
 | **Already have something on the list** | "Actually, I have this at home" moves it to Pantry. |
-| **Pantry is wrong** (says rice is there, it isn't) | On the list: **Add to list** under "Check you have these" moves it onto the list. At home: mark it **Ran out**. |
+| **Pantry is wrong** (says rice is there, it isn't) | On the list: **Add to list** under "Double-check your pantry goods" moves it onto the list. At home: mark it **Ran out**. |
 | **Something runs out and no plan needs it** | Nothing is added to the list. It stays under Run out in Pantry, so the user can still see it in the shop and tap **Add to list** if they want. |
 | **A Keep stocked item runs out** (milk, coffee) | Goes on the next shopping list straight away, plan or no plan. |
 | **Pantry amount is too small for the plan** | Goes on the list with "You have about X". |
