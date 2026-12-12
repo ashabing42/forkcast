@@ -24,7 +24,9 @@ describe('List', () => {
     expect(screen.getByText('For Thu 3 → Fri 4 (2 days)')).toBeInTheDocument()
     const veg = screen.getByRole('region', { name: 'Fruit and veg' })
     expect(within(veg).getByText('Onions')).toBeInTheDocument()
-    expect(within(veg).getByText('2 · Chickpea & spinach curry and Spinach dal with rice')).toBeInTheDocument()
+    // On the list: just the item and how much. The recipes are only named in shopping mode.
+    expect(within(veg).getByText('2')).toBeInTheDocument()
+    expect(veg).not.toHaveTextContent('Chickpea & spinach curry')
     expect(within(veg).getByText('Baby spinach')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Tins and jars' })).toHaveTextContent('Chopped tomatoes')
   })

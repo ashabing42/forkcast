@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Button, ButtonLink } from '../components/Button'
-import { CrossIcon, TrolleyIcon } from '../components/icons'
+import { CrossIcon, JarIcon, TrolleyIcon } from '../components/icons'
 import { BottomSheet } from '../components/BottomSheet'
 import { ShoppingRow } from '../components/ShoppingRow'
 import { StickyNote } from '../components/StickyNote'
@@ -11,7 +11,7 @@ import { offlineText, useOnline } from '../data/online'
 import { signIn, useAccount } from '../data/account'
 import { shopSections } from '../data/foods'
 import { fromDayKey, rangeInWords, type Plan } from '../data/planner'
-import { checkGroup, lineDetail, type ListLine } from '../data/shoppingList'
+import { checkGroup, lineAmount, type ListLine } from '../data/shoppingList'
 import { useShoppingList } from '../data/useShoppingList'
 import './List.css'
 
@@ -148,7 +148,7 @@ function ShoppingList({ plan }: { plan: Plan }) {
                 <div className="list__card">
                   <ul className="list__rows">
                     {inGroup.map((line) => (
-                      <ShoppingRow key={line.key} name={line.name} detail={lineDetail(line)}>
+                      <ShoppingRow key={line.key} name={line.name} detail={lineAmount(line)}>
                         <Button variant="small" onClick={() => haveIt([line])} aria-label={`Have ${line.name}`}>
                           Have it
                         </Button>
@@ -183,14 +183,21 @@ function ShoppingList({ plan }: { plan: Plan }) {
                 <ShoppingRow
                   key={line.key}
                   name={line.name}
-                  detail={lineDetail(line)}
+                  detail={lineAmount(line)}
                   note={ticked(line.key) ? 'In the trolley' : pantryNote(line)}
                   ticked={ticked(line.key)}
                 >
+                  {/* A small pantry jar on the right: you have it, so it goes in your pantry. */}
                   {!ticked(line.key) && (
-                    <Button variant="small" onClick={() => haveIt([line])} aria-label={`Have ${line.name}`}>
-                      Have it
-                    </Button>
+                    <button
+                      type="button"
+                      className="list__pantry"
+                      onClick={() => haveIt([line])}
+                      aria-label={`Have ${line.name}`}
+                      title="Have it: put in pantry"
+                    >
+                      <JarIcon size={22} />
+                    </button>
                   )}
                 </ShoppingRow>
               ))}

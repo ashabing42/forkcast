@@ -259,6 +259,12 @@ export function lineDetail(line: ListLine) {
   return line.amount ? `${line.amount} · ${recipes}` : `A little · ${recipes}`
 }
 
+/** A row's second line on the shopping list (not shopping mode): just the amount, "450 g". */
+export function lineAmount(line: ListLine) {
+  if (!line.recipes.length) return line.reason ?? 'From your pantry'
+  return line.amount ?? 'A little'
+}
+
 // --- What's at home ------------------------------------------------------------------------
 
 /** Your answer on this list: "Add to list" (buy), or "Enough" (have). */
